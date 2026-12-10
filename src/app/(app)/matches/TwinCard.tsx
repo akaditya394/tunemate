@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/Art";
 import { ScoreRing } from "@/components/ScoreRing";
 import { ConnectButton, type ConnectionState } from "@/components/ConnectButton";
-import type { PersonCard } from "@/lib/discovery";
+import type { PersonCard } from "@tunemate/core/api/people";
 import { ArtMosaic } from "@/components/ArtMosaic";
 
 /** The single strongest match, given a poster of its own. Only rendered when one qualifies. */

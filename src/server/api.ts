@@ -34,6 +34,11 @@ export function json<T>(body: T, status = 200): Response {
   return Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 }
 
+/** A service outcome as a response: 200 with the body when ok, else 400 with the member-facing message. */
+export function outcome<T extends { ok: boolean; error?: string }>(r: T): Response {
+  return r.ok ? json(r) : json<ApiError>({ error: r.error ?? "That didn't work.", code: "rejected" }, 400);
+}
+
 /** Read a JSON body, or fail with a 400 the app can show. */
 export async function readJson<T>(req: Request): Promise<Partial<T>> {
   try {

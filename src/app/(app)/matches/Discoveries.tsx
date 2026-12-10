@@ -7,9 +7,9 @@ import { ScoreRing } from "@/components/ScoreRing";
 import { ArtMosaic } from "@/components/ArtMosaic";
 import { SectionHead } from "@/components/SectionHead";
 import { discoveryInterested, discoverySkip } from "@/app/actions/discovery";
-import type { PersonCard } from "@/lib/discovery";
+import type { Discovery } from "@tunemate/core/api/people";
 
-type Pick = PersonCard & { status: "shown" | "interested" | "skipped" };
+type Pick = Discovery;
 
 /** Shared songs first (the actual overlap), then shared artists. */
 const art = (p: Pick) => [

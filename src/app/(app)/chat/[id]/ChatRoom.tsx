@@ -3,18 +3,11 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/app/actions/social";
-import type { LinkPreview } from "@tunemate/core/music/links";
+import type { ChatMessage } from "@tunemate/core/api/people";
 import { LinkPreviewCard } from "@/components/LinkPreviewCard";
 import { Icebreakers } from "@/components/Icebreakers";
 
-export interface ChatMessage {
-  id: string;
-  connection_id: string;
-  sender_id: string;
-  body: string;
-  preview: LinkPreview | null;
-  created_at: string;
-}
+export type { ChatMessage };
 
 const URL_SPLIT = /(https?:\/\/[^\s<>"]+)/g;
 

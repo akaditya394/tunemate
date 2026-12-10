@@ -4,7 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { getIcebreakers, sendIcebreaker } from "@/app/actions/icebreakers";
 import type { Icebreaker } from "@tunemate/core/icebreakers";
-import type { ChatMessage } from "@/app/(app)/chat/[id]/ChatRoom";
+import type { ChatMessage } from "@tunemate/core/api/people";
 
 const TAG_STYLE: Record<Icebreaker["kind"], string> = {
   shared: "bg-riso-yellow text-vinyl",

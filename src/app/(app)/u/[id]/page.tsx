@@ -1,10 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { loadConnectionMap, connectionState } from "@tunemate/core/connections";
+import { getMember } from "@/server/services/people";
 import { isUuid } from "@tunemate/core/validate";
-import type { MatchDetails } from "@tunemate/core/taste/scoring";
-import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { Avatar, CoverArt } from "@/components/Art";
 import { RecordSleeve } from "@/components/RecordSleeve";
 import { ScoreRing, scoreLabel } from "@/components/ScoreRing";
@@ -15,8 +12,6 @@ import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import Link from "next/link";
 import { MixtapeCard } from "@/components/community/MixtapeCard";
 import { PlayLink } from "@/components/community/SongCard";
-import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { utcDay } from "@tunemate/core/community/shared";
 import { ArtMosaic } from "@/components/ArtMosaic";
 import { ArtGlow } from "@/components/ArtGlow";
 import { SectionHead } from "@/components/SectionHead";
@@ -24,57 +19,14 @@ import { SectionHead } from "@/components/SectionHead";
 export default async function UserProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase, user } = await requireUser();
-  if (id === user.id) redirect("/profile");
-
-  // RLS decides visibility (blocked / not discoverable and not connected => no row).
-  // Explicit columns: email lives only in auth.users and is never exposed.
-  const { data: profile } = await supabase.from("profiles").select("id, display_name, avatar_url, bio, city, age").eq("id", id).maybeSingle();
-  if (!profile) notFound(); // hidden, blocked or nonexistent all look the same
-
-  const [{ data: match }, { data: playlists }, connections, { data: taste }, { data: shelf }, { data: todaySong }] = await Promise.all([
-    supabase.from("matches").select("score, details").eq("user_id", user.id).eq("other_id", id).maybeSingle(),
-    supabase
-      .from("playlists")
-      .select("id, platform, title, cover_url, track_count, created_at")
-      .eq("user_id", id)
-      .eq("hidden", false)
-      .order("created_at", { ascending: false }),
-    loadConnectionMap(supabase, user.id),
-    // Only after RLS let us see the profile: their public DNA (built from visible playlists only).
-    createAdminClient().from("taste_profiles").select("public_profile").eq("user_id", id).maybeSingle(),
-    // Mixtapes they chose to keep on their profile (RLS: visible because you can see this profile).
-    supabase
-      .from("mixtape_recipients")
-      .select("mixtape_id, mixtapes(id, title, theme, creator_id, mixtape_tracks(position, art_url, title, artist))")
-      .eq("recipient_id", id)
-      .eq("saved", true)
-      .order("sent_at", { ascending: false })
-      .limit(12)
-      .returns<
-        {
-          mixtape_id: string;
-          mixtapes: { id: string; title: string; theme: string; creator_id: string; mixtape_tracks: { position: number; art_url: string | null; title: string; artist: string }[] } | null;
-        }[]
-      >(),
-    supabase.from("song_of_day").select("track_id, title, artist, art_url, url, note").eq("user_id", id).eq("day", utcDay()).maybeSingle(),
-  ]);
-  const tapes = (shelf ?? []).filter((s) => s.mixtapes);
-  const tapeAuthors = await loadAuthors(user.id, tapes.map((t) => t.mixtapes!.creator_id));
-  const details = match?.details as MatchDetails | undefined;
-  const connection = connectionState(connections.get(id), user.id);
-  const dna = taste?.public_profile as TasteProfile | undefined;
-  const hasDna = dna?.version === 2 && dna.trackCount > 0;
-  const favouriteTracks = hasDna ? (dna.repeatTracks.length ? dna.repeatTracks : Object.entries(dna.tracks).map(([key, t]) => ({ key, ...t }))).slice(0, 5) : [];
+  const ctx = await requireUser();
+  if (id === ctx.user.id) redirect("/profile");
+  const member = await getMember(ctx, id);
+  if (!member) notFound(); // hidden, blocked or nonexistent all look the same
+  const { profile, connection, dna, todaySong, tapes, playlists } = member;
+  const details = member.match?.details;
   const meta = [profile.age ? `${profile.age}` : null, profile.city].filter(Boolean).join(" · ");
-  // Their sleeves, from playlists they haven't hidden (the public profile only covers those).
-  const shelfArt = hasDna
-    ? Object.entries(dna.tracks)
-        .filter(([, t]) => t.art)
-        .sort((a, b) => (b[1].appearances ?? 1) - (a[1].appearances ?? 1))
-        .slice(0, 9)
-        .map(([key, t]) => ({ url: t.art, seed: key, alt: `${t.name} by ${t.artist}` }))
-    : [];
+  const shelfArt = dna?.shelfArt ?? [];
   const sharedArt = details ? details.sharedTracks.filter((t) => t.art).map((t) => ({ url: t.art, seed: t.name + t.artist })) : [];
 
   return (
@@ -88,7 +40,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             <div className="min-w-0">
               <p className="kicker">Listener profile{meta ? ` · ${meta}` : ""}</p>
               <h1 className="headline mt-1 break-words text-[48px] sm:text-[64px]">{profile.display_name}</h1>
-              {hasDna && (
+              {dna && (
                 <p className="mt-1 inline-block -rotate-1 border-[1.5px] border-ink bg-riso-yellow px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider">
                   {dna.personality.emoji} {dna.personality.name}
                 </p>
@@ -158,12 +110,12 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
         </section>
       )}
 
-      {hasDna && (
+      {dna && (
         <section className="grid gap-8 md:grid-cols-3">
           <div className="min-w-0">
             <SectionHead size="sm" title="Favourite artists" />
             <ol className="mt-3">
-              {dna.topArtists.slice(0, 6).map((a, i) => (
+              {dna.topArtists.map((a, i) => (
                 <li key={a.key} className="flex items-center gap-3 border-b border-ink/15 py-1.5">
                   <span className="w-5 font-mono text-[11px] text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
                   <span className="truncate font-semibold">{a.name}</span>
@@ -174,7 +126,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
           <div className="min-w-0">
             <SectionHead size="sm" title="Genres" />
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {dna.topFamilies.slice(0, 6).map((f) => (
+              {dna.topFamilies.map((f) => (
                 <span key={f.name} className="chip capitalize">
                   {f.name} · {Math.round(f.share * 100)}%
                 </span>
@@ -184,9 +136,9 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
               {(
                 [
-                  ["Diversity", dna.dna.diversity],
-                  ["Explorer", dna.dna.exploration],
-                  ["Nostalgia", dna.dna.nostalgia],
+                  ["Diversity", dna.scores.diversity],
+                  ["Explorer", dna.scores.exploration],
+                  ["Nostalgia", dna.scores.nostalgia],
                 ] as const
               ).map(([label, v]) => (
                 <div key={label} className="border-[1.5px] border-ink bg-paper-light py-2">
@@ -197,9 +149,9 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             </dl>
           </div>
           <div className="min-w-0">
-            <SectionHead size="sm" title={dna.repeatTracks.length ? "On repeat" : "In the crate"} />
+            <SectionHead size="sm" title={dna.favouritesAreRepeats ? "On repeat" : "In the crate"} />
             <ol className="mt-3 space-y-1.5">
-              {favouriteTracks.map((t) => (
+              {dna.favouriteTracks.map((t) => (
                 <li key={t.key} className="flex items-center gap-2 text-sm">
                   <CoverArt url={t.art} seed={t.name + t.artist} className="h-10 w-10 shrink-0 rounded-art shadow-lift" />
                   <span className="min-w-0 truncate">
@@ -208,7 +160,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
                 </li>
               ))}
             </ol>
-            {dna.repeatTracks.length > 0 && <p className="mt-2 text-[12px] text-ink-muted">Songs they put in more than one playlist.</p>}
+            {dna.favouritesAreRepeats && <p className="mt-2 text-[12px] text-ink-muted">Songs they put in more than one playlist.</p>}
           </div>
         </section>
       )}
@@ -230,7 +182,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
 
       <section>
         <SectionHead title="Mixtape shelf" className="mb-5">
-          {(match || connection.kind === "connected") && (
+          {member.canSendTape && (
             <Link href={`/community/mixtapes/new?to=${id}`} className="btn-ghost btn-sm mb-1">
               📼 Make them a tape
             </Link>
@@ -238,17 +190,16 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
         </SectionHead>
         {tapes.length ? (
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {tapes.map((t) => {
-              const m = t.mixtapes!;
+            {tapes.map((m) => {
               return (
                 <li key={m.id}>
                   <MixtapeCard
                     id={m.id}
                     title={m.title}
                     theme={m.theme}
-                    creatorName={m.creator_id === user.id ? "you" : (tapeAuthors.get(m.creator_id) ?? unknownAuthor(m.creator_id)).display_name}
-                    trackCount={m.mixtape_tracks.length}
-                    covers={[...m.mixtape_tracks].sort((a, b) => a.position - b.position)}
+                    creatorName={m.creatorName}
+                    trackCount={m.trackCount}
+                    covers={m.covers}
                   />
                 </li>
               );
@@ -261,7 +212,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
 
       <section>
         <SectionHead title="Their crate" className="mb-6" />
-        {playlists?.length ? (
+        {playlists.length ? (
           <ul className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
             {playlists.map((p, i) => (
               <li key={p.id} className="relative">

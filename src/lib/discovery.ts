@@ -9,7 +9,9 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { MatchDetails } from "@tunemate/core/taste/scoring";
+import type { Discovery, PersonCard } from "@tunemate/core/api/people";
+
+export type { PersonCard };
 
 export const TWIN_MIN_SCORE = 60;
 export const TWIN_MIN_SHARED_ARTISTS = 2;
@@ -17,17 +19,6 @@ const DAILY_MAX = 5;
 const DAILY_MIN_SCORE = 20;
 const SKIP_COOLDOWN_DAYS = 30;
 const SHOWN_COOLDOWN_DAYS = 7;
-
-export interface PersonCard {
-  userId: string;
-  displayName: string;
-  avatarUrl: string | null;
-  city: string | null;
-  age: number | null;
-  bio: string | null;
-  score: number;
-  details: MatchDetails;
-}
 
 const MATCH_SELECT = "other_id, score, details, profiles!matches_other_id_fkey!inner(id, display_name, avatar_url, city, age, bio)";
 
@@ -63,7 +54,7 @@ export async function getTwin(supabase: SupabaseClient, userId: string): Promise
 }
 
 /** Today's 3–5 discoveries, picked once per day and remembered so a refresh doesn't reshuffle. */
-export async function getTodaysDiscoveries(supabase: SupabaseClient, userId: string, opts: { exclude?: string[]; now?: Date } = {}) {
+export async function getTodaysDiscoveries(supabase: SupabaseClient, userId: string, opts: { exclude?: string[]; now?: Date } = {}): Promise<Discovery[]> {
   const now = opts.now ?? new Date();
   // The twin already has its own poster; don't spend a discovery slot on them.
   const exclude = new Set(opts.exclude ?? []);
