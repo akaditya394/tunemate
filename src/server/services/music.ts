@@ -1,4 +1,5 @@
 /** music: shared by the website's server actions and /api/v1. Moved from src/app/actions/music.ts. */
+import { overLimit } from "../rate-limit";
 import { revalidatePath } from "next/cache";
 import type { Ctx } from "../context";
 import { recomputeForUser } from "@/lib/matching";
@@ -87,6 +88,8 @@ export interface ImportOutcome {
 }
 
 export async function importFromAccount(ctx: Ctx, platformRaw: string, ids: string[]): Promise<Result<ImportOutcome[]>> {
+  const slow = await overLimit(ctx.user.id, "import");
+  if (slow) return { ok: false, error: slow };
   const { supabase, user } = ctx;
   const platform = platformOf(platformRaw);
   const unique = [...new Set(ids)].filter((id) => typeof id === "string" && /^[A-Za-z0-9._-]{2,80}$/.test(id));
@@ -121,6 +124,8 @@ export async function importFromAccount(ctx: Ctx, platformRaw: string, ids: stri
 
 /** Re-sync every playlist from this platform (picked ones via the account, pasted ones via their link). */
 export async function refreshPlatform(ctx: Ctx, platformRaw: string): Promise<Result<{ refreshed: number; failed: number }>> {
+  const slow = await overLimit(ctx.user.id, "import");
+  if (slow) return { ok: false, error: slow };
   const { supabase, user } = ctx;
   const platform = platformOf(platformRaw);
   const { data: rows } = await supabase.from("playlists").select("id, url, external_id, source").eq("user_id", user.id).eq("platform", platform);

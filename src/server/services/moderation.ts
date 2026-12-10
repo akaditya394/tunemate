@@ -1,7 +1,7 @@
 /** The moderation queue (admins only), shared by the website and /api/v1. Acting on reports lives in ./community. */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin, loadAuthors } from "@/lib/community/server";
-import { toAuthors, type ModerationQueue, type ModerationReport, type ReportTarget } from "@tunemate/core/api/community";
+import { toAuthors, type ModerationQueue, type ModerationReport, type PersonReport, type ReportTarget } from "@tunemate/core/api/community";
 import type { Ctx } from "../context";
 
 const TABLE: Record<ReportTarget, { table: string; columns: string }> = {
@@ -41,7 +41,20 @@ export async function getModerationQueue({ supabase, user }: Ctx): Promise<Moder
     const { data } = await admin.from(cfg.table).select(cfg.columns).in("id", ids).returns<Row[]>();
     (data ?? []).forEach((row) => items.set(`${type}:${row.id}`, row));
   }
-  const authors = await loadAuthors(user.id, [...list.map((r) => r.reporter_id), ...[...items.values()].map((r) => r.user_id)]);
+  // Reports about people: the reports table has no admin policy, so read it server side after the admin check.
+  const { data: people } = await admin
+    .from("reports")
+    .select("id, reporter_id, reported_id, reason, details, connection_id, created_at")
+    .eq("status", "open")
+    .order("created_at", { ascending: false })
+    .limit(100)
+    .returns<PersonReport[]>();
+
+  const authors = await loadAuthors(user.id, [
+    ...list.map((r) => r.reporter_id),
+    ...[...items.values()].map((r) => r.user_id),
+    ...(people ?? []).flatMap((p) => [p.reporter_id, p.reported_id]),
+  ]);
   return {
     reports: list.map((r) => {
       const row = items.get(`${r.target_type}:${r.target_id}`);
@@ -56,6 +69,19 @@ export async function getModerationQueue({ supabase, user }: Ctx): Promise<Moder
           : null,
       };
     }),
+    people: people ?? [],
     authors: toAuthors(authors),
   };
+}
+
+/** Close a report about a person: resolved (you acted on it) or dismissed (nothing to do). */
+export async function settlePersonReport({ supabase, user }: Ctx, reportId: string, action: "resolve" | "dismiss"): Promise<{ ok: true } | { ok: false; error: string }> {
+  if (!/^[0-9a-f-]{36}$/i.test(reportId) || !["resolve", "dismiss"].includes(action)) return { ok: false, error: "Invalid action." };
+  if (!(await isAdmin(supabase, user.id))) return { ok: false, error: "Admins only." };
+  const { error } = await createAdminClient()
+    .from("reports")
+    .update({ status: action === "resolve" ? "resolved" : "dismissed", resolved_at: new Date().toISOString(), resolved_by: user.id })
+    .eq("id", reportId)
+    .eq("status", "open");
+  return error ? { ok: false, error: "Couldn't update the report." } : { ok: true };
 }

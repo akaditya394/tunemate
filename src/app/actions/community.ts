@@ -2,6 +2,7 @@
 
 import { requireUser } from "@/lib/supabase/server";
 import * as svc from "@/server/services/community";
+import * as moderation from "@/server/services/moderation";
 
 // Thin wrappers: the logic lives in src/server/services/community.ts (also used by /api/v1).
 export type { Result } from "@/server/services/community";
@@ -97,4 +98,8 @@ export async function reportContent(...args: Args<typeof svc.reportContent>) {
 
 export async function moderateReport(...args: Args<typeof svc.moderateReport>) {
   return svc.moderateReport(await requireUser(), ...args);
+}
+
+export async function settlePersonReport(reportId: string, action: "resolve" | "dismiss") {
+  return moderation.settlePersonReport(await requireUser(), reportId, action);
 }

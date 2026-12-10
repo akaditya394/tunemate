@@ -15,6 +15,7 @@ import { AppState, Platform, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { ApiError } from "@/api/client";
+import { installGlobalErrorReporting, reportError } from "@/lib/report";
 import { startAuth, useAuth } from "@/state/auth";
 import { Button } from "@/ui/Button";
 import { Text } from "@/ui/Text";
@@ -23,6 +24,7 @@ import { useTheme } from "@/ui/theme";
 SplashScreen.preventAutoHideAsync();
 
 // Queries pause while offline and refetch when the app comes back to the foreground.
+installGlobalErrorReporting();
 onlineManager.setEventListener((setOnline) => NetInfo.addEventListener((s) => setOnline(s.isConnected !== false)));
 if (Platform.OS !== "web") {
   AppState.addEventListener("change", (s) => focusManager.setFocused(s === "active"));
@@ -92,8 +94,11 @@ export default function RootLayout() {
 }
 
 /** Last line of defence: a crash in any screen lands here instead of closing the app. */
-export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const t = useTheme();
+  useEffect(() => {
+    void reportError(error, "screen");
+  }, [error]);
   return (
     <View style={[styles.fill, styles.center, { backgroundColor: t.c.paper }]}>
       <Text variant="kicker">Error</Text>

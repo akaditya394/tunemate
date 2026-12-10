@@ -8,6 +8,7 @@
 import { createClient } from "@supabase/supabase-js";
 import type { ApiError } from "@tunemate/core/api/v1";
 import { ServiceError, type Ctx } from "./context";
+import { recordError } from "./errors";
 
 export function bearerToken(req: Request): string | null {
   const h = req.headers.get("authorization") ?? "";
@@ -83,12 +84,15 @@ export async function readJson<T>(req: Request): Promise<Partial<T>> {
  */
 export function route<P = Record<string, string>>(fn: (ctx: Ctx, req: Request, params: P) => Promise<Response>) {
   return async (req: Request, { params }: { params: Promise<P> }): Promise<Response> => {
+    let ctx: Ctx | null = null;
     try {
-      const ctx = await apiContext(req);
+      ctx = await apiContext(req);
       return await fn(ctx, req, await params);
     } catch (e) {
       if (e instanceof ServiceError) return json<ApiError>({ error: e.message, code: e.code }, e.status);
-      console.error("api/v1 error", req.method, new URL(req.url).pathname, e);
+      const where = `${req.method} ${new URL(req.url).pathname}`;
+      console.error("api/v1 error", where, e);
+      await recordError({ platform: "server", message: e instanceof Error ? e.message : String(e), stack: e instanceof Error ? e.stack : null, where, userId: ctx?.user.id });
       return json<ApiError>({ error: "Something went wrong. Try again.", code: "server_error" }, 500);
     }
   };

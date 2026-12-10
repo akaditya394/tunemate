@@ -1,4 +1,5 @@
 /** corpse: shared by the website's server actions and /api/v1. Moved from src/app/actions/corpse.ts. */
+import { overLimit } from "../rate-limit";
 import { revalidatePath } from "next/cache";
 import type { Ctx } from "../context";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -40,6 +41,8 @@ export async function createCorpse(ctx: Ctx, input: {
   inviteeIds: string[];
   firstTrackId: string;
 }): Promise<Result<{ id: string }>> {
+  const slow = await overLimit(ctx.user.id, "corpse");
+  if (slow) return { ok: false, error: slow };
   const { supabase, user } = ctx;
   const theme = clean(input.theme, 80) || null;
   if (theme && theme.length < 2) return { ok: false, error: "Make the theme a little longer, or leave it blank." };

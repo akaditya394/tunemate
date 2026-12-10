@@ -1,4 +1,6 @@
 import { after } from "next/server";
+import { overLimit } from "./rate-limit";
+import { ServiceError } from "./context";
 import { pushFor, PUSH_CHANNEL, type PushEvent } from "@tunemate/core/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -56,6 +58,8 @@ async function send(userIds: string[], event: PushEvent) {
 
 /** Remember this device for the signed-in member (moving it from whoever used it before). */
 export async function registerPushToken(userId: string, token: string, platform: "android" | "ios") {
+  const slow = await overLimit(userId, "pushToken");
+  if (slow) throw new ServiceError(slow, 429, "rate_limited");
   const { error } = await createAdminClient()
     .from("push_tokens")
     .upsert({ token, user_id: userId, platform, last_seen_at: new Date().toISOString() }, { onConflict: "token" });

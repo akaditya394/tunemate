@@ -2,6 +2,7 @@
  * The crate: a member's playlists. One implementation for the web page, its server actions and
  * /api/v1/playlists.
  */
+import { overLimit } from "../rate-limit";
 import { importAccountPlaylist, importPlaylistFromUrl } from "@/lib/music/ingest";
 import { accountStatuses } from "@/lib/music/accounts";
 import { hasSpotifyLink } from "@/lib/spotify/tokens";
@@ -24,6 +25,8 @@ export async function getCrate({ supabase, user }: Ctx): Promise<Crate> {
 }
 
 export async function addPlaylists({ supabase, user }: Ctx, raw: string): Promise<AddPlaylistsResult> {
+  const slow = await overLimit(user.id, "import");
+  if (slow) return { error: slow, results: [] };
   const { count } = await supabase.from("playlists").select("id", { count: "exact", head: true }).eq("user_id", user.id);
   const problem = checkPlaylistPaste(raw, count ?? 0);
   if (problem) return { error: problem, results: [] };
@@ -61,6 +64,8 @@ export async function setPlaylistHidden({ supabase, user }: Ctx, playlistId: str
 }
 
 export async function refreshPlaylist({ supabase, user }: Ctx, playlistId: string): Promise<void> {
+  const slow = await overLimit(user.id, "import");
+  if (slow) throw new ServiceError(slow, 429, "rate_limited");
   checkId(playlistId);
   const { data } = await supabase.from("playlists").select("url, platform, external_id, source").eq("id", playlistId).eq("user_id", user.id).maybeSingle();
   if (!data) throw new ServiceError("That playlist doesn't exist.", 404, "not_found");

@@ -466,9 +466,22 @@ export interface ModerationReport {
   item: { user_id: string; text: string; link: { type: ReportTarget; id: string; take_id?: string; day?: string; challenge_id?: string } } | null;
 }
 
+/** A report about a person (from a profile or chat), rather than a post. */
+export interface PersonReport {
+  id: string;
+  reporter_id: string;
+  reported_id: string;
+  reason: string;
+  details: string | null;
+  /** Set when the report was filed from a chat. */
+  connection_id: string | null;
+  created_at: string;
+}
+
 /** GET /api/v1/community/moderation (404 for non-admins). */
 export interface ModerationQueue {
   reports: ModerationReport[];
+  people: PersonReport[];
   authors: Authors;
 }
 

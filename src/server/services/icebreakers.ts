@@ -2,6 +2,7 @@
  * Icebreaker questions built from what two people share. Taste profiles are private to their owner,
  * so they're read on the server and only the resulting questions leave it.
  */
+import { overLimit } from "../rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@tunemate/core/validate";
 import { buildIcebreakers, pickIcebreakers, type Icebreaker } from "@tunemate/core/icebreakers";
@@ -77,6 +78,8 @@ export async function sendIcebreaker(
   otherId: string,
   key: unknown,
 ): Promise<{ ok: true; connectionId: string; message: ChatMessage } | { ok: false; error: string }> {
+  const slow = await overLimit(ctx.user.id, "message");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(otherId) || typeof key !== "string" || key.length > 200) return { ok: false, error: "Invalid question." };
   const rel = await relationship(ctx.user.id, otherId);
   if (!rel?.connectionId) return { ok: false, error: "Connect first: questions can be sent once you're both in a chat." };

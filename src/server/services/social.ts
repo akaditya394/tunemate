@@ -2,6 +2,7 @@
  * Connections, chat and safety. One implementation for the web (pages + server actions) and /api/v1.
  * RLS is the backstop for every write: the user-scoped client can only touch rows the member may.
  */
+import { overLimit } from "../rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { displayName, notify } from "@/server/push";
 import { recomputeForUser } from "@/lib/matching";
@@ -29,6 +30,8 @@ const MESSAGE_COLUMNS = "id, connection_id, sender_id, body, preview, created_at
 
 /** Ask to connect; if they already asked you, this accepts and the chat opens. */
 export async function connect({ supabase, user }: Ctx, otherId: string): Promise<ActionResult> {
+  const slow = await overLimit(user.id, "connect");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(otherId)) return { ok: false, error: "Invalid user." };
   if (otherId === user.id) return { ok: false, error: "That's you!" };
 
@@ -136,6 +139,8 @@ export async function getChat({ supabase, user }: Ctx, connectionId: string): Pr
 
 /** Send a message; song links become playable preview cards. */
 export async function sendMessage({ supabase, user }: Ctx, connectionId: string, body: string): Promise<SendMessageResult> {
+  const slow = await overLimit(user.id, "message");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(connectionId)) return { ok: false, error: "Invalid chat." };
   const problem = checkMessage(body);
   if (problem) return { ok: false, error: problem };
@@ -191,6 +196,8 @@ export async function unblock({ supabase, user }: Ctx, otherId: string): Promise
 }
 
 export async function report({ supabase, user }: Ctx, input: Partial<ReportInput>): Promise<ActionResult> {
+  const slow = await overLimit(user.id, "report");
+  if (slow) return { ok: false, error: slow };
   const otherId = String(input.otherId ?? "");
   if (!isUuid(otherId) || (input.connectionId && !isUuid(input.connectionId))) return { ok: false, error: "Invalid user." };
   if (!REPORT_REASONS.some((r) => r.id === input.reason)) return { ok: false, error: "Pick a reason." };

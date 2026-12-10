@@ -2,6 +2,7 @@
  * Community reads: hub, Song of the Day, Hot Takes, 5-song Challenge. One implementation for the website's
  * pages and /api/v1. Rows come through the member's own client (RLS); author names via loadAuthors.
  */
+import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin, loadAuthors } from "@/lib/community/server";
 import { utcDay } from "@tunemate/core/community/shared";
 import { isUuid } from "@tunemate/core/validate";
@@ -49,7 +50,10 @@ export async function getHub({ supabase, user }: Ctx): Promise<CommunityHub> {
   ]);
   const ch = challenge.data?.[0];
   const take = takes.data?.[0];
-  const openReports = admin ? ((await supabase.from("content_reports").select("id", { head: true, count: "exact" }).eq("status", "open")).count ?? 0) : null;
+  const openReports = admin
+    ? ((await supabase.from("content_reports").select("id", { head: true, count: "exact" }).eq("status", "open")).count ?? 0) +
+      ((await createAdminClient().from("reports").select("id", { head: true, count: "exact" }).eq("status", "open")).count ?? 0)
+    : null;
   return {
     weekly: issue.data ? { issue_no: issue.data.issue_no, week_start: issue.data.week_start } : null,
     mixtapes: { total: inbox.data?.length ?? 0, unseen: (inbox.data ?? []).filter((r) => !r.seen_at).length },

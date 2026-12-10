@@ -1,4 +1,5 @@
 /** community: shared by the website's server actions and /api/v1. Moved from src/app/actions/community.ts. */
+import { overLimit } from "../rate-limit";
 import { revalidatePath } from "next/cache";
 import { displayName, notify } from "@/server/push";
 import type { Ctx } from "../context";
@@ -44,6 +45,8 @@ export async function createMixtape(ctx: Ctx, input: {
   trackIds: string[];
   recipientIds: string[];
 }): Promise<Result<{ id: string }>> {
+  const slow = await overLimit(ctx.user.id, "mixtape");
+  if (slow) return { ok: false, error: slow };
   const { supabase, user } = ctx;
   const title = clean(input.title, 80);
   const description = cleanMultiline(input.description, 500) || null;
@@ -92,6 +95,8 @@ export async function deleteMixtape(ctx: Ctx, id: string): Promise<Result> {
 }
 
 export async function respondToMixtape(ctx: Ctx, id: string, text: string): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "post");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(id)) return { ok: false, error: "Invalid mixtape." };
   const response = cleanMultiline(text, 1000);
   if (!response) return { ok: false, error: "Write something back first." };
@@ -131,6 +136,8 @@ export async function react(ctx: Ctx,
   emoji: string | null,
   position = 0,
 ): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "react");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(targetId) || (emoji !== null && !isReaction(emoji))) return { ok: false, error: "Invalid reaction." };
   const { supabase, user } = ctx;
   const table = kind === "mixtape" ? "mixtape_reactions" : kind === "sotd" ? "sotd_reactions" : "submission_reactions";
@@ -153,6 +160,8 @@ export async function react(ctx: Ctx,
 // Song of the Day
 // ---------------------------------------------------------------------------
 export async function postSongOfDay(ctx: Ctx, trackId: string, note?: string): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "post");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(trackId)) return { ok: false, error: "Pick a song from your playlists." };
   const { supabase, user } = ctx;
   const song = (await resolveLibrarySongs(supabase, [trackId])).get(trackId);
@@ -177,6 +186,8 @@ export async function deleteSongOfDay(ctx: Ctx, id: string): Promise<Result> {
 }
 
 export async function replyWithSong(ctx: Ctx, postId: string, trackId: string, note?: string): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "post");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(postId) || !isUuid(trackId)) return { ok: false, error: "Pick a song from your playlists." };
   const { supabase, user } = ctx;
   const song = (await resolveLibrarySongs(supabase, [trackId])).get(trackId);
@@ -202,6 +213,8 @@ export async function deleteSongReply(ctx: Ctx, id: string): Promise<Result> {
 // Hot Takes
 // ---------------------------------------------------------------------------
 export async function postHotTake(ctx: Ctx, body: string): Promise<Result<{ id: string }>> {
+  const slow = await overLimit(ctx.user.id, "post");
+  if (slow) return { ok: false, error: slow };
   const text = clean(body, 280);
   if (text.length < 8) return { ok: false, error: "Give it a bit more: at least 8 characters." };
   const { supabase, user } = ctx;
@@ -217,6 +230,8 @@ export async function postHotTake(ctx: Ctx, body: string): Promise<Result<{ id: 
 }
 
 export async function voteHotTake(ctx: Ctx, takeId: string, agree: boolean | null): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "react");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(takeId)) return { ok: false, error: "Invalid take." };
   const { supabase, user } = ctx;
   if (agree === null) {
@@ -231,6 +246,8 @@ export async function voteHotTake(ctx: Ctx, takeId: string, agree: boolean | nul
 }
 
 export async function commentOnTake(ctx: Ctx, takeId: string, body: string, parentId?: string | null): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "post");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(takeId) || (parentId && !isUuid(parentId))) return { ok: false, error: "Invalid take." };
   const text = cleanMultiline(body, 500);
   if (!text) return { ok: false, error: "Write something first." };
@@ -269,6 +286,8 @@ export async function deleteTakeComment(ctx: Ctx, id: string, takeId: string): P
 // 5-Song Challenge
 // ---------------------------------------------------------------------------
 export async function submitChallenge(ctx: Ctx, challengeId: string, entries: { trackId: string; note?: string }[]): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "post");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(challengeId)) return { ok: false, error: "Invalid challenge." };
   const ids = (entries ?? []).map((e) => e.trackId).filter(isUuid);
   if (ids.length !== CHALLENGE_SONGS || new Set(ids).size !== CHALLENGE_SONGS) return { ok: false, error: `Pick exactly ${CHALLENGE_SONGS} different songs.` };
@@ -302,6 +321,8 @@ export async function withdrawSubmission(ctx: Ctx, id: string, challengeId: stri
 }
 
 export async function commentOnSubmission(ctx: Ctx, submissionId: string, challengeId: string, body: string): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "post");
+  if (slow) return { ok: false, error: slow };
   if (!isUuid(submissionId) || !isUuid(challengeId)) return { ok: false, error: "Invalid entry." };
   const text = cleanMultiline(body, 500);
   if (!text) return { ok: false, error: "Write something first." };
@@ -363,6 +384,8 @@ const TARGETS: Record<ReportTarget, string> = {
 };
 
 export async function reportContent(ctx: Ctx, type: ReportTarget, targetId: string, reason: string, details?: string): Promise<Result> {
+  const slow = await overLimit(ctx.user.id, "report");
+  if (slow) return { ok: false, error: slow };
   if (!(type in TARGETS) || !isUuid(targetId)) return { ok: false, error: "Invalid report." };
   if (!REPORT_REASONS.some((r) => r.id === reason)) return { ok: false, error: "Pick a reason." };
   const { supabase, user } = ctx;
