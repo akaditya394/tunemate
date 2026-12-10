@@ -9,6 +9,9 @@ export default function AppLayout() {
       <Stack.Screen name="profile" />
       <Stack.Screen name="member/[id]" />
       <Stack.Screen name="chat/[id]" />
+      <Stack.Screen name="mixtapes/index" />
+      <Stack.Screen name="mixtapes/[id]" />
+      <Stack.Screen name="mixtapes/new" />
     </Stack>
   );
 }

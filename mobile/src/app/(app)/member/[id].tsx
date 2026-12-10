@@ -1,5 +1,4 @@
 /** A member's profile: how in tune you are, what you share, their DNA, today's song, shelf and crate (GET /api/v1/members/:id). */
-import { Image } from "expo-image";
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -7,6 +6,8 @@ import { scoreLabel } from "@tunemate/core/taste/summary";
 import { ApiError } from "@/api/client";
 import { useMember } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
+import { Art, Back } from "@/ui/Bits";
+import { Button } from "@/ui/Button";
 import { ConnectAction } from "@/ui/ConnectAction";
 import { Glass } from "@/ui/Glass";
 import { SectionLabel } from "@/ui/Row";
@@ -15,23 +16,6 @@ import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
-
-function Back() {
-  return (
-    <Text variant="label" tone="ink" accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} suppressHighlighting>
-      ← Back
-    </Text>
-  );
-}
-
-function Art({ url, size = 48 }: { url: string | null; size?: number }) {
-  const t = useTheme();
-  return url ? (
-    <Image source={{ uri: url }} style={{ width: size, height: size, borderRadius: t.radii.art }} contentFit="cover" transition={150} />
-  ) : (
-    <View style={{ width: size, height: size, borderRadius: t.radii.art, backgroundColor: t.c.vinyl }} />
-  );
-}
 
 function Chips({ items }: { items: string[] }) {
   const t = useTheme();
@@ -198,9 +182,11 @@ export default function MemberScreen() {
       )}
 
       <SectionLabel>Mixtape shelf</SectionLabel>
+      {m!.canSendTape && <Button kind="ghost" label="📼 Make them a tape" onPress={() => router.push({ pathname: "/mixtapes/new", params: { to: p.id } })} />}
       {m!.tapes.length ? (
         m!.tapes.map((tape) => (
-          <Glass key={tape.id} tier="raised" style={styles.rowCard}>
+          <Pressable key={tape.id} accessibilityRole="button" accessibilityLabel={`${tape.title}, from ${tape.creatorName}, ${tape.trackCount} tracks`} onPress={() => router.push({ pathname: "/mixtapes/[id]", params: { id: tape.id } })}>
+          <Glass tier="raised" style={styles.rowCard}>
             <Art url={tape.covers[0]?.art_url ?? null} />
             <View style={styles.flex}>
               <Text weight={600} numberOfLines={1}>
@@ -211,6 +197,7 @@ export default function MemberScreen() {
               </Text>
             </View>
           </Glass>
+          </Pressable>
         ))
       ) : (
         <Text variant="hand" tone="muted">

@@ -6,13 +6,12 @@ import type { InboxEntry } from "@tunemate/core/api/people";
 import { ago } from "@tunemate/core/format";
 import { useRespond } from "@/api/mutations";
 import { Button } from "@/ui/Button";
-import { errorMessage } from "@/ui/States";
+import { errorMessage , Empty, ErrorState, Loading } from "@/ui/States";
 import { useInbox } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
 import { ProfileButton } from "@/ui/ProfileButton";
 import { Row, SectionLabel } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
-import { Empty, ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
 
 const openMember = (id: string) => router.push({ pathname: "/member/[id]", params: { id } });

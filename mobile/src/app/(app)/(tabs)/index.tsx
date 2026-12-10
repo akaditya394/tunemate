@@ -5,14 +5,13 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { Discovery, PersonCard } from "@tunemate/core/api/people";
 import { useDiscovery } from "@/api/mutations";
 import { Button } from "@/ui/Button";
-import { errorMessage } from "@/ui/States";
+import { errorMessage , Empty, ErrorState, Loading } from "@/ui/States";
 import { usePeople } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
 import { Glass } from "@/ui/Glass";
 import { ProfileButton } from "@/ui/ProfileButton";
 import { Row, SectionLabel } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
-import { Empty, ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 

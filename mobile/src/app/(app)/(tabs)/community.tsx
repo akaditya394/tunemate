@@ -1,5 +1,6 @@
 /** Community: what each corner holds right now (GET /api/v1/community), worded by core's hubTiles like the website. */
-import { StyleSheet, View } from "react-native";
+import { router, type Href } from "expo-router";
+import { Pressable, StyleSheet, View } from "react-native";
 import { hubTiles, type HubTileId } from "@tunemate/core/api/community";
 import { useHub } from "@/api/queries";
 import { ProfileButton } from "@/ui/ProfileButton";
@@ -7,6 +8,9 @@ import { Screen } from "@/ui/Screen";
 import { ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+
+/** Corners that exist in the app so far; the rest show their state but don't open yet. */
+const OPENS: Partial<Record<HubTileId, Href>> = { mixtapes: "/mixtapes" };
 
 export default function Community() {
   const t = useTheme();
@@ -40,8 +44,16 @@ export default function Community() {
         <>
           {hubTiles(q.data).map((tile) => {
             const c = ink[tile.id];
+            const href = OPENS[tile.id];
             return (
-              <View key={tile.id} style={[styles.tile, { backgroundColor: c.bg, borderRadius: t.radii.card, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }]} accessible accessibilityLabel={`${tile.kicker}. ${tile.title}. ${tile.note}`}>
+              <Pressable
+                key={tile.id}
+                disabled={!href}
+                onPress={href ? () => router.push(href) : undefined}
+                accessibilityRole={href ? "button" : undefined}
+                accessibilityLabel={[tile.kicker, tile.title, tile.note, tile.badge].filter(Boolean).map((x) => x!.replace(/[.!?]$/, "")).join(". ")}
+                style={({ pressed }) => [styles.tile, { backgroundColor: c.bg, borderRadius: t.radii.card, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }, pressed && styles.pressed]}
+              >
                 <Text variant="label" weight={700} style={{ color: c.fg }}>
                   {tile.kicker}
                 </Text>
@@ -64,7 +76,12 @@ export default function Community() {
                     </Text>
                   </View>
                 )}
-              </View>
+                {href && (
+                  <Text variant="label" weight={700} style={{ color: c.fg }}>
+                    Open →
+                  </Text>
+                )}
+              </Pressable>
             );
           })}
           {q.data.openReports !== null && (
@@ -82,4 +99,5 @@ const styles = StyleSheet.create({
   tile: { padding: 18, gap: 8, borderWidth: 1.5 },
   badge: { position: "absolute", right: 14, top: 14, transform: [{ rotate: "-6deg" }], borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   mod: { textAlign: "center" },
+  pressed: { opacity: 0.85 },
 });

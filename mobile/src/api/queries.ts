@@ -1,6 +1,6 @@
 /** TanStack Query hooks over /api/v1. Query keys mirror the endpoint paths. */
 import { useQuery } from "@tanstack/react-query";
-import type { CommunityHub } from "@tunemate/core/api/community";
+import type { CommunityHub, LibrarySong, MixtapeDetail, Mixtapes, Result, Sendable } from "@tunemate/core/api/community";
 import type { Chat, IcebreakersResult, Inbox, MatchSort, Member, People } from "@tunemate/core/api/people";
 import type { Crate, Me, Taste } from "@tunemate/core/api/v1";
 import { get } from "./client";
@@ -28,3 +28,15 @@ export const useChat = (connectionId: string) =>
   useQuery({ queryKey: ["chat", connectionId], queryFn: () => get<Chat>(`/chats/${connectionId}`) });
 export const useIcebreakers = (otherId: string, enabled: boolean) =>
   useQuery({ queryKey: ["icebreakers", otherId], enabled, queryFn: () => get<IcebreakersResult>(`/members/${otherId}/icebreakers`) });
+
+export const useMixtapes = () => useQuery({ queryKey: ["mixtapes"], queryFn: () => get<Mixtapes>("/community/mixtapes") });
+export const useMixtape = (id: string) => useQuery({ queryKey: ["mixtapes", id], queryFn: () => get<MixtapeDetail>(`/community/mixtapes/${id}`) });
+export const useSendable = () => useQuery({ queryKey: ["sendable"], queryFn: () => get<{ people: Sendable[] }>("/community/sendable") });
+/** Songs in your own playlists, for the picker. Keeps showing the last results while a new search loads. */
+export const useLibrary = (q: string) =>
+  useQuery({
+    queryKey: ["library", q],
+    queryFn: () => get<Result<{ songs: LibrarySong[] }>>(`/library?q=${encodeURIComponent(q)}`),
+    placeholderData: (prev) => prev,
+    staleTime: 60_000,
+  });

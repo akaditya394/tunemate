@@ -50,7 +50,7 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
               Block {otherName}?
             </Text>
             <Text variant="small" tone="soft">
-              You won't see each other in matches, they can't message you, and any chat is closed. They aren't notified.
+              {"You won't see each other in matches, they can't message you, and any chat is closed. They aren't notified."}
             </Text>
             {error && <Text variant="small" tone="red">{error}</Text>}
             <View style={styles.pair}>

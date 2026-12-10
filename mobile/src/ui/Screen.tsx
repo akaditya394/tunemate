@@ -36,7 +36,7 @@ export function Screen({ kicker, title, standfirst, scribble, right, refreshing,
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.c.red} colors={[t.c.red]} progressBackgroundColor={t.c.paperLight} /> : undefined}
         keyboardShouldPersistTaps="handled"
       >
-        {(kicker || title) && (
+        {(kicker || title || right) && (
           <View>
             <View style={styles.headRow}>
               {kicker ? <Text variant="kicker">{kicker}</Text> : <View />}

@@ -2,6 +2,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ActionResult, ConnectInput, ReportInput, RespondInput, SendMessageResult } from "@tunemate/core/api/people";
 import type { AddPlaylistsResult } from "@tunemate/core/api/v1";
+import type { CreateMixtapeInput, Result } from "@tunemate/core/api/community";
 import { api } from "./client";
 
 /** Services answer 200 { ok: false, error } only via 400s here (see outcome()), so a resolved call succeeded. */
@@ -34,3 +35,20 @@ export const useSendMessage = () =>
   useWrite(({ connectionId, body }: { connectionId: string; body: string }) => api<SendMessageResult>("POST", `/chats/${connectionId}/messages`, { body }), () => [["connections"]]);
 export const useSendIcebreaker = () =>
   useWrite(({ otherId, key }: { otherId: string; key: string }) => api<ActionResult>("POST", `/members/${otherId}/icebreakers`, { key }), () => [["connections"], ["chat"]]);
+
+// Mixtapes show up in the hub's counts and on members' shelves.
+const TAPES = [["mixtapes"], ["community"], ["member"]] as const;
+export const useCreateMixtape = () => useWrite((input: CreateMixtapeInput) => api<Result<{ id: string }>>("POST", "/community/mixtapes", input), () => TAPES);
+export const useSetTapeSaved = () =>
+  useWrite(({ id, saved }: { id: string; saved: boolean }) => api<Result>("PATCH", `/community/mixtapes/${id}`, { saved }), () => TAPES);
+export const useReplyToTape = () => useWrite(({ id, text }: { id: string; text: string }) => api<Result>("POST", `/community/mixtapes/${id}/reply`, { text }), () => TAPES);
+export const useDeleteTape = () => useWrite((id: string) => api<Result>("DELETE", `/community/mixtapes/${id}`), () => TAPES);
+
+export interface ReactInput {
+  kind: "mixtape" | "sotd" | "submission";
+  targetId: string;
+  emoji: string | null;
+  position?: number;
+}
+/** One reaction per member per item; the bar updates itself, so nothing is refetched. */
+export const useReact = () => useWrite((input: ReactInput) => api<Result>("POST", "/community/reactions", input), () => []);
