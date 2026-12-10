@@ -80,7 +80,8 @@ export async function refreshPlaylist({ supabase, user }: Ctx, playlistId: strin
 
 export async function removePlaylist({ supabase, user }: Ctx, playlistId: string): Promise<void> {
   checkId(playlistId);
-  const { error } = await supabase.from("playlists").delete().eq("id", playlistId).eq("user_id", user.id);
+  const { error, count } = await supabase.from("playlists").delete({ count: "exact" }).eq("id", playlistId).eq("user_id", user.id);
   if (error) throw new ServiceError("Couldn't remove the playlist.", 500, "server_error");
+  if (!count) throw new ServiceError("That playlist doesn't exist.", 404, "not_found");
   await recomputeForUser(user.id);
 }

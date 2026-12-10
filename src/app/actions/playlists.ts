@@ -56,7 +56,12 @@ export async function refreshPlaylist(playlistId: string) {
 
 export async function removePlaylist(playlistId: string) {
   const ctx = await requireUser();
-  await run(() => crate.removePlaylist(ctx, playlistId));
+  try {
+    await crate.removePlaylist(ctx, playlistId);
+  } catch (e) {
+    // Already removed (a double click, or another tab): the result is the same, so carry on.
+    if (!(e instanceof ServiceError && e.code === "not_found")) throw e instanceof ServiceError ? new Error(e.message) : e;
+  }
   refreshPages();
   redirect("/playlists");
 }

@@ -88,8 +88,9 @@ export async function createMixtape(ctx: Ctx, input: {
 export async function deleteMixtape(ctx: Ctx, id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid mixtape." };
   const { supabase, user } = ctx;
-  const { error } = await supabase.from("mixtapes").delete().eq("id", id).eq("creator_id", user.id);
+  const { error, count } = await supabase.from("mixtapes").delete({ count: "exact" }).eq("id", id).eq("creator_id", user.id);
   if (error) return { ok: false, error: "Couldn't delete it." };
+  if (!count) return { ok: false, error: "That's already gone, or it isn't yours." };
   revalidatePath("/community/mixtapes");
   return { ok: true };
 }
@@ -179,8 +180,9 @@ export async function postSongOfDay(ctx: Ctx, trackId: string, note?: string): P
 export async function deleteSongOfDay(ctx: Ctx, id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid post." };
   const { supabase, user } = ctx;
-  const { error } = await supabase.from("song_of_day").delete().eq("id", id).eq("user_id", user.id);
+  const { error, count } = await supabase.from("song_of_day").delete({ count: "exact" }).eq("id", id).eq("user_id", user.id);
   if (error) return { ok: false, error: "Couldn't delete it." };
+  if (!count) return { ok: false, error: "That's already gone, or it isn't yours." };
   revalidatePath("/community/today");
   return { ok: true };
 }
@@ -204,7 +206,9 @@ export async function replyWithSong(ctx: Ctx, postId: string, trackId: string, n
 export async function deleteSongReply(ctx: Ctx, id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid reply." };
   const { supabase, user } = ctx;
-  await supabase.from("sotd_replies").delete().eq("id", id).eq("user_id", user.id);
+  const { error, count } = await supabase.from("sotd_replies").delete({ count: "exact" }).eq("id", id).eq("user_id", user.id);
+  if (error) return { ok: false, error: "Couldn't delete it." };
+  if (!count) return { ok: false, error: "That's already gone, or it isn't yours." };
   revalidatePath("/community/today");
   return { ok: true };
 }
@@ -268,8 +272,9 @@ export async function commentOnTake(ctx: Ctx, takeId: string, body: string, pare
 export async function deleteHotTake(ctx: Ctx, id: string): Promise<Result> {
   if (!isUuid(id)) return { ok: false, error: "Invalid take." };
   const { supabase, user } = ctx;
-  const { error } = await supabase.from("hot_takes").delete().eq("id", id).eq("user_id", user.id);
+  const { error, count } = await supabase.from("hot_takes").delete({ count: "exact" }).eq("id", id).eq("user_id", user.id);
   if (error) return { ok: false, error: "Couldn't delete it." };
+  if (!count) return { ok: false, error: "That's already gone, or it isn't yours." };
   revalidatePath("/community/takes");
   return { ok: true };
 }
@@ -277,7 +282,9 @@ export async function deleteHotTake(ctx: Ctx, id: string): Promise<Result> {
 export async function deleteTakeComment(ctx: Ctx, id: string, takeId: string): Promise<Result> {
   if (!isUuid(id) || !isUuid(takeId)) return { ok: false, error: "Invalid comment." };
   const { supabase, user } = ctx;
-  await supabase.from("hot_take_comments").delete().eq("id", id).eq("user_id", user.id);
+  const { error, count } = await supabase.from("hot_take_comments").delete({ count: "exact" }).eq("id", id).eq("user_id", user.id);
+  if (error) return { ok: false, error: "Couldn't delete it." };
+  if (!count) return { ok: false, error: "That's already gone, or it isn't yours." };
   revalidatePath(`/community/takes/${takeId}`);
   return { ok: true };
 }
@@ -315,7 +322,9 @@ export async function submitChallenge(ctx: Ctx, challengeId: string, entries: { 
 export async function withdrawSubmission(ctx: Ctx, id: string, challengeId: string): Promise<Result> {
   if (!isUuid(id) || !isUuid(challengeId)) return { ok: false, error: "Invalid entry." };
   const { supabase, user } = ctx;
-  await supabase.from("challenge_submissions").delete().eq("id", id).eq("user_id", user.id);
+  const { error, count } = await supabase.from("challenge_submissions").delete({ count: "exact" }).eq("id", id).eq("user_id", user.id);
+  if (error) return { ok: false, error: "Couldn't delete it." };
+  if (!count) return { ok: false, error: "That's already gone, or it isn't yours." };
   revalidatePath(`/community/challenges/${challengeId}`);
   return { ok: true };
 }
@@ -336,7 +345,9 @@ export async function commentOnSubmission(ctx: Ctx, submissionId: string, challe
 export async function deleteSubmissionComment(ctx: Ctx, id: string, challengeId: string): Promise<Result> {
   if (!isUuid(id) || !isUuid(challengeId)) return { ok: false, error: "Invalid comment." };
   const { supabase, user } = ctx;
-  await supabase.from("submission_comments").delete().eq("id", id).eq("user_id", user.id);
+  const { error, count } = await supabase.from("submission_comments").delete({ count: "exact" }).eq("id", id).eq("user_id", user.id);
+  if (error) return { ok: false, error: "Couldn't delete it." };
+  if (!count) return { ok: false, error: "That's already gone, or it isn't yours." };
   revalidatePath(`/community/challenges/${challengeId}`);
   return { ok: true };
 }
