@@ -47,7 +47,9 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
-    "doctor": "expo-doctor"
+    "doctor": "expo-doctor",
+    "update:preview": "node scripts/update.js preview",
+    "update:production": "node scripts/update.js production"
   },
   "private": true
 }
