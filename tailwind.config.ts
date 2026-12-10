@@ -1,4 +1,9 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
+import { day, fixed, glassVars, night, paletteVars, radii, shadowCss, shadows } from "./packages/core/src/tokens";
+
+// Printed inserts (solid riso blocks) keep the day palette inside them at night.
+const PRINTED_INSERTS = '.dark :is([class~="bg-riso-red"], [class~="bg-riso-blue"], [class~="bg-riso-yellow"], [class~="bg-riso-green"], [class~="bg-riso-pink"])';
 
 export default {
   content: ["./src/**/*.{ts,tsx}"],
@@ -6,8 +11,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Printed-zine palette: warm paper, soot ink, and riso inks. Values live in CSS variables
-        // (globals.css) so dark mode can swap them; `cream` stays light in both themes.
+        // Printed-zine palette: warm paper, soot ink, and riso inks. Values come from the shared tokens
+        // (packages/core/src/tokens) as CSS variables so dark mode can swap them; `cream` stays light.
         paper: {
           DEFAULT: "rgb(var(--paper) / <alpha-value>)",
           light: "rgb(var(--paper-light) / <alpha-value>)",
@@ -28,11 +33,11 @@ export default {
           green: "rgb(var(--riso-green) / <alpha-value>)",
           pink: "rgb(var(--riso-pink) / <alpha-value>)",
         },
-        cream: "#faf6ee",
+        cream: fixed.cream,
         // Borders and hard offset shadows (see --rule in globals.css).
         rule: "rgb(var(--rule) / <alpha-value>)",
         // Records and overlays stay black in both themes.
-        vinyl: "#1b1915",
+        vinyl: fixed.vinyl,
       },
       // border-ink / divide-ink draw with the rule colour: ink by day, a quieter grey on black.
       borderColor: {
@@ -127,16 +132,22 @@ export default {
       },
       boxShadow: {
         // Soft depth for raised cards and artwork (no hard edges).
-        lift: "0 18px 40px -22px rgb(0 0 0 / 0.55)",
-        art: "0 24px 48px -24px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.35)",
+        lift: shadowCss(shadows.lift),
+        art: shadowCss(shadows.art),
       },
       borderRadius: {
         // Component radii: cards, controls and artwork.
-        card: "6px",
-        control: "4px",
-        art: "3px",
+        card: `${radii.card}px`,
+        control: `${radii.control}px`,
+        art: `${radii.art}px`,
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // Theme colours as CSS variables, generated from the shared tokens (day on :root, night on .dark).
+    plugin(({ addBase }) => {
+      addBase({ [`:root, ${PRINTED_INSERTS}`]: paletteVars(day) });
+      addBase({ ".dark": { ...paletteVars(night), ...glassVars() } });
+    }),
+  ],
 } satisfies Config;

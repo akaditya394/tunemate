@@ -3,66 +3,19 @@
 @tailwind utilities;
 
 /*
- * Theme colours as RGB channels (so Tailwind's /alpha modifiers keep working).
- * Day: warm paper and soot ink. Night: the same zine printed on black stock with cream ink.
- *
- * Solid riso blocks (yellow personality panel, red twin poster, blue vibe poster…) are "printed
- * inserts": in dark mode they keep the day palette inside them, so their text stays dark-on-yellow
- * or cream-on-red exactly as designed.
+ * Theme colours come from the shared design tokens (packages/core/src/tokens), which tailwind.config.ts
+ * writes out as RGB-channel CSS variables for :root (day) and .dark (night), so Tailwind's /alpha
+ * modifiers keep working. Solid riso blocks are "printed inserts": at night they keep the day palette.
  */
-:root,
-.dark :is([class~="bg-riso-red"], [class~="bg-riso-blue"], [class~="bg-riso-yellow"], [class~="bg-riso-green"], [class~="bg-riso-pink"]) {
-  --paper: 242 236 224;
-  --paper-light: 250 246 238;
-  --paper-dark: 228 220 203;
-  --paper-bright: 255 255 255;
-  --ink: 27 25 21;
-  --ink-soft: 58 54 47;
-  --ink-muted: 111 103 91;
-  --ink-faint: 163 154 139;
-  /* Hard offset shadows and dashed rules. Same as ink by day; a soft charcoal at night. */
-  --rule: 27 25 21;
-  /* border-ink: solid ink by day; a hairline of low-opacity white at night (see .dark). */
-  --line: 27 25 21;
-  --line-a: 1;
-  --riso-red: 229 67 45;
-  --riso-red-dark: 194 50 31;
-  --riso-blue: 43 68 201;
-  --riso-yellow: 245 213 71;
-  --riso-green: 47 143 91;
-  --riso-pink: 240 143 176;
-}
-
 :root {
   color-scheme: light;
 }
 
-/* Night: pitch-black stock. Page #000, recessed #0A0A0A, cards/inputs/modals #111, focused #1C1C1C. */
 .dark {
   color-scheme: dark;
-  --paper: 0 0 0;
-  --paper-light: 17 17 17;
-  --paper-dark: 10 10 10;
-  --paper-bright: 28 28 28;
-  /* Text: pure white, then neutral greys (soft 13:1, muted 7.5:1, faint 4.6:1 on #000). */
-  --ink: 255 255 255;
-  --ink-soft: 212 212 212;
-  --ink-muted: 150 150 150;
-  --ink-faint: 118 118 118;
-  --rule: 38 38 38;
-  /* Glass at night: hairline white borders, translucent white fills (over #000 these read as smoked glass).
-     Surfaces use 0.08; free-standing editorial rules use --line-a so they still structure the page. */
-  --line: 255 255 255;
-  --line-a: 0.12;
+  /* Web-only helpers for night controls (palette values come from the tokens). */
   --glass-fill: 255 255 255;
   --glass-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
-  /* Brighter inks so coloured text and rules hold up on black stock. */
-  --riso-red: 242 92 70;
-  --riso-red-dark: 255 140 118;
-  --riso-blue: 128 146 255;
-  --riso-yellow: 245 213 71;
-  --riso-green: 92 196 138;
-  --riso-pink: 244 160 190;
 }
 
 html,
@@ -277,43 +230,46 @@ details[open]::details-content {
     z-index: -1;
     border-radius: inherit;
     pointer-events: none;
-    -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(160%);
-    backdrop-filter: blur(var(--glass-blur, 24px)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(var(--glass-sat, 160%));
+    backdrop-filter: blur(var(--glass-blur, 24px)) saturate(var(--glass-sat, 160%));
   }
   :where(.dark) .sheet,
   :where(.dark) .glass-panel {
-    --glass-blur: 28px;
-    background-color: rgb(255 255 255 / 0.06);
-    background-image: linear-gradient(135deg, rgb(255 255 255 / 0.075) 0%, rgb(255 255 255 / 0) 42%);
-    border-color: rgb(255 255 255 / 0.17);
+    --glass-blur: var(--g-panel-blur);
+    --glass-sat: var(--g-panel-sat);
+    background-color: var(--g-panel-bg);
+    background-image: linear-gradient(135deg, var(--g-panel-sheen) 0%, rgb(255 255 255 / 0) 42%);
+    border-color: var(--g-panel-border);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      inset 0 1px 0 var(--g-panel-hi),
       0 8px 32px rgb(0 0 0 / 0.35);
   }
   :where(.dark) .glass-raised {
-    --glass-blur: 20px;
-    background-color: rgb(255 255 255 / 0.07);
-    background-image: linear-gradient(150deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 45%);
-    border-color: rgb(255 255 255 / 0.15);
+    --glass-blur: var(--g-raised-blur);
+    --glass-sat: var(--g-raised-sat);
+    background-color: var(--g-raised-bg);
+    background-image: linear-gradient(150deg, var(--g-raised-sheen) 0%, rgb(255 255 255 / 0) 45%);
+    border-color: var(--g-raised-border);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      inset 0 1px 0 var(--g-raised-hi),
       0 10px 30px -10px rgb(0 0 0 / 0.55);
   }
   :where(.dark) .sheet:where(a):where(:hover),
   :where(.dark) .glass-raised:where(:hover) {
-    background-color: rgb(255 255 255 / 0.1);
-    border-color: rgb(255 255 255 / 0.26);
+    background-color: var(--g-raised-hover-bg);
+    border-color: var(--g-raised-hover-border);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 1px 0 var(--g-raised-hover-hi),
       0 18px 44px -14px rgb(0 0 0 / 0.7);
   }
   :where(.dark) .glass-nav {
-    --glass-blur: 30px;
-    background-color: rgb(255 255 255 / 0.04);
-    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 30%);
-    border-color: rgb(255 255 255 / 0.14);
+    --glass-blur: var(--g-nav-blur);
+    --glass-sat: var(--g-nav-sat);
+    background-color: var(--g-nav-bg);
+    background-image: linear-gradient(180deg, var(--g-nav-sheen) 0%, rgb(255 255 255 / 0) 30%);
+    border-color: var(--g-nav-border);
     box-shadow:
-      inset -1px 0 0 rgb(255 255 255 / 0.05),
+      inset -1px 0 0 var(--g-nav-hi),
       12px 0 40px -20px rgb(0 0 0 / 0.8);
   }
   .sheet,
@@ -327,17 +283,17 @@ details[open]::details-content {
      Stronger weight than the panels so a popover that is also a .sheet still becomes float glass. */
   .dark .glass-float {
     background-color: rgb(22 22 22 / 0.95);
-    border-color: rgb(255 255 255 / 0.2);
+    border-color: var(--g-float-border);
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 1px 0 var(--g-float-hi),
       0 24px 64px -12px rgb(0 0 0 / 0.75);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .dark .glass-float {
-      background-color: rgb(26 26 26 / 0.55);
-      background-image: linear-gradient(135deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.02) 45%);
-      -webkit-backdrop-filter: blur(30px) saturate(180%);
-      backdrop-filter: blur(30px) saturate(180%);
+      background-color: var(--g-float-bg);
+      background-image: linear-gradient(135deg, var(--g-float-sheen) 0%, rgb(255 255 255 / 0.02) 45%);
+      -webkit-backdrop-filter: blur(var(--g-float-blur)) saturate(var(--g-float-sat));
+      backdrop-filter: blur(var(--g-float-blur)) saturate(var(--g-float-sat));
     }
     /* Without backdrop-filter the ::before layer does nothing, so panels just keep their tint. */
   }
@@ -345,14 +301,14 @@ details[open]::details-content {
   /* Bars pinned over scrolling content (mobile header and tab bar). */
   .dark .glass-bar {
     background-color: rgb(0 0 0 / 0.9);
-    border-color: rgb(255 255 255 / 0.14);
+    border-color: var(--g-bar-border);
   }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .dark .glass-bar {
-      background-color: rgb(12 12 12 / 0.5);
-      background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01));
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      backdrop-filter: blur(28px) saturate(180%);
+      background-color: var(--g-bar-bg);
+      background-image: linear-gradient(180deg, var(--g-bar-sheen), rgb(255 255 255 / 0.01));
+      -webkit-backdrop-filter: blur(var(--g-bar-blur)) saturate(var(--g-bar-sat));
+      backdrop-filter: blur(var(--g-bar-blur)) saturate(var(--g-bar-sat));
     }
   }
   /* Controls at night: restrained glass, with clearer edges than panels so they read as controls. */
