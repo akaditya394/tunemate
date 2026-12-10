@@ -25,7 +25,7 @@ From `mobile/`:
 - Server key (lets Expo deliver via FCM): `npx eas-cli credentials -p android` → pick a build profile →
   **Google Service Account** → **Manage your Google Service Account Key for Push Notifications (FCM V1)** → upload the
   private-key JSON. Then delete the downloaded key file.
-- App config for builds: `npx eas-cli env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment preview --environment production --environment development`
+- App config for builds (`env:create` is deprecated; newer eas-cli versions call it `env:set`): `npx eas-cli env:create --name GOOGLE_SERVICES_JSON --type file --value ./google-services.json --visibility secret --environment preview --environment production --environment development`
 
 ## 3. Database and website
 - `npm run migrate` applies `supabase/migrations/0007_push_tokens.sql` (additive: a new `push_tokens` table).

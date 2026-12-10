@@ -47,7 +47,7 @@ export interface ArtistDetails {
 }
 
 export interface FetchContext {
-  /** Tunemate user id, so a provider can use that user's linked account if needed. */
+  /** TuneMate user id, so a provider can use that user's linked account if needed. */
   userId?: string;
 }
 

@@ -14,7 +14,7 @@ const SPOTIFY_MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
 const MUSIC_MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
   "youtube-connected": { tone: "ok", text: "YouTube connected. Now pick the playlists that belong in your crate." },
   "youtube-cancelled": { tone: "err", text: "YouTube sign-in was cancelled. Nothing was changed." },
-  "youtube-no-scope": { tone: "err", text: "Tunemate needs permission to see your YouTube playlists. Try again and leave that box ticked." },
+  "youtube-no-scope": { tone: "err", text: "TuneMate needs permission to see your YouTube playlists. Try again and leave that box ticked." },
   "youtube-error": { tone: "err", text: "Couldn't connect YouTube. Please try again." },
   "youtube-unavailable": { tone: "err", text: "YouTube sign-in isn't switched on yet. Pasting playlist links still works." },
 };

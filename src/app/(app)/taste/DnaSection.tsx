@@ -140,7 +140,7 @@ export function DnaSection({ p, shareable, no }: { p: TasteProfile; shareable: b
             left="mainstream"
             right="underground"
             color="bg-riso-red"
-            explain="Share of your artists that hardly anyone else on Tunemate has."
+            explain="Share of your artists that hardly anyone else on TuneMate has."
             empty="Unlocks once more listeners join, because it compares your artists with everyone else's."
           />
         </div>

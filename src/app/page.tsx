@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Credits } from "@/components/Credits";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const TRACKLIST = [
   { n: "A1", title: "Drop your playlists", time: "0:30", body: "Paste a YouTube Music or YouTube playlist link. Every track shows up, player included." },
@@ -76,7 +79,7 @@ export default function Landing() {
               listen <span className="text-riso-red">like you.</span>
             </h1>
             <p className="mt-6 max-w-lg font-serif text-xl leading-snug text-ink-soft sm:text-[22px]">
-              Share your playlists. Tunemate reads them track by track and shows you who&apos;s{" "}
+              Share your playlists. TuneMate reads them track by track and shows you who&apos;s{" "}
               <em className="highlight not-italic text-ink">actually</em> on your wavelength, down to the B-sides.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">

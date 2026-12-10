@@ -12,7 +12,8 @@
     "migrate": "tsx scripts/migrate.ts",
     "recompute": "tsx scripts/recompute.ts",
     "refetch": "tsx scripts/refetch.ts",
-    "remove-demo": "tsx scripts/remove-demo.ts"
+    "remove-demo": "tsx scripts/remove-demo.ts",
+    "lint": "eslint ."
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -22,12 +23,15 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
     "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "autoprefixer": "^10.7.1",
     "dotenv": "^18.0.10",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^15.5.29",
     "pg": "^8.23.1",
     "postcss": "^8.5.34",
     "tailwindcss": "^3.4.19",

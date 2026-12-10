@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { redirectTo } from "@/lib/redirect";
 
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/reset-password", "/privacy", "/terms", "/guidelines"];
+/** Members-only sections: signed-out visitors are sent to /login. Everything else is public or a real 404. */
+const MEMBER_PATHS = ["/matches", "/community", "/playlists", "/taste", "/connections", "/chat", "/profile", "/u"];
 
 /**
  * Development only: let the Android app's web preview (Expo on port 8081) call /api/v1 from the browser.
@@ -49,8 +50,8 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || (p !== "/" && path.startsWith(p + "/")));
-  if (!user && !isPublic && !path.startsWith("/api/")) return withCookies(redirectTo(request, "/login"), response);
+  const membersOnly = MEMBER_PATHS.some((p) => path === p || path.startsWith(p + "/"));
+  if (!user && membersOnly) return withCookies(redirectTo(request, "/login"), response);
   if (user && (path === "/login" || path === "/")) return withCookies(redirectTo(request, "/matches"), response);
   // Set last: a session refresh above may have replaced `response`.
   if (cors) for (const [k, v] of Object.entries(cors)) response.headers.set(k, v);

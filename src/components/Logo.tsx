@@ -10,7 +10,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <path d="M13 14.2a3.4 3.4 0 0 1 4.6-1" stroke="#faf6ee" strokeWidth=".9" fill="none" strokeLinecap="round" />
         <circle cx="16" cy="16" r="1.1" fill="#f2ece0" />
       </svg>
-      <span className="font-display text-[1.25em] uppercase leading-none tracking-[0.04em]">Tunemate</span>
+      <span className="font-display text-[1.25em] uppercase leading-none tracking-[0.04em]">TuneMate</span>
     </span>
   );
 }

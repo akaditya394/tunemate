@@ -48,7 +48,7 @@ export interface Dna {
   exploration: number;
   /** 0–100 or null (too few dated tracks): share of songs released 15+ years ago. */
   nostalgia: number | null;
-  /** 0–100 or null (too few listeners to judge): how rarely other Tunemate listeners share your artists. */
+  /** 0–100 or null (too few listeners to judge): how rarely other TuneMate listeners share your artists. */
   niche: number | null;
 }
 

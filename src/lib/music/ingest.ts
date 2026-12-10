@@ -20,9 +20,9 @@ export async function importPlaylistFromUrl(userId: string, rawUrl: string) {
     throw new ProviderError(
       "NOT_CONFIGURED",
       provider.platform === "spotify"
-        ? "Spotify doesn't let apps like Tunemate read playlists anymore. Move it to YouTube Music first (steps below), then paste that link."
+        ? "Spotify doesn't let apps like TuneMate read playlists anymore. Move it to YouTube Music first (steps below), then paste that link."
         : provider.platform === "apple"
-          ? "Tunemate doesn't import Apple Music playlists. Move it to YouTube Music first (steps below), then paste that link."
+          ? "TuneMate doesn't import Apple Music playlists. Move it to YouTube Music first (steps below), then paste that link."
           : `${provider.label} imports aren't switched on here yet. Try a YouTube or YouTube Music playlist link instead.`,
     );
   }

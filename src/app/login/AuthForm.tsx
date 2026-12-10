@@ -83,7 +83,7 @@ export function AuthForm() {
       <div className="sheet overflow-hidden shadow-[6px_6px_0_rgb(var(--rule))]">
         <div className="flex items-end justify-between border-b-[1.5px] border-ink bg-riso-red px-6 pb-4 pt-6 text-paper-light">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] opacity-90">Tunemate listening club</p>
+            <p className="font-mono text-[10px] uppercase tracking-[0.22em] opacity-90">TuneMate listening club</p>
             <h1 className="headline mt-1 text-[44px]">{mode === "signup" ? "Get your card" : mode === "reset" ? "Lost the key" : "Welcome back"}</h1>
           </div>
           <svg viewBox="0 0 40 40" className="mb-1 h-10 w-10 animate-spin-slow" aria-hidden>

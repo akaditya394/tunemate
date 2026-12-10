@@ -15,7 +15,7 @@ export function DnaShareButton({ name }: { name: string }) {
       const file = new File([blob], "my-musical-dna.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) {
         try {
-          await navigator.share({ files: [file], text: `I'm ${name} on Tunemate 🎧` });
+          await navigator.share({ files: [file], text: `I'm ${name} on TuneMate 🎧` });
           setState("idle");
           return;
         } catch (e) {

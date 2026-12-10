@@ -49,7 +49,7 @@ export async function GET() {
   const p = tp?.public_profile as TasteProfile | undefined;
   if (!p || p.version !== 2 || !p.trackCount) return new Response("No shareable playlists yet", { status: 404 });
 
-  const name = (me?.display_name ?? "A Tunemate listener").slice(0, 40);
+  const name = (me?.display_name ?? "A TuneMate listener").slice(0, 40);
   const artists = p.topArtists.slice(0, 3).map((a) => a.name);
   const families = p.topFamilies.slice(0, 3).map((f) => f.name);
   const decade = [...p.decadeSpread].sort((a, b) => b.share - a.share)[0]?.decade ?? null;

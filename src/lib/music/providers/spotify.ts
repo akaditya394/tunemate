@@ -158,7 +158,7 @@ function needsAuth(usedUserToken: boolean) {
       )
     : new ProviderError(
         "NEEDS_USER_AUTH",
-        "Spotify needs you to connect your account before Tunemate can read this playlist's tracks.",
+        "Spotify needs you to connect your account before TuneMate can read this playlist's tracks.",
       );
 }
 

@@ -96,7 +96,7 @@ export function AddPlaylistForm({ spotifyLinked, spotifyConfigured }: { spotifyL
             </li>
           </ol>
           <p className="mt-2 text-[12px] text-ink-muted">
-            Why? Tunemate reads YouTube Music directly. Spotify only lets small apps read playlists for a few hand-picked users, and Apple Music needs a paid developer account.
+            Why? TuneMate reads YouTube Music directly. Spotify only lets small apps read playlists for a few hand-picked users, and Apple Music needs a paid developer account.
           </p>
         </details>
       )}
@@ -105,7 +105,7 @@ export function AddPlaylistForm({ spotifyLinked, spotifyConfigured }: { spotifyL
         <div className={`flex flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-dashed border-ink px-5 py-3 ${state?.needsSpotifyAuth ? "bg-riso-yellow/50" : ""}`}>
           <p className="max-w-md text-[13px] text-ink-soft">
             <strong className="text-ink">Spotify tip:</strong> Spotify only shares tracks for playlists you own or
-            collaborate on with apps like Tunemate. Connect your account so we can read them.
+            collaborate on with apps like TuneMate. Connect your account so we can read them.
           </p>
           <a href="/api/spotify/connect" className="btn-ghost btn-sm">
             Connect Spotify

@@ -37,7 +37,7 @@ export function ReportButton({ type, targetId }: { type: ReportTarget; targetId:
           }}
           className="glass-float absolute right-0 z-30 mt-2 w-64 animate-fade-in space-y-2 rounded-[4px] border-[1.5px] border-ink bg-paper-light p-3 shadow-[4px_4px_0_rgb(var(--rule))]"
         >
-          <p className="label mb-0">What's wrong?</p>
+          <p className="label mb-0">What&apos;s wrong?</p>
           {REPORT_REASONS.map((r) => (
             <label key={r.id} className="flex items-center gap-2 text-sm">
               <input type="radio" name="reason" value={r.id} checked={reason === r.id} onChange={() => setReason(r.id)} className="accent-ink" />

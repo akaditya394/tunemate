@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, Caveat, IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
+import { siteUrl } from "@/lib/site";
 
 const display = Anton({ weight: "400", subsets: ["latin"], variable: "--font-display", display: "swap" });
 const sans = IBM_Plex_Sans({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -8,9 +9,15 @@ const mono = IBM_Plex_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], 
 const serif = Newsreader({ style: ["normal", "italic"], subsets: ["latin"], variable: "--font-serif", display: "swap" });
 const hand = Caveat({ weight: ["500", "700"], subsets: ["latin"], variable: "--font-hand", display: "swap" });
 
+const DESCRIPTION = "Share your playlists, see your taste profile and meet people who listen like you.";
+
 export const metadata: Metadata = {
-  title: "Tunemate: find your people through music",
-  description: "Share your playlists, see your taste profile and meet people who listen like you.",
+  metadataBase: new URL(siteUrl()),
+  title: { default: "TuneMate: find your people through music", template: "%s" },
+  description: DESCRIPTION,
+  applicationName: "TuneMate",
+  openGraph: { type: "website", siteName: "TuneMate", title: "TuneMate: find your people through music", description: DESCRIPTION, url: "/" },
+  twitter: { card: "summary_large_image", title: "TuneMate: find your people through music", description: DESCRIPTION },
 };
 
 export const viewport: Viewport = {

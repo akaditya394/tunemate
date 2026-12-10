@@ -90,7 +90,7 @@ export default function Login() {
             <View style={[styles.cardHead, { backgroundColor: t.c.red }]}>
               <View style={styles.flex}>
                 <Text variant="label" size={10} tone="cream">
-                  Tunemate listening club
+                  TuneMate listening club
                 </Text>
                 <Text variant="headline" size={40} tone="cream" style={styles.mt4}>
                   {signup ? "Get your card" : "Welcome back"}

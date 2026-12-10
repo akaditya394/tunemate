@@ -4,7 +4,7 @@ import { useState } from "react";
 
 export function ShareMatchButton({ score, name, explanation }: { score: number; name: string; explanation: string }) {
   const [copied, setCopied] = useState(false);
-  const text = `Tunemate says I'm ${score}% in tune with ${name} 🎧 ${explanation}${/[.!?]$/.test(explanation) ? "" : "."}`;
+  const text = `TuneMate says I'm ${score}% in tune with ${name} 🎧 ${explanation}${/[.!?]$/.test(explanation) ? "" : "."}`;
 
   async function share() {
     try {

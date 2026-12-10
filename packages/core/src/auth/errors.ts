@@ -4,7 +4,7 @@
 export function describeAuthError(code: string | null | undefined, linking: boolean): string {
   switch (code) {
     case "identity_already_exists":
-      return "That Google account is already connected to a different Tunemate account. Log in with it there, or pick another Google account.";
+      return "That Google account is already connected to a different TuneMate account. Log in with it there, or pick another Google account.";
     case "manual_linking_disabled":
       return "Connecting Google to an existing account isn't switched on yet. Try again later.";
     case "access_denied":
