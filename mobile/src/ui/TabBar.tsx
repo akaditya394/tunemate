@@ -56,8 +56,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 }
 
 const styles = StyleSheet.create({
-  sysBar: { position: "absolute", left: 0, right: 0, bottom: 0 },
-  wrap: { position: "absolute", left: 12, right: 12 },
+  // Android's native screen views draw over later siblings unless these are lifted: without it the page covered the bar.
+  sysBar: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10 },
+  wrap: { position: "absolute", left: 12, right: 12, zIndex: 10, elevation: 10 },
   bar: { flexDirection: "row", overflow: "hidden", paddingVertical: 6 },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 10, gap: 6 },
   dot: { width: 5, height: 5, borderRadius: 3 },
