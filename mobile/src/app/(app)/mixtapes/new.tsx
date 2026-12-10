@@ -145,6 +145,8 @@ export default function NewMixtape() {
   // null until the member changes it: then it starts from whoever the builder was opened for, if you can send to them.
   const [chosenTo, setTo] = useState<string[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Set by a send with something missing: the live hint below then turns red rather than freezing a copy as an error.
+  const [tried, setTried] = useState(false);
 
   const list = people.data?.people;
   const to = chosenTo ?? (preselect && list?.some((p) => p.id === preselect) ? [preselect] : []);
@@ -153,7 +155,7 @@ export default function NewMixtape() {
   const missing = [!title.trim() && "a title", need > 0 && `${need} more song${need === 1 ? "" : "s"}`, !to.length && "someone to send it to"].filter(Boolean);
 
   async function submit() {
-    if (missing.length) return setError(`Still needs ${missing.join(", ")}.`);
+    if (missing.length) return setTried(true);
     setError(null);
     try {
       const r = await create.mutateAsync({ title, description, theme, trackIds: songs.map((s) => s.track_id), recipientIds: to });
@@ -271,7 +273,7 @@ export default function NewMixtape() {
       )}
       <Button label={`Send the tape${to.length > 1 ? ` to ${to.length} people` : ""} →`} loading={create.isPending} loadingLabel="Recording…" onPress={submit} />
       {missing.length > 0 && !error && (
-        <Text variant="standfirst" size={14} style={styles.center}>
+        <Text variant="standfirst" size={14} tone={tried ? "red" : undefined} style={styles.center} accessibilityLiveRegion="polite">
           Still needs {missing.join(", ")}.
         </Text>
       )}

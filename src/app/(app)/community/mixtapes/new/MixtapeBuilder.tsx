@@ -23,6 +23,8 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
   const [songs, setSongs] = useState<LibrarySong[]>([]);
   const [to, setTo] = useState<string[]>(preselect ? [preselect] : []);
   const [error, setError] = useState<string | null>(null);
+  // Set by a send with something missing: the live hint below then turns red rather than freezing a copy as an error.
+  const [tried, setTried] = useState(false);
   const [pending, start] = useTransition();
 
   const toggle = (id: string) => setTo((xs) => (xs.includes(id) ? xs.filter((x) => x !== id) : xs.length >= 10 ? xs : [...xs, id]));
@@ -34,7 +36,7 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (missing.length) return setError(`Still needs ${missing.join(", ")}.`);
+    if (missing.length) return setTried(true);
     setError(null);
     start(async () => {
       const r = await createMixtape({ title, description, theme, trackIds: songs.map((s) => s.track_id), recipientIds: to });
@@ -127,7 +129,7 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
         <button type="submit" disabled={pending} className="btn-primary w-full justify-center py-3 text-sm">
           {pending ? "Recording…" : `Send the tape${to.length > 1 ? ` to ${to.length} people` : ""} →`}
         </button>
-        {missing.length > 0 && !error && <p className="text-center font-serif text-[14px] italic text-ink-muted">Still needs {missing.join(", ")}.</p>}
+        {missing.length > 0 && !error && <p aria-live="polite" className={`text-center font-serif text-[14px] italic ${tried ? "text-riso-red" : "text-ink-muted"}`}>Still needs {missing.join(", ")}.</p>}
       </div>
     </form>
   );

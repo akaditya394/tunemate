@@ -19,6 +19,8 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
   const [invite, setInvite] = useState<string[]>(preselect ? [preselect] : []);
   const [song, setSong] = useState<LibrarySong[]>([]);
   const [error, setError] = useState<string | null>(null);
+  // Set by a send with something missing: the live hint below then turns red rather than freezing a copy as an error.
+  const [tried, setTried] = useState(false);
   const [pending, start] = useTransition();
 
   const limit = mode === "duo" ? 1 : mode === "friends" ? MAX_FRIENDS : 0;
@@ -33,7 +35,7 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (missing.length) return setError(`Still needs ${missing.join(", ")}.`);
+    if (missing.length) return setTried(true);
     setError(null);
     start(async () => {
       const r = await createCorpse({ theme, mode, turnHours: hours, inviteeIds: chosen, firstTrackId: song[0].track_id });
@@ -136,7 +138,7 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
         <button type="submit" disabled={pending} className="btn-primary w-full justify-center py-3 text-sm">
           {pending ? "Starting…" : "Start the chain →"}
         </button>
-        {missing.length > 0 && !error && <p className="text-center font-serif text-[14px] italic text-ink-muted">Still needs {missing.join(", ")}.</p>}
+        {missing.length > 0 && !error && <p aria-live="polite" className={`text-center font-serif text-[14px] italic ${tried ? "text-riso-red" : "text-ink-muted"}`}>Still needs {missing.join(", ")}.</p>}
       </div>
     </form>
   );
