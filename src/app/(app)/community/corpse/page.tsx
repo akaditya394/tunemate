@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { GAME_COLUMNS, settleGames, type CorpseGame } from "@/lib/corpse/server";
+import { getCorpseGames } from "@/server/services/corpse-reads";
+import { authorOf, type CorpseGame } from "@tunemate/core/api/community";
 import { CORPSE_LENGTH, CORPSE_MODES, formatLeft } from "@tunemate/core/corpse/shared";
 import { ago } from "@tunemate/core/format";
 import type { Author } from "@tunemate/core/community/shared";
@@ -47,42 +46,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default async function CorpseHubPage() {
-  const { supabase, user } = await requireUser();
-  const { data: seats } = await supabase.from("corpse_players").select("game_id").eq("user_id", user.id);
-  const myIds = (seats ?? []).map((s) => s.game_id);
-
-  // Hand on turns that ran out of time first, with a lighter query (identical reads in one render are deduplicated).
-  const [{ data: dueMine }, { data: dueOpen }] = await Promise.all([
-    myIds.length ? supabase.from("corpse_games").select("id, status, turn_deadline").in("id", myIds).eq("status", "active") : { data: [] },
-    supabase.from("corpse_games").select("id, status, turn_deadline").eq("mode", "open").eq("status", "active").limit(30),
-  ]);
-  await settleGames([...(dueMine ?? []), ...(dueOpen ?? [])]);
-
-  const fetchGames = async () => {
-    const [mine, open, revealed] = await Promise.all([
-      myIds.length ? supabase.from("corpse_games").select(GAME_COLUMNS).in("id", myIds).order("created_at", { ascending: false }).limit(100).returns<CorpseGame[]>() : { data: [] },
-      supabase.from("corpse_games").select(GAME_COLUMNS).eq("mode", "open").eq("status", "active").order("created_at", { ascending: false }).limit(30).returns<CorpseGame[]>(),
-      supabase.from("corpse_games").select(GAME_COLUMNS).eq("mode", "open").eq("status", "complete").order("completed_at", { ascending: false }).limit(10).returns<CorpseGame[]>(),
-    ]);
-    return { mine: mine.data ?? [], open: open.data ?? [], revealed: revealed.data ?? [] };
-  };
-  const games = await fetchGames();
-
-  // Leave out open games with someone you've blocked (or who blocked you).
-  const { data: blocks } = await createAdminClient().from("blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${user.id},blocked_id.eq.${user.id}`);
-  const blockedIds = new Set((blocks ?? []).map((b) => (b.blocker_id === user.id ? b.blocked_id : b.blocker_id)));
-  const openIds = games.open.map((g) => g.id).filter((id) => !myIds.includes(id));
-  const { data: openSeats } = openIds.length ? await supabase.from("corpse_players").select("game_id, user_id").in("game_id", openIds) : { data: [] };
-  const tainted = new Set((openSeats ?? []).filter((s) => blockedIds.has(s.user_id)).map((s) => s.game_id));
-
-  const authors = await loadAuthors(user.id, [...games.mine, ...games.open].map((g) => g.current_user_id ?? ""));
-  const who = (id: string | null): Author | null => (id ? authors.get(id) ?? unknownAuthor(id) : null);
-
-  const yourTurn = games.mine.filter((g) => g.status === "active" && g.current_user_id === user.id);
-  const waiting = games.mine.filter((g) => g.status === "active" && g.current_user_id !== user.id);
-  const joinable = games.open.filter((g) => !myIds.includes(g.id) && !tainted.has(g.id));
-  const done = [...games.mine.filter((g) => g.status === "complete"), ...games.revealed.filter((g) => !myIds.includes(g.id))];
-  const ended = games.mine.filter((g) => g.status === "cancelled" || g.status === "stalled");
+  const { yourTurn, waiting, joinable, revealed: done, ended, authors } = await getCorpseGames(await requireUser());
+  const who = (id: string | null): Author | null => (id ? authorOf(authors, id) : null);
   const nothing = !yourTurn.length && !waiting.length && !joinable.length && !done.length && !ended.length;
   let d = 0;
   const delay = () => Math.min(d++, 8) * 40;

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { countBy, utcDay, type SongSnap } from "@tunemate/core/community/shared";
+import { getSongsOfDay } from "@/server/services/feeds";
+import { authorOf } from "@tunemate/core/api/community";
+import { countBy } from "@tunemate/core/community/shared";
 import { timeAgo } from "@tunemate/core/format";
 import { deleteSongOfDay, deleteSongReply } from "@/app/actions/community";
 import { PageHeader } from "@/components/PageHeader";
@@ -14,19 +15,6 @@ import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CommunityTabs } from "../CommunityTabs";
 import { SotdComposer, SendSongBack } from "./SotdForms";
 
-type Reply = SongSnap & { id: string; user_id: string; note: string | null; created_at: string };
-type Post = SongSnap & {
-  id: string;
-  user_id: string;
-  day: string;
-  note: string | null;
-  created_at: string;
-  sotd_reactions: { user_id: string; emoji: string }[];
-  sotd_replies: Reply[];
-};
-
-const SELECT = "id, user_id, day, track_id, title, artist, art_url, url, note, created_at, sotd_reactions(user_id, emoji), sotd_replies(id, user_id, track_id, title, artist, art_url, url, note, created_at)";
-
 function prettyDay(day: string, today: string) {
   if (day === today) return "Today";
   const y = new Date(Date.parse(today) - 86400_000).toISOString().slice(0, 10);
@@ -35,25 +23,10 @@ function prettyDay(day: string, today: string) {
 }
 
 export default async function SongOfTheDayPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
-  const { supabase, user } = await requireUser();
-  const today = utcDay();
-  const requested = (await searchParams).day;
-  const day = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && requested <= today ? requested : today;
-
-  const [{ data: posts }, { data: mineToday }, { data: recentDays }] = await Promise.all([
-    supabase.from("song_of_day").select(SELECT).eq("day", day).order("created_at", { ascending: false }).limit(100).returns<Post[]>(),
-    supabase.from("song_of_day").select("id").eq("user_id", user.id).eq("day", today).maybeSingle(),
-    supabase.from("song_of_day").select("day").gte("day", new Date(Date.now() - 30 * 86400_000).toISOString().slice(0, 10)).order("day", { ascending: false }).limit(1000),
-  ]);
-
-  const dayCounts = new Map<string, number>();
-  (recentDays ?? []).forEach((r) => dayCounts.set(r.day, (dayCounts.get(r.day) ?? 0) + 1));
-  if (!dayCounts.has(today)) dayCounts.set(today, 0);
-  const days = [...dayCounts.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
-
-  const list = posts ?? [];
-  const authors = await loadAuthors(user.id, list.flatMap((p) => [p.user_id, ...p.sotd_replies.map((r) => r.user_id)]));
-  const author = (id: string) => authors.get(id) ?? unknownAuthor(id);
+  const ctx = await requireUser();
+  const { user } = ctx;
+  const { day, today, sharedToday, days, posts: list, authors } = await getSongsOfDay(ctx, (await searchParams).day);
+  const author = (id: string) => authorOf(authors, id);
 
   return (
     <div className="space-y-8 animate-fade-up">
@@ -70,7 +43,7 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
       <CommunityTabs />
 
       {day === today &&
-        (mineToday ? (
+        (sharedToday ? (
           <p className="note-ok">You&apos;ve shared today&apos;s song. A new slot opens at midnight UTC.</p>
         ) : (
           <SotdComposer />
@@ -138,8 +111,7 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
                         <>
                           <p className="label mb-0">Songs sent back · {p.sotd_replies.length}</p>
                           <ul className="space-y-2.5">
-                            {[...p.sotd_replies]
-                              .sort((a, b) => a.created_at.localeCompare(b.created_at))
+                            {p.sotd_replies
                               .map((r) => (
                                 <li key={r.id}>
                                   <SongRow song={r} size="sm">

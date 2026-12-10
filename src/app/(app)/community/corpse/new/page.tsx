@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { loadSendablePeople } from "@/lib/community/server";
+import { getSendable } from "@/server/services/mixtapes";
 import { PageHeader } from "@/components/PageHeader";
 import { NewCorpseForm } from "./NewCorpseForm";
 
@@ -8,8 +8,7 @@ export const metadata = { title: "New Exquisite Corpse" };
 
 export default async function NewCorpsePage({ searchParams }: { searchParams: Promise<{ with?: string }> }) {
   const { with: withId } = await searchParams;
-  const { supabase, user } = await requireUser();
-  const people = await loadSendablePeople(supabase, user.id);
+  const people = await getSendable(await requireUser());
 
   return (
     <div className="space-y-8 animate-fade-up">

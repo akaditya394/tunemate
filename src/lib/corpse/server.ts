@@ -1,40 +1,16 @@
 /** Exquisite Corpse, server side. Never import from client components (uses the service-role client). */
 import { createAdminClient } from "@/lib/supabase/admin";
 import { artistKey, genreFamily } from "@tunemate/core/music/normalize";
-import type { SongSnap } from "@tunemate/core/community/shared";
-import type { ConnectionType, CorpseMode, SongFacts } from "@tunemate/core/corpse/shared";
+import type { SongFacts } from "@tunemate/core/corpse/shared";
+import type { CorpseGame, CorpseTurn } from "@tunemate/core/api/community";
+
+export type { CorpseGame, CorpseTurn };
 
 type Admin = ReturnType<typeof createAdminClient>;
 
-export interface CorpseGame {
-  id: string;
-  creator_id: string;
-  theme: string | null;
-  mode: CorpseMode;
-  status: "active" | "complete" | "cancelled" | "stalled";
-  turn_hours: number;
-  turns_taken: number;
-  current_user_id: string | null;
-  turn_deadline: string | null;
-  missed_in_row: number;
-  last_missed_by: string | null;
-  created_at: string;
-  completed_at: string | null;
-  ended_at: string | null;
-}
 export const GAME_COLUMNS =
   "id, creator_id, theme, mode, status, turn_hours, turns_taken, current_user_id, turn_deadline, missed_in_row, last_missed_by, created_at, completed_at, ended_at";
 
-export interface CorpseTurn extends SongSnap {
-  position: number;
-  user_id: string | null;
-  release_year: number | null;
-  genres: string[];
-  artist_key: string | null;
-  connection: ConnectionType | null;
-  explanation: string | null;
-  created_at: string;
-}
 export const TURN_COLUMNS = "position, user_id, track_id, title, artist, art_url, url, release_year, genres, artist_key, connection, explanation, created_at";
 
 /** Facts about a song for checking connections: year, every credited artist, genre families. */

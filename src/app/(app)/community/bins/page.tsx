@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { binStatus, ensureBinsFresh, loadBin, parseFilters, type BinFilters } from "@/lib/bins/server";
+import { getBinDig, getBinKept } from "@/server/services/bin-reads";
+import { BIN_FILTER_PARAMS as PARAM, type BinFilters } from "@tunemate/core/api/community";
 import { BIN_CATEGORIES, MIN_POOL_USERS, binCategory, capitalise } from "@tunemate/core/bins/classify";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
@@ -11,8 +12,6 @@ import { BinCard, UnkeepButton } from "./BinCard";
 export const metadata = { title: "Dusty Bins" };
 
 type SP = Record<string, string | string[] | undefined>;
-
-const PARAM: Record<keyof BinFilters, string> = { category: "bin", genre: "genre", decade: "decade", language: "lang", artist: "artist", rarity: "rarity" };
 
 function hrefWith(f: BinFilters, change: Partial<BinFilters>) {
   const next = { ...f, ...change };
@@ -56,7 +55,7 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
 
 export default async function DustyBinsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const { supabase, user } = await requireUser();
+  const ctx = await requireUser();
   const view = sp.view === "kept" ? "kept" : "dig";
 
   const header = (
@@ -93,19 +92,13 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
   );
 
   if (view === "kept") {
-    const { data: kept } = await supabase
-      .from("bin_history")
-      .select("track_key, title, artist, art_url, url, saved, interesting, acted_at")
-      .eq("user_id", user.id)
-      .or("saved.eq.true,interesting.eq.true")
-      .order("acted_at", { ascending: false })
-      .limit(200);
+    const { songs: kept } = await getBinKept(ctx);
     return (
       <div className="space-y-8 animate-fade-up">
         {header}
         <CommunityTabs />
         {tabs}
-        {kept?.length ? (
+        {kept.length ? (
           <ol className="sheet divide-y-[1.5px] divide-dashed divide-rule p-4 sm:p-5">
             {kept.map((k) => (
               <li key={k.track_key} className="py-3 first:pt-0 last:pb-0">
@@ -127,17 +120,10 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  const f = parseFilters(sp);
-  let failed = false;
-  try {
-    await ensureBinsFresh();
-  } catch (e) {
-    console.error("dusty bins rebuild failed", e);
-    failed = true;
-  }
-  const [{ tracks, facets, total }, status] = await Promise.all([loadBin(user.id, f), binStatus()]);
+  const { filters: f, tracks, facets, total, poolUsers, stale: failed } = await getBinDig(ctx, sp);
+  const status = { pool_users: poolUsers };
   const filtered = Object.values(f).some((v) => v !== null);
-  const anyRare = [...facets.categories.values()].some((n) => n > 0);
+  const anyRare = Object.values(facets.categories).some((n) => (n ?? 0) > 0);
 
   return (
     <div className="space-y-8">
@@ -150,9 +136,9 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
           <Divider href={hrefWith(f, { category: null })} active={!f.category}>
             Every bin
           </Divider>
-          {BIN_CATEGORIES.filter((c) => f.category === c.id || (facets.categories.get(c.id) ?? 0) > 0).map((c) => (
+          {BIN_CATEGORIES.filter((c) => f.category === c.id || (facets.categories[c.id] ?? 0) > 0).map((c) => (
             <Divider key={c.id} href={hrefWith(f, { category: c.id })} active={f.category === c.id}>
-              <span aria-hidden>{c.emoji}</span> {c.label} <span className="opacity-60">{facets.categories.get(c.id) ?? 0}</span>
+              <span aria-hidden>{c.emoji}</span> {c.label} <span className="opacity-60">{facets.categories[c.id] ?? 0}</span>
             </Divider>
           ))}
         </nav>

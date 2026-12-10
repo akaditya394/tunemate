@@ -1,15 +1,14 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { loadSendablePeople } from "@/lib/community/server";
+import { getSendable } from "@/server/services/mixtapes";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { MixtapeBuilder } from "./MixtapeBuilder";
 
 export default async function NewMixtapePage({ searchParams }: { searchParams: Promise<{ to?: string }> }) {
   const { to } = await searchParams;
-  const { supabase, user } = await requireUser();
   // Who you can send to: your matches and your accepted connections.
-  const recipients = await loadSendablePeople(supabase, user.id);
+  const recipients = await getSendable(await requireUser());
 
   return (
     <div className="space-y-8 animate-fade-up">

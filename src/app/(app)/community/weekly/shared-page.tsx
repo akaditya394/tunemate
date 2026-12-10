@@ -1,20 +1,13 @@
 import Link from "next/link";
-import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadAuthors } from "@/lib/community/server";
-import { loadFeatures, toIssue, visibleFeatures, type Feature, type Issue } from "@/lib/weekly/server";
+import type { BackIssue, WeeklyIssueView } from "@tunemate/core/api/community";
 import { formatWeek } from "@tunemate/core/weekly/shared";
 import { PageHeader } from "@/components/PageHeader";
 import { CommunityTabs } from "../CommunityTabs";
 import { IssueView } from "./IssueView";
 
-export const ISSUE_COLUMNS = "id, issue_no, week_start, week_end, quiet, stats, published_at";
-
-export async function issueModel(supabase: SupabaseClient, viewerId: string, row: Parameters<typeof toIssue>[0], features?: Feature[]) {
-  const issue = toIssue(row);
-  const all = features ?? (issue.id ? await loadFeatures(supabase, issue.id) : []);
-  const shown = await visibleFeatures(supabase, all);
-  const authors = await loadAuthors(viewerId, shown.map((f) => f.author_id ?? ""));
-  return { issue, features: shown, authors };
+/** The issue view's props from the shared service result (authors arrive as a plain object). */
+export function viewProps(v: WeeklyIssueView) {
+  return { issue: v.issue, features: v.features, authors: new Map(Object.entries(v.authors)) };
 }
 
 export function WeeklyShell({ children, admin }: { children: React.ReactNode; admin?: boolean }) {
@@ -42,7 +35,7 @@ export function WeeklyShell({ children, admin }: { children: React.ReactNode; ad
   );
 }
 
-export function BackIssues({ issues, current }: { issues: Pick<Issue, "issue_no" | "week_start" | "week_end">[]; current: number | null }) {
+export function BackIssues({ issues, current }: { issues: BackIssue[]; current: number | null }) {
   if (issues.length < 2) return null;
   return (
     <section className="space-y-3">

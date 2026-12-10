@@ -39,6 +39,33 @@ export function outcome<T extends { ok: boolean; error?: string }>(r: T): Respon
   return r.ok ? json(r) : json<ApiError>({ error: r.error ?? "That didn't work.", code: "rejected" }, 400);
 }
 
+/** A 404 for reads that found nothing the member may see. */
+export function found<T>(v: T | null | undefined, what = "That"): T {
+  if (v === null || v === undefined) throw new ServiceError(`${what} isn't available.`, 404, "not_found");
+  return v;
+}
+
+/** Shape checks for JSON bodies: services validate values, these make sure the types are right first. */
+export const body = {
+  str(v: unknown, name: string, optional = false): string {
+    if (typeof v === "string") return v;
+    if (optional && (v === undefined || v === null)) return "";
+    throw new ServiceError(`\`${name}\` must be text.`);
+  },
+  bool(v: unknown, name: string): boolean {
+    if (typeof v === "boolean") return v;
+    throw new ServiceError(`\`${name}\` must be true or false.`);
+  },
+  num(v: unknown, name: string): number {
+    if (typeof v === "number" && Number.isFinite(v)) return v;
+    throw new ServiceError(`\`${name}\` must be a number.`);
+  },
+  strings(v: unknown, name: string, max = 50): string[] {
+    if (Array.isArray(v) && v.length <= max && v.every((x) => typeof x === "string")) return v;
+    throw new ServiceError(`\`${name}\` must be a list of up to ${max} ids.`);
+  },
+};
+
 /** Read a JSON body, or fail with a 400 the app can show. */
 export async function readJson<T>(req: Request): Promise<Partial<T>> {
   try {

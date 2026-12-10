@@ -1,21 +1,13 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/community/server";
+import { getChallenges } from "@/server/services/feeds";
+import type { ChallengeSummary } from "@tunemate/core/api/community";
 import { deleteChallenge } from "@/app/actions/community";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CommunityTabs } from "../CommunityTabs";
 import { CreateChallengeForm } from "./CreateChallengeForm";
-
-interface Challenge {
-  id: string;
-  title: string;
-  description: string | null;
-  starts_at: string;
-  ends_at: string;
-  challenge_submissions: { count: number }[];
-}
 
 const fmt = (iso: string) => new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 function left(iso: string) {
@@ -24,19 +16,10 @@ function left(iso: string) {
 }
 
 export default async function ChallengesPage() {
-  const { supabase, user } = await requireUser();
-  const [{ data }, { data: mine }, admin] = await Promise.all([
-    supabase.from("challenges").select("id, title, description, starts_at, ends_at, challenge_submissions(count)").order("starts_at", { ascending: false }).limit(200).returns<Challenge[]>(),
-    supabase.from("challenge_submissions").select("challenge_id").eq("user_id", user.id),
-    isAdmin(supabase, user.id),
-  ]);
-  const now = Date.now();
-  const entered = new Set((mine ?? []).map((m) => m.challenge_id));
-  const all = data ?? [];
-  const active = all.filter((c) => Date.parse(c.starts_at) <= now && Date.parse(c.ends_at) > now).reverse();
-  const upcoming = all.filter((c) => Date.parse(c.starts_at) > now).reverse();
-  const past = all.filter((c) => Date.parse(c.ends_at) <= now);
-  const count = (c: Challenge) => c.challenge_submissions[0]?.count ?? 0;
+  const data = await getChallenges(await requireUser());
+  const { active, upcoming, past, isAdmin: admin } = data;
+  const entered = new Set(data.entered);
+  const count = (c: ChallengeSummary) => c.entries;
   const completed = past.filter((c) => entered.has(c.id)).length + active.filter((c) => entered.has(c.id)).length;
 
   return (
@@ -57,7 +40,7 @@ export default async function ChallengesPage() {
         {[
           { n: active.length, l: "Open now" },
           { n: completed, l: "You've entered" },
-          { n: all.reduce((s, c) => s + (Date.parse(c.starts_at) <= now ? count(c) : 0), 0), l: "Entries, all time" },
+          { n: data.entriesAllTime, l: "Entries, all time" },
         ].map((s) => (
           <div key={s.l} className="sheet p-3 text-center">
             <p className="headline text-[36px] leading-none">{s.n}</p>
@@ -108,9 +91,9 @@ export default async function ChallengesPage() {
         <section>
           <h2 className="label">Coming up</h2>
           <ul className="flex flex-wrap gap-2">
-            {upcoming.slice(0, admin ? 50 : 1).map((c) => (
+            {upcoming.slice(0, 50).map((c) => (
               <li key={c.id} className="chip gap-2 border-dashed py-1">
-                <span className="font-semibold">{admin ? c.title : "Next prompt is a surprise"}</span> · opens {fmt(c.starts_at)}
+                <span className="font-semibold">{c.title ?? "Next prompt is a surprise"}</span> · opens {fmt(c.starts_at)}
                 {admin && <ConfirmAction label="×" confirm="Delete?" action={deleteChallenge.bind(null, c.id)} />}
               </li>
             ))}

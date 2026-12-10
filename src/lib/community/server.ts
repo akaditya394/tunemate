@@ -2,6 +2,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Author, LibrarySong } from "@tunemate/core/community/shared";
+import type { Sendable } from "@tunemate/core/api/community";
+
+export type { Sendable };
 
 /**
  * Names and avatars of the people behind posts the viewer can already see. Profiles of
@@ -44,13 +47,6 @@ export async function resolveLibrarySongs(supabase: SupabaseClient, ids: string[
   return out;
 }
 
-export interface Sendable {
-  id: string;
-  display_name: string;
-  avatar_url: string | null;
-  score: number | null;
-  connected: boolean;
-}
 type P = { id: string; display_name: string; avatar_url: string | null } | null;
 
 /** People you can send things to (mixtapes, game invites): your matches and accepted connections. */

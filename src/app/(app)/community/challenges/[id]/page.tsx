@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@tunemate/core/validate";
-import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { countBy, type SongSnap } from "@tunemate/core/community/shared";
+import { getChallenge } from "@/server/services/feeds";
+import { authorOf, type Submission } from "@tunemate/core/api/community";
+import { countBy } from "@tunemate/core/community/shared";
 import { timeAgo } from "@tunemate/core/format";
 import { deleteSubmissionComment, withdrawSubmission } from "@/app/actions/community";
 import { EmptyState } from "@/components/EmptyState";
@@ -14,54 +15,15 @@ import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CommentForm } from "@/components/community/CommentForm";
 import { ChallengeEntryForm } from "./ChallengeEntryForm";
 
-type Entry = SongSnap & { position: number; note: string | null };
-interface Submission {
-  id: string;
-  user_id: string;
-  created_at: string;
-  challenge_tracks: Entry[];
-  submission_reactions: { user_id: string; emoji: string }[];
-  submission_comments: { id: string; user_id: string; body: string; created_at: string }[];
-}
-
 export default async function ChallengePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase, user } = await requireUser();
-  const { data: c } = await supabase.from("challenges").select("id, title, description, starts_at, ends_at").eq("id", id).maybeSingle();
-  if (!c) notFound();
-  const now = Date.now();
-  if (Date.parse(c.starts_at) > now) notFound(); // upcoming prompts stay a surprise
-  const open = Date.parse(c.ends_at) > now;
-
-  const { data } = await supabase
-    .from("challenge_submissions")
-    .select(
-      "id, user_id, created_at, challenge_tracks(position, track_id, title, artist, art_url, url, note), submission_reactions(user_id, emoji), submission_comments(id, user_id, body, created_at)",
-    )
-    .eq("challenge_id", id)
-    .order("created_at", { ascending: false })
-    .limit(200)
-    .returns<Submission[]>();
-  const subs = (data ?? []).filter((s) => s.challenge_tracks.length > 0);
-  const mine = subs.find((s) => s.user_id === user.id);
-  const others = subs.filter((s) => s.user_id !== user.id);
-  const authors = await loadAuthors(user.id, subs.flatMap((s) => [s.user_id, ...s.submission_comments.map((x) => x.user_id)]));
-  const author = (uid: string) => authors.get(uid) ?? unknownAuthor(uid);
-
-  // Participation statistics, all from real entries.
-  const artistTally = new Map<string, number>();
-  subs.forEach((s) => new Set(s.challenge_tracks.map((t) => t.artist)).forEach((a) => artistTally.set(a, (artistTally.get(a) ?? 0) + 1)));
-  const songTally = new Map<string, { n: number; t: Entry }>();
-  subs.forEach((s) =>
-    s.challenge_tracks.forEach((t) => {
-      const k = `${t.title.toLowerCase()}|${t.artist.toLowerCase()}`;
-      songTally.set(k, { n: (songTally.get(k)?.n ?? 0) + 1, t });
-    }),
-  );
-  const topArtist = [...artistTally.entries()].sort((a, b) => b[1] - a[1])[0];
-  const topSong = [...songTally.values()].sort((a, b) => b.n - a.n)[0];
-  const reactionsTotal = subs.reduce((n, s) => n + s.submission_reactions.length, 0);
+  const ctx = await requireUser();
+  const { user } = ctx;
+  const detail = await getChallenge(ctx, id);
+  if (!detail) notFound();
+  const { challenge: c, open, mine, others, stats, authors } = detail;
+  const author = (uid: string) => authorOf(authors, uid);
 
   const renderSubmission = (s: Submission, i: number) => (
     <li key={s.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
@@ -75,8 +37,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
           )}
         </header>
         <ol className="space-y-3 p-4">
-          {[...s.challenge_tracks]
-            .sort((a, b) => a.position - b.position)
+          {s.challenge_tracks
             .map((t) => (
               <li key={t.position}>
                 <SongRow song={t} index={t.position} size="sm">
@@ -89,8 +50,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
           <ReactionBar kind="submission" targetId={s.id} counts={countBy(s.submission_reactions)} mine={s.submission_reactions.find((r) => r.user_id === user.id)?.emoji ?? null} />
         </div>
         <div className="space-y-2 border-t-[1.5px] border-ink bg-paper px-4 py-3">
-          {[...s.submission_comments]
-            .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          {s.submission_comments
             .map((cm) => (
               <div key={cm.id} className="text-[14px] leading-snug">
                 <span className="font-semibold">{author(cm.user_id).display_name}</span> <span className="whitespace-pre-wrap break-words">{cm.body}</span>
@@ -128,10 +88,10 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
       </header>
 
       <section aria-label="Participation" className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat n={String(subs.length)} label={subs.length === 1 ? "Entry" : "Entries"} />
-        <Stat n={String(reactionsTotal)} label="Reactions" />
-        <Stat n={topArtist && topArtist[1] > 1 ? topArtist[0] : "—"} label={topArtist && topArtist[1] > 1 ? `Most picked artist · ${topArtist[1]} lists` : "Most picked artist"} small />
-        <Stat n={topSong && topSong.n > 1 ? topSong.t.title : "—"} label={topSong && topSong.n > 1 ? `Most picked song · ${topSong.n}×` : "Most picked song"} small />
+        <Stat n={String(stats.entries)} label={stats.entries === 1 ? "Entry" : "Entries"} />
+        <Stat n={String(stats.reactions)} label="Reactions" />
+        <Stat n={stats.topArtist ? stats.topArtist.name : "—"} label={stats.topArtist ? `Most picked artist · ${stats.topArtist.lists} lists` : "Most picked artist"} small />
+        <Stat n={stats.topSong ? stats.topSong.title : "—"} label={stats.topSong ? `Most picked song · ${stats.topSong.times}×` : "Most picked song"} small />
       </section>
 
       {open && !mine && <ChallengeEntryForm challengeId={id} />}

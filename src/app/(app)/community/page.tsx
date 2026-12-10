@@ -1,41 +1,20 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { isAdmin } from "@/lib/community/server";
-import { utcDay } from "@tunemate/core/community/shared";
+import { getHub } from "@/server/services/feeds";
 import { PageHeader } from "@/components/PageHeader";
 import { CoverArt } from "@/components/Art";
 import { CommunityTabs } from "./CommunityTabs";
 
 export default async function CommunityPage() {
-  const { supabase, user } = await requireUser();
-  const today = utcDay();
-  const nowIso = new Date().toISOString();
-  const [inbox, sotd, mySotd, challenge, takes, takeCount, admin, bins, myTurns, issue] = await Promise.all([
-    supabase.from("mixtape_recipients").select("seen_at").eq("recipient_id", user.id),
-    supabase.from("song_of_day").select("id, title, artist, art_url").eq("day", today).order("created_at", { ascending: false }).limit(6),
-    supabase.from("song_of_day").select("id").eq("user_id", user.id).eq("day", today).maybeSingle(),
-    supabase
-      .from("challenges")
-      .select("id, title, ends_at, challenge_submissions(count)")
-      .lte("starts_at", nowIso)
-      .gt("ends_at", nowIso)
-      .order("ends_at")
-      .limit(1)
-      .returns<{ id: string; title: string; ends_at: string; challenge_submissions: { count: number }[] }[]>(),
-    supabase.from("hot_takes").select("id, body, agree_count, disagree_count").order("created_at", { ascending: false }).limit(1),
-    supabase.from("hot_takes").select("id", { head: true, count: "exact" }),
-    isAdmin(supabase, user.id),
-    supabase.from("bin_tracks").select("track_key", { head: true, count: "exact" }),
-    supabase.from("corpse_games").select("id", { head: true, count: "exact" }).eq("current_user_id", user.id).eq("status", "active").gt("turn_deadline", nowIso),
-    supabase.from("weekly_issues").select("issue_no, week_start").order("week_start", { ascending: false }).limit(1).maybeSingle(),
-  ]);
-  const turns = myTurns.count ?? 0;
-  const unseen = (inbox.data ?? []).filter((r) => !r.seen_at).length;
-  const tapes = inbox.data?.length ?? 0;
-  const songs = sotd.data ?? [];
-  const ch = challenge.data?.[0];
-  const take = takes.data?.[0];
-  const { count: openReports } = admin ? await supabase.from("content_reports").select("id", { head: true, count: "exact" }).eq("status", "open") : { count: 0 };
+  const hub = await getHub(await requireUser());
+  const turns = hub.corpseTurns;
+  const unseen = hub.mixtapes.unseen;
+  const tapes = hub.mixtapes.total;
+  const songs = hub.songOfDay.songs;
+  const ch = hub.challenge;
+  const take = hub.latestTake;
+  const admin = hub.openReports !== null;
+  const openReports = hub.openReports;
 
   return (
     <div className="space-y-8 animate-fade-up">
@@ -52,9 +31,9 @@ export default async function CommunityPage() {
       <CommunityTabs />
 
       <div className="grid gap-5 md:grid-cols-2">
-        <Tile href="/community/weekly" bg="bg-cream" kicker="🗞️ TuneMate Weekly" title={issue.data ? `Issue No. ${String(issue.data.issue_no).padStart(2, "0")} is out` : "The first issue is coming"} wide delay={0}>
+        <Tile href="/community/weekly" bg="bg-cream" kicker="🗞️ TuneMate Weekly" title={hub.weekly ? `Issue No. ${String(hub.weekly.issue_no).padStart(2, "0")} is out` : "The first issue is coming"} wide delay={0}>
           <p className="font-serif text-[16px] italic">
-            {issue.data ? "Last week's best songs, fights, finds and tapes, in one printed sheet." : "Every Monday, a zine made from what members did the week before."}
+            {hub.weekly ? "Last week's best songs, fights, finds and tapes, in one printed sheet." : "Every Monday, a zine made from what members did the week before."}
           </p>
         </Tile>
 
@@ -65,7 +44,7 @@ export default async function CommunityPage() {
           {unseen > 0 && <span className="absolute right-4 top-4 -rotate-6 rounded-full border-[1.5px] border-ink bg-cream px-2 font-mono text-[11px] font-bold text-vinyl">{unseen} new</span>}
         </Tile>
 
-        <Tile href="/community/today" bg="bg-riso-yellow" kicker="☀️ Song of the day" title={mySotd.data ? "Today's songs" : "Your slot is open"} delay={60}>
+        <Tile href="/community/today" bg="bg-riso-yellow" kicker="☀️ Song of the day" title={hub.songOfDay.sharedToday ? "Today's songs" : "Your slot is open"} delay={60}>
           {songs.length ? (
             <div className="flex items-center gap-3">
               <div className="flex -space-x-3">
@@ -85,19 +64,19 @@ export default async function CommunityPage() {
 
         <Tile href={ch ? `/community/challenges/${ch.id}` : "/community/challenges"} bg="bg-riso-blue" kicker="🖐️ 5-song challenge" title={ch ? ch.title : "Between rounds"} dark delay={120}>
           <p className="font-serif text-[16px] italic">
-            {ch ? `${ch.challenge_submissions[0]?.count ?? 0} entries so far · closes ${new Date(ch.ends_at).toLocaleDateString(undefined, { weekday: "long" })}` : "See past challenges and everyone's five."}
+            {ch ? `${ch.entries} entries so far · closes ${new Date(ch.ends_at).toLocaleDateString(undefined, { weekday: "long" })}` : "See past challenges and everyone's five."}
           </p>
         </Tile>
 
         <Tile href={take ? `/community/takes/${take.id}` : "/community/takes"} bg="bg-riso-red" kicker="🌶️ Hot takes" title={take ? `“${take.body}”` : "Say the unpopular thing"} dark small={Boolean(take)} delay={180}>
           <p className="font-serif text-[16px] italic">
-            {take ? `${take.agree_count + take.disagree_count} votes · ${takeCount.count ?? 0} takes in total` : "Agree, disagree, argue it out."}
+            {take ? `${take.votes} votes · ${hub.takeCount} takes in total` : "Agree, disagree, argue it out."}
           </p>
         </Tile>
 
         <Tile href="/community/bins" bg="bg-riso-green" kicker="📦 Dusty bins" title="Dig for rare songs" dark delay={240}>
           <p className="font-serif text-[16px] italic">
-            {bins.count ? `${bins.count} songs only one or two people here have. Owners stay anonymous.` : "Deep cuts and forgotten classics, once more people share playlists."}
+            {hub.binCount ? `${hub.binCount} songs only one or two people here have. Owners stay anonymous.` : "Deep cuts and forgotten classics, once more people share playlists."}
           </p>
         </Tile>
 

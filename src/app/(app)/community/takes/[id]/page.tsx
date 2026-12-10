@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@tunemate/core/validate";
-import { loadAuthors, unknownAuthor } from "@/lib/community/server";
+import { getTake } from "@/server/services/feeds";
+import { authorOf, type TakeComment as Comment } from "@tunemate/core/api/community";
 import { timeAgo } from "@tunemate/core/format";
 import { deleteHotTake, deleteTakeComment } from "@/app/actions/community";
 import { Avatar } from "@/components/Art";
@@ -13,32 +14,15 @@ import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CommentForm } from "@/components/community/CommentForm";
 import { ReplyToggle } from "./ReplyToggle";
 
-interface Comment {
-  id: string;
-  user_id: string;
-  parent_id: string | null;
-  body: string;
-  hidden: boolean;
-  created_at: string;
-}
-
 export default async function TakePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase, user } = await requireUser();
-  const { data: take } = await supabase
-    .from("hot_takes")
-    .select("id, user_id, body, agree_count, disagree_count, comment_count, hidden, created_at")
-    .eq("id", id)
-    .maybeSingle();
-  if (!take) notFound();
-  const [{ data: comments }, { data: vote }] = await Promise.all([
-    supabase.from("hot_take_comments").select("id, user_id, parent_id, body, hidden, created_at").eq("take_id", id).order("created_at").limit(500).returns<Comment[]>(),
-    supabase.from("hot_take_votes").select("agree").eq("take_id", id).eq("user_id", user.id).maybeSingle(),
-  ]);
-  const list = comments ?? [];
-  const authors = await loadAuthors(user.id, [take.user_id, ...list.map((c) => c.user_id)]);
-  const author = (uid: string) => authors.get(uid) ?? unknownAuthor(uid);
+  const ctx = await requireUser();
+  const { user } = ctx;
+  const thread = await getTake(ctx, id);
+  if (!thread) notFound();
+  const { take, comments: list, myVote, authors } = thread;
+  const author = (uid: string) => authorOf(authors, uid);
   const top = list.filter((c) => !c.parent_id);
   const replies = (pid: string) => list.filter((c) => c.parent_id === pid);
   const opId = take.user_id;
@@ -100,7 +84,7 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
           {take.body}
         </h1>
         <div className="mt-5">
-          <TakeVote takeId={id} agree={take.agree_count} disagree={take.disagree_count} mine={vote ? vote.agree : null} commentCount={take.comment_count} showCommentsLink={false} />
+          <TakeVote takeId={id} agree={take.agree_count} disagree={take.disagree_count} mine={myVote} commentCount={take.comment_count} showCommentsLink={false} />
         </div>
       </article>
 

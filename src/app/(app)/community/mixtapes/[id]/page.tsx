@@ -2,8 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@tunemate/core/validate";
-import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { countBy, themeOf, type SongSnap } from "@tunemate/core/community/shared";
+import { getMixtape } from "@/server/services/mixtapes";
+import { authorOf } from "@tunemate/core/api/community";
+import { countBy, themeOf } from "@tunemate/core/community/shared";
 import { ago } from "@tunemate/core/format";
 import { deleteMixtape } from "@/app/actions/community";
 import { SongRow, Byline } from "@/components/community/SongCard";
@@ -14,32 +15,18 @@ import { RecipientPanel } from "./RecipientPanel";
 import { JCard } from "@/components/community/JCard";
 import { ArtGlow } from "@/components/ArtGlow";
 
-type Track = SongSnap & { position: number };
-
 export default async function MixtapePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase, user } = await requireUser();
-
-  const { data: tape } = await supabase.from("mixtapes").select("id, creator_id, title, description, theme, created_at").eq("id", id).maybeSingle();
-  if (!tape) notFound();
-  const [{ data: tracks }, { data: recipients }, { data: reactions }] = await Promise.all([
-    supabase.from("mixtape_tracks").select("position, track_id, title, artist, art_url, url").eq("mixtape_id", id).order("position").returns<Track[]>(),
-    supabase.from("mixtape_recipients").select("recipient_id, sent_at, seen_at, saved, response, responded_at").eq("mixtape_id", id),
-    supabase.from("mixtape_reactions").select("position, user_id, emoji").eq("mixtape_id", id),
-  ]);
-
-  const isCreator = tape.creator_id === user.id;
-  const mine = recipients?.find((r) => r.recipient_id === user.id) ?? null;
-  // Opening it marks it as played.
-  if (mine && !mine.seen_at) {
-    await supabase.from("mixtape_recipients").update({ seen_at: new Date().toISOString() }).eq("mixtape_id", id).eq("recipient_id", user.id);
-  }
-
-  const authors = await loadAuthors(user.id, [tape.creator_id, ...(recipients ?? []).map((r) => r.recipient_id)]);
-  const author = (uid: string) => authors.get(uid) ?? unknownAuthor(uid);
+  const ctx = await requireUser();
+  const { user } = ctx;
+  const detail = await getMixtape(ctx, id);
+  if (!detail) notFound();
+  const { tape, recipients, reactions, isCreator, mine } = detail;
+  const author = (uid: string) => authorOf(detail.authors, uid);
+  const tracks = detail.tracks;
   const t = themeOf(tape.theme);
-  const list = tracks ?? [];
+  const list = tracks;
   const half = Math.ceil(list.length / 2);
 
   return (
@@ -99,7 +86,7 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
         <ol className="sheet divide-y-[1.5px] divide-dashed divide-ink/30">
           {side.map((s, j) => {
             const i = si ? half + j : j;
-            const rx = (reactions ?? []).filter((r) => r.position === s.position);
+            const rx = reactions.filter((r) => r.position === s.position);
             return (
               <li key={s.position} className="animate-fade-up p-3 transition-colors duration-200 hover:bg-ink/[0.03] sm:p-4" style={{ animationDelay: `${Math.min(i, 9) * 40}ms` }}>
                 <SongRow song={s} index={i}>
@@ -124,7 +111,7 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
         <section className="sheet p-5">
           <h2 className="label">Sent to</h2>
           <ul className="space-y-4">
-            {(recipients ?? []).map((r) => (
+            {recipients.map((r) => (
               <li key={r.recipient_id} className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Byline author={author(r.recipient_id)} />
@@ -145,7 +132,7 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
 
       {!mine && !isCreator && (
         <p className="text-center font-serif text-[15px] italic text-ink-muted">
-          This tape sits on {(recipients ?? []).filter((r) => r.saved).map((r) => author(r.recipient_id).display_name).join(", ") || "someone"}&apos;s shelf.
+          This tape sits on {recipients.filter((r) => r.saved).map((r) => author(r.recipient_id).display_name).join(", ") || "someone"}&apos;s shelf.
         </p>
       )}
     </div>

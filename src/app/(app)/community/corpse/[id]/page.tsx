@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { GAME_COLUMNS, TURN_COLUMNS, previousTurnFor, settleGames, turnFacts, type CorpseGame, type CorpseTurn } from "@/lib/corpse/server";
-import { CORPSE_LENGTH, CORPSE_MODES, OPEN_MAX_PER_PERSON, connectionLabel, formatLeft, possibleConnections } from "@tunemate/core/corpse/shared";
+import { getCorpseGame } from "@/server/services/corpse-reads";
+import { authorOf, type CorpseGame } from "@tunemate/core/api/community";
+import { CORPSE_LENGTH, CORPSE_MODES, OPEN_MAX_PER_PERSON, connectionLabel, formatLeft } from "@tunemate/core/corpse/shared";
 import { cancelCorpse } from "@/app/actions/corpse";
 import { isUuid } from "@tunemate/core/validate";
 import { ago } from "@tunemate/core/format";
@@ -39,30 +39,14 @@ function Progress({ taken, status }: { taken: number; status: CorpseGame["status
 export default async function CorpseGamePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!isUuid(id)) notFound();
-  const { supabase, user } = await requireUser();
-
-  // Hand on a turn that ran out of time before reading the game. (Two identical reads in one
-  // render would be deduplicated by Next, so the cheap check uses its own query.)
-  const { data: due } = await supabase.from("corpse_games").select("id, status, turn_deadline").eq("id", id).maybeSingle();
-  if (!due) notFound();
-  await settleGames([due]);
-  const { data: game } = await supabase.from("corpse_games").select(GAME_COLUMNS).eq("id", id).maybeSingle<CorpseGame>();
-  if (!game) notFound();
-
-  const [{ data: players }, { data: turns }] = await Promise.all([
-    supabase.from("corpse_players").select("user_id, seat").eq("game_id", id).order("seat"),
-    // RLS: your own turns until the reveal, then all of them.
-    supabase.from("corpse_turns").select(TURN_COLUMNS).eq("game_id", id).order("position").returns<CorpseTurn[]>(),
-  ]);
-  const seats = players ?? [];
-  const isPlayer = seats.some((p) => p.user_id === user.id);
-  const authors = await loadAuthors(user.id, [game.creator_id, ...seats.map((p) => p.user_id), ...(turns ?? []).map((t) => t.user_id ?? "")]);
-  const who = (uid: string | null) => (uid ? authors.get(uid) ?? unknownAuthor(uid) : unknownAuthor("gone"));
+  const ctx = await requireUser();
+  const { user } = ctx;
+  const detail = await getCorpseGame(ctx, id);
+  if (!detail) notFound();
+  const { game, seats, turns, isPlayer, myTurn, prev, possible, canClaim, lastWasMe, contributors } = detail;
+  const who = (uid: string | null) => authorOf(detail.authors, uid ?? "gone");
   const mode = CORPSE_MODES.find((m) => m.id === game.mode)!;
-  const myTurn = game.status === "active" && game.current_user_id === user.id;
-  const prev = myTurn ? await previousTurnFor(user.id, game) : null;
-  const mine = (turns ?? []).filter((t) => t.user_id === user.id);
-  const contributors = new Set((turns ?? []).map((t) => t.user_id).filter(Boolean)).size;
+  const mine = turns.filter((t) => t.user_id === user.id);
 
   const header = (
     <PageHeader
@@ -83,7 +67,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
 
   // ---------------------------------------------------------------- The reveal
   if (game.status === "complete") {
-    const list = turns ?? [];
+    const list = turns;
     return (
       <div className="space-y-10">
         {header}
@@ -169,9 +153,6 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
 
   // ---------------------------------------------------------------- In play / ended early
   const current = game.current_user_id ? who(game.current_user_id) : null;
-  const myCount = mine.length;
-  const lastWasMe = (turns ?? []).some((t) => t.position === game.turns_taken - 1 && t.user_id === user.id);
-  const canClaim = game.mode === "open" && game.status === "active" && !game.current_user_id && !lastWasMe && myCount < OPEN_MAX_PER_PERSON;
 
   return (
     <div className="space-y-8 animate-fade-up">
@@ -207,7 +188,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
         )}
       </div>
 
-      {myTurn && prev && (
+      {myTurn && prev && possible && (
         <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="sheet relative overflow-hidden p-5">
             <p className="kicker">The song before yours · #{prev.position + 1}</p>
@@ -232,7 +213,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
             gameId={game.id}
             position={game.turns_taken}
             prevTitle={prev.title}
-            possible={possibleConnections(turnFacts(prev))}
+            possible={possible}
             last={game.turns_taken === CORPSE_LENGTH - 1}
           />
         </section>

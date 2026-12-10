@@ -3,6 +3,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { artistKey, decadeOf, genreFamily, guessLanguage } from "@tunemate/core/music/normalize";
 import { utcDay } from "@tunemate/core/community/shared";
 import { BIN_CATEGORIES, capBins, classify, isBinCategory, pickFamily, seeded, type BinCandidate, type BinCategory } from "@tunemate/core/bins/classify";
+import type { BinFilters, BinTrack } from "@tunemate/core/api/community";
+
+export type { BinFilters, BinTrack };
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -12,32 +15,6 @@ const PAGE = 1000;
 export const BIN_SIZE = 12;
 /** A song shown to you without a reaction comes back no sooner than this. */
 const RESHOW_DAYS = 3;
-
-export interface BinTrack {
-  track_key: string;
-  track_id: string | null;
-  title: string;
-  artist: string;
-  art_url: string | null;
-  url: string | null;
-  release_year: number | null;
-  decade: string | null;
-  genre: string | null;
-  language: string | null;
-  owner_count: number;
-  category: BinCategory;
-  reason: string;
-  score: number;
-}
-
-export interface BinFilters {
-  category: BinCategory | null;
-  genre: string | null;
-  decade: string | null;
-  language: string | null;
-  artist: string | null;
-  rarity: 1 | 2 | null;
-}
 
 export interface BinFacets {
   categories: Map<BinCategory, number>;

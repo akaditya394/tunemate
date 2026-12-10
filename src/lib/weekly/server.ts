@@ -11,29 +11,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { genreFamily } from "@tunemate/core/music/normalize";
 import type { SongSnap } from "@tunemate/core/community/shared";
-import { EMPTY_STATS, addDays, lastCompleteWeek, mostDivisive, type WeeklySection, type WeeklyStats } from "@tunemate/core/weekly/shared";
+import { EMPTY_STATS, addDays, lastCompleteWeek, mostDivisive, type WeeklyStats } from "@tunemate/core/weekly/shared";
+import type { WeeklyFeature as Feature, WeeklyIssue as Issue } from "@tunemate/core/api/community";
+
+export type { Feature, Issue };
 
 type Admin = ReturnType<typeof createAdminClient>;
-
-export interface Feature {
-  section: WeeklySection;
-  rank: number;
-  target_type: "song_of_day" | "hot_take" | "bin" | "mixtape" | "challenge_submission" | "corpse";
-  target_id: string;
-  author_id: string | null;
-  reason: string | null;
-  snapshot: Record<string, unknown>;
-}
-
-export interface Issue {
-  id: string | null;
-  issue_no: number | null;
-  week_start: string;
-  week_end: string;
-  quiet: boolean;
-  stats: WeeklyStats;
-  published_at: string | null;
-}
 
 const REPORTED_STATUSES = ["open", "actioned"];
 const song = (r: { track_id: string | null; title: string; artist: string; art_url: string | null; url: string | null }): SongSnap => ({
