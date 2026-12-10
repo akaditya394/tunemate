@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { existsSync } from "node:fs";
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
 /**
@@ -9,6 +11,11 @@ const APP_ENV = (process.env.APP_ENV ?? "development") as "development" | "previ
 const SUFFIX = { development: ".dev", preview: ".preview", production: "" }[APP_ENV];
 /** The EAS project (expo.dev/@adityapocketedit/tunemate): builds and over-the-air updates. */
 const EAS_PROJECT_ID = "c1bc8918-f7bc-4fb5-90fb-f214dae17588";
+/**
+ * Firebase's Android config (push delivery). Not in git: EAS builds get it from the GOOGLE_SERVICES_JSON file
+ * variable; local builds read mobile/google-services.json if it's there. Without it the app builds without push.
+ */
+const GOOGLE_SERVICES = process.env.GOOGLE_SERVICES_JSON ?? (existsSync("./google-services.json") ? "./google-services.json" : undefined);
 const NAME = { development: "TuneMate Dev", preview: "TuneMate Preview", production: "TuneMate" }[APP_ENV];
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
@@ -34,6 +41,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       monochromeImage: "./assets/android-icon-monochrome.png",
     },
     predictiveBackGestureEnabled: true,
+    ...(GOOGLE_SERVICES ? { googleServicesFile: GOOGLE_SERVICES } : {}),
   },
   ios: { bundleIdentifier: `com.tunemate.app${SUFFIX}`, supportsTablet: false },
   web: { favicon: "./assets/favicon.png", bundler: "metro" },
@@ -43,6 +51,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-web-browser",
     "expo-font",
     "expo-image",
+    ["expo-notifications", { icon: "./assets/notification-icon.png", color: "#E5432D", defaultChannel: "social" }],
     ["expo-splash-screen", { image: "./assets/splash-icon.png", imageWidth: 160, resizeMode: "contain", backgroundColor: "#000000" }],
   ],
   experiments: { typedRoutes: true },

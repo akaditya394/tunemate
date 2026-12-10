@@ -1,5 +1,6 @@
 /** community: shared by the website's server actions and /api/v1. Moved from src/app/actions/community.ts. */
 import { revalidatePath } from "next/cache";
+import { displayName, notify } from "@/server/push";
 import type { Ctx } from "../context";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isUuid } from "@tunemate/core/validate";
@@ -77,6 +78,7 @@ export async function createMixtape(ctx: Ctx, input: {
   }
   revalidatePath("/community/mixtapes");
   revalidatePath("/community");
+  notify(recipientIds, { kind: "mixtape", from: await displayName(user.id), mixtapeId: tape.id, title });
   return { ok: true, id: tape.id };
 }
 

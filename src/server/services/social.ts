@@ -3,6 +3,7 @@
  * RLS is the backstop for every write: the user-scoped client can only touch rows the member may.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
+import { displayName, notify } from "@/server/push";
 import { recomputeForUser } from "@/lib/matching";
 import { buildPreview } from "@tunemate/core/music/links";
 import { isUuid } from "@tunemate/core/validate";
@@ -36,12 +37,14 @@ export async function connect({ supabase, user }: Ctx, otherId: string): Promise
     if (existing.status === "pending" && existing.requester_id === otherId) {
       const { error } = await supabase.from("connections").update({ status: "accepted" }).eq("id", existing.id);
       if (error) return { ok: false, error: "Couldn't accept the request." };
+      notify([otherId], { kind: "accepted", from: await displayName(user.id), connectionId: existing.id });
       return { ok: true, status: "accepted" };
     }
     return { ok: true, status: existing.status };
   }
   const { error } = await supabase.from("connections").insert({ requester_id: user.id, addressee_id: otherId });
   if (error) return { ok: false, error: "You can't connect with this person right now." };
+  notify([otherId], { kind: "request", from: await displayName(user.id), fromId: user.id });
   return { ok: true, status: "pending" };
 }
 
@@ -57,6 +60,8 @@ export async function respond({ supabase, user }: Ctx, connectionId: string, acc
     .select("requester_id")
     .maybeSingle();
   if (error || !data) return { ok: false, error: "That request is no longer available." };
+  // A yes is worth a buzz; a no stays quiet.
+  if (accept) notify([data.requester_id], { kind: "accepted", from: await displayName(user.id), connectionId });
   return { ok: true, status: accept ? "accepted" : "declined", otherId: data.requester_id };
 }
 
@@ -143,6 +148,8 @@ export async function sendMessage({ supabase, user }: Ctx, connectionId: string,
     .single<ChatMessage>();
   // RLS rejects the insert unless the connection is accepted and nobody is blocked.
   if (error || !data) return { ok: false, error: "You can't send messages in this chat." };
+  const { data: conn } = await supabase.from("connections").select("requester_id, addressee_id").eq("id", connectionId).maybeSingle();
+  if (conn) notify([conn.requester_id === user.id ? conn.addressee_id : conn.requester_id], { kind: "message", from: await displayName(user.id), connectionId, body: text });
   return { ok: true, message: data };
 }
 

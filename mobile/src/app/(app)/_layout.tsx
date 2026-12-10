@@ -1,8 +1,10 @@
 import { Stack } from "expo-router";
+import { usePush } from "@/lib/push";
 import { useTheme } from "@/ui/theme";
 
 export default function AppLayout() {
   const t = useTheme();
+  usePush();
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.c.paper }, animation: "slide_from_right" }}>
       <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useMe } from "@/api/queries";
 import { supabase } from "@/lib/supabase";
+import { unregisterPush } from "@/lib/push";
 import { useSettings, type ThemeMode } from "@/state/settings";
 import { Avatar } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
@@ -93,7 +94,8 @@ export default function Profile() {
         loadingLabel="Signing out…"
         onPress={async () => {
           setLeaving(true);
-          // Only this phone: the website stays signed in.
+          // Only this phone: the website stays signed in. Stop its notifications first, while still signed in.
+          await unregisterPush();
           await supabase.auth.signOut({ scope: "local" });
         }}
       />
