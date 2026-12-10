@@ -100,3 +100,24 @@ None of these are marked PASS.
 10. Stage C: full regression with temporary accounts on web and app.
 
 Needs you (can't be done from here): H4 SMTP provider, H5 backup plan, M10 Play Console and production build, the Supabase redirect URL, and legal review of C2.
+
+## Stage B status (11 December 2026)
+
+Committed locally, **not yet live**: migration 0008, the website deploy and the app update each wait for the owner's approval.
+
+| ID | Status now | What changed | Evidence |
+| --- | --- | --- | --- |
+| C1 | FIXED (local) | `src/server/services/account.ts`, DELETE `/api/v1/me`, profile-page section, app sheet (`mobile/src/ui/DeleteAccount.tsx`) | Temp accounts: API refuses without the typed word (400); website and app deletes removed the auth user, profile, push tokens and avatar files; the old session then got 401 |
+| C2 | DRAFTED | `/privacy`, `/terms`, `/guidelines`, linked from footers, sign-up (18+ line) and the app | Rendered at 375 px. **Needs your legal review**, and `NEXT_PUBLIC_SUPPORT_EMAIL` set in Vercel |
+| C3 | FIXED (local) | "Forgot it?" mode on /login, `/reset-password`, app link to it | Recovery link → new-password page → mismatch caught → saved → signed in with the new password; expired link explains itself. The email itself wasn't sent in testing (avoids Supabase's email quota) |
+| H1 | FIXED (needs 0008) | `src/server/rate-limit.ts` in every write service | Fails open until 0008 is applied; to be exercised after |
+| H2 | FIXED (needs 0008) | Reported people in `/community/admin` with resolve/dismiss | To be exercised after 0008 |
+| H3 | FIXED (needs 0008) | `client_errors`; website error pages; app crash screen + global handler; /api/v1 500s | To be exercised after 0008 |
+| H6 | FIXED (local) | App: edit profile, Discoverable switch, Community corners open their website page | Temp account in the app preview: age 17 refused with the server's message, valid save stored, switch stored `discoverable=false` |
+| M1, M2 | FIXED (needs 0008) | Helper functions answer only about the caller; avatar bucket limited to 2 MB images | All existing policy calls checked to pass the caller |
+| M3–M5 | FIXED (local) | Security headers, robots, sitemap, favicon, share card, real 404s | Local: robots/sitemap 200, unknown URL 404, /matches → /login, headers present, share card checked |
+| M7, M9 | FIXED (local) | `.github/workflows/ci.yml`; website ESLint (0 errors, 24 warnings) | Same steps run locally: typecheck, lint, 96 tests, build all pass. CI itself runs once pushed |
+| L1, L2, L3, L5 | FIXED | One spelling (TuneMate); larger footer tap targets; policy links in footers; push doc note | |
+| New | FIXED | No website error page existed; app sheets were see-through at night (same cause as the tab bar) | Checked in the app preview |
+
+Still open: H4 email sender, H5 backups, M6 notification settings, M8 PostCSS inside Next, M10 Play/production build, L4 stray parent files, L6 app links. Stage C regression follows deployment.
