@@ -1,5 +1,5 @@
-import type { MusicProvider, Platform, PlaylistRef } from "../types";
-import { ProviderError } from "../types";
+import type { MusicProvider, Platform, PlaylistRef } from "@tunemate/core/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
 import { spotifyProvider } from "./spotify";
 import { youtubeProvider } from "./youtube";
 import { appleMusicProvider } from "./apple";

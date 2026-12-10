@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createMixtape } from "@/app/actions/community";
-import { MIXTAPE_MAX, MIXTAPE_MIN, MIXTAPE_THEMES, type LibrarySong, type MixtapeTheme } from "@/lib/community/shared";
+import { MIXTAPE_MAX, MIXTAPE_MIN, MIXTAPE_THEMES, type LibrarySong, type MixtapeTheme } from "@tunemate/core/community/shared";
 import { TrackPicker } from "@/components/community/TrackPicker";
 import { Avatar } from "@/components/Art";
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { isUuid } from "@/lib/validate";
+import { isUuid } from "@tunemate/core/validate";
 import { Avatar } from "@/components/Art";
 import { SafetyMenu } from "@/components/SafetyMenu";
 import { ChatRoom, type ChatMessage } from "./ChatRoom";

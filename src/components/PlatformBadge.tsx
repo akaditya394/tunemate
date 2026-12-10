@@ -1,4 +1,4 @@
-import { PLATFORM_LABEL } from "@/lib/format";
+import { PLATFORM_LABEL } from "@tunemate/core/format";
 
 const COLORS: Record<string, string> = {
   spotify: "border-riso-green text-riso-green",

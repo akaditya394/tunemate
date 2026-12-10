@@ -29,7 +29,8 @@ describe("token encryption", () => {
 });
 
 describe("Apple Music links", () => {
-  it("are recognised but not imported, with a pointer to YouTube Music", async () => {
+  // Cold-importing the ingest module graph can exceed the default 5s on a parallel run.
+  it("are recognised but not imported, with a pointer to YouTube Music", { timeout: 20_000 }, async () => {
     const { parsePlaylistUrl } = await import("./music/providers");
     const { importPlaylistFromUrl } = await import("./music/ingest");
     expect(parsePlaylistUrl("https://music.apple.com/in/playlist/bollywood-hits/pl.d60caf02fcce4d7e9788fe01243b7c2c")).toMatchObject({ platform: "apple" });

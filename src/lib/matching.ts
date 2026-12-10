@@ -8,8 +8,8 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { buildTasteProfile, nicheScore, pickPersonality, type TasteProfile, type TasteTrackInput } from "@/lib/taste/profile";
-import { buildCorpusStats, scoreMatch, type CorpusStats } from "@/lib/taste/scoring";
+import { buildTasteProfile, nicheScore, pickPersonality, type TasteProfile, type TasteTrackInput } from "@tunemate/core/taste/profile";
+import { buildCorpusStats, scoreMatch, type CorpusStats } from "@tunemate/core/taste/scoring";
 
 const PLAYLIST_TRACKS_SELECT =
   "id, hidden, include_in_analysis, playlist_tracks(position, tracks(name, album_art_url, release_year, isrc, genres, track_artists(position, artists(name, genres, image_url))))";

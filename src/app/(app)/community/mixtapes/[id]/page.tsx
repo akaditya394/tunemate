@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { isUuid } from "@/lib/validate";
+import { isUuid } from "@tunemate/core/validate";
 import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { countBy, themeOf, type SongSnap } from "@/lib/community/shared";
-import { ago } from "@/lib/format";
+import { countBy, themeOf, type SongSnap } from "@tunemate/core/community/shared";
+import { ago } from "@tunemate/core/format";
 import { deleteMixtape } from "@/app/actions/community";
 import { SongRow, Byline } from "@/components/community/SongCard";
 import { ReactionBar } from "@/components/community/ReactionBar";

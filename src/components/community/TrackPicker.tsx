@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { searchLibrary } from "@/app/actions/community";
-import type { LibrarySong } from "@/lib/community/shared";
+import type { LibrarySong } from "@tunemate/core/community/shared";
 import { CoverArt } from "@/components/Art";
 
 /**

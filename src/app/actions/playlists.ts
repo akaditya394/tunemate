@@ -4,9 +4,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { importPlaylistFromUrl, importAccountPlaylist } from "@/lib/music/ingest";
-import { ProviderError } from "@/lib/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
 import { recomputeForUser } from "@/lib/matching";
-import { assertUuid } from "@/lib/validate";
+import { assertUuid } from "@tunemate/core/validate";
 
 const MAX_PLAYLISTS = 25;
 const MAX_LINKS_PER_SUBMIT = 5;

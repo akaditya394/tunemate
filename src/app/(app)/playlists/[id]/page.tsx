@@ -2,12 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { embedUrlFor } from "@/lib/music/providers";
-import { formatDuration, formatTotalDuration } from "@/lib/format";
-import { isUuid } from "@/lib/validate";
+import { formatDuration, formatTotalDuration } from "@tunemate/core/format";
+import { isUuid } from "@tunemate/core/validate";
 import { CoverArt, Avatar } from "@/components/Art";
 import { PlatformBadge } from "@/components/PlatformBadge";
 import { PlaylistOwnerActions } from "./PlaylistOwnerActions";
-import type { Platform } from "@/lib/music/types";
+import type { Platform } from "@tunemate/core/music/types";
 import { ArtGlow } from "@/components/ArtGlow";
 import { ArtZoom } from "@/components/ArtZoom";
 

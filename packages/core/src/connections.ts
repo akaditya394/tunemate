@@ -1,5 +1,11 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ConnectionState } from "@/components/ConnectButton";
+/** What the viewer can do about another member, derived from the connection row between them. */
+export type ConnectionState =
+  | { kind: "none" }
+  | { kind: "outgoing" }
+  | { kind: "incoming"; connectionId: string }
+  | { kind: "connected"; connectionId: string }
+  | { kind: "unavailable" };
 
 export interface ConnectionRow {
   id: string;

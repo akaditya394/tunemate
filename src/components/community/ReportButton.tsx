@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { reportContent } from "@/app/actions/community";
-import { REPORT_REASONS, type ReportTarget } from "@/lib/community/shared";
+import { REPORT_REASONS, type ReportTarget } from "@tunemate/core/community/shared";
 
 /** Flag a post for the admins. Opens a small inline form; one report per member per post. */
 export function ReportButton({ type, targetId }: { type: ReportTarget; targetId: string }) {

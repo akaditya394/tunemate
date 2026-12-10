@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { binStatus, ensureBinsFresh, loadBin, parseFilters, type BinFilters } from "@/lib/bins/server";
-import { BIN_CATEGORIES, MIN_POOL_USERS, binCategory, capitalise } from "@/lib/bins/classify";
+import { BIN_CATEGORIES, MIN_POOL_USERS, binCategory, capitalise } from "@tunemate/core/bins/classify";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { SongRow } from "@/components/community/SongCard";

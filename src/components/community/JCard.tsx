@@ -1,5 +1,5 @@
 import { ArtMosaic } from "@/components/ArtMosaic";
-import { themeOf } from "@/lib/community/shared";
+import { themeOf } from "@tunemate/core/community/shared";
 
 /**
  * A cassette J-card: the folded paper insert in a tape case. Front panel in the tape's theme colour with its

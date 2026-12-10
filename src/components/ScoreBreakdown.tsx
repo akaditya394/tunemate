@@ -1,4 +1,4 @@
-import { WEIGHTS, type MatchDetails, type Signal } from "@/lib/taste/scoring";
+import { WEIGHTS, type MatchDetails, type Signal } from "@tunemate/core/taste/scoring";
 
 const LABELS: Record<Signal, string> = {
   artists: "Artists",

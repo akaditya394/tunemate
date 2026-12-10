@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildTasteProfile, type TasteTrackInput } from "./profile";
 import { buildCorpusStats, histogramIntersection, idf, scoreMatch, weightedJaccard } from "./scoring";
-import { trackKey } from "@/lib/music/normalize";
+import { trackKey } from "../music/normalize";
 
 function t(name: string, artist: string, genres: string[], year: number): TasteTrackInput {
   return { name, albumArtUrl: null, releaseYear: year, isrc: null, artists: [{ name: artist, genres, imageUrl: null }] };

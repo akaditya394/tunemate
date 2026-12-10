@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CoverArt } from "@/components/Art";
-import { themeOf } from "@/lib/community/shared";
+import { themeOf } from "@tunemate/core/community/shared";
 
 /** A mixtape printed as a cassette: theme-coloured shell, a hand-written label, the first covers in the window. */
 export function MixtapeCard({

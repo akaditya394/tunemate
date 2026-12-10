@@ -7,7 +7,7 @@
  * Env: GOOGLE_OAUTH_CLIENT_ID, GOOGLE_OAUTH_CLIENT_SECRET, NEXT_PUBLIC_SITE_URL.
  */
 import { loadAccount, markExpired, updateTokens } from "@/lib/music/accounts";
-import { ProviderError } from "@/lib/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
 
 export const YOUTUBE_SCOPE = "https://www.googleapis.com/auth/youtube.readonly";
 const AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";

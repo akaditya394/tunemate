@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { getIcebreakers, sendIcebreaker } from "@/app/actions/icebreakers";
-import type { Icebreaker } from "@/lib/icebreakers";
+import type { Icebreaker } from "@tunemate/core/icebreakers";
 import type { ChatMessage } from "@/app/(app)/chat/[id]/ChatRoom";
 
 const TAG_STYLE: Record<Icebreaker["kind"], string> = {

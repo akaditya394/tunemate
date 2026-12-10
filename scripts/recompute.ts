@@ -6,7 +6,7 @@
 import "./env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recomputeAll } from "@/lib/matching";
-import { canonicalTrackKey } from "@/lib/music/normalize";
+import { canonicalTrackKey } from "@tunemate/core/music/normalize";
 
 async function backfillCanonicalKeys() {
   const db = createAdminClient();

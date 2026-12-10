@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/community/server";
 import { ensureLatestIssue, previewThisWeek } from "@/lib/weekly/server";
-import { addDays, lastCompleteWeek, weekStartOf } from "@/lib/weekly/shared";
+import { addDays, lastCompleteWeek, weekStartOf } from "@tunemate/core/weekly/shared";
 import { EmptyState } from "@/components/EmptyState";
 import { BackIssues, ISSUE_COLUMNS, IssueView, WeeklyShell, issueModel } from "./shared-page";
 

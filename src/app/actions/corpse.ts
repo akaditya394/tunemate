@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isUuid } from "@/lib/validate";
+import { isUuid } from "@tunemate/core/validate";
 import { resolveLibrarySongs } from "@/lib/community/server";
 import {
   CORPSE_LENGTH,
@@ -15,7 +15,7 @@ import {
   isConnectionType,
   isCorpseMode,
   type CorpseMode,
-} from "@/lib/corpse/shared";
+} from "@tunemate/core/corpse/shared";
 import { alreadyPlayed, blockedWithPlayers, songFacts, turnFacts, GAME_COLUMNS, TURN_COLUMNS, type CorpseGame, type CorpseTurn } from "@/lib/corpse/server";
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };

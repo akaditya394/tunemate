@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { react } from "@/app/actions/community";
-import { REACTIONS } from "@/lib/community/shared";
+import { REACTIONS } from "@tunemate/core/community/shared";
 
 /** One reaction per member per item: tap to react, tap the same one again to take it back. */
 export function ReactionBar({

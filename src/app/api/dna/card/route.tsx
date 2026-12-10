@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
-import type { TasteProfile } from "@/lib/taste/profile";
+import type { TasteProfile } from "@tunemate/core/taste/profile";
 
 /**
  * The signed-in user's Musical DNA as a 1080×1350 PNG (story/feed friendly).

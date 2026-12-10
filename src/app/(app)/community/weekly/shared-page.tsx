@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { loadAuthors } from "@/lib/community/server";
 import { loadFeatures, toIssue, visibleFeatures, type Feature, type Issue } from "@/lib/weekly/server";
-import { formatWeek } from "@/lib/weekly/shared";
+import { formatWeek } from "@tunemate/core/weekly/shared";
 import { PageHeader } from "@/components/PageHeader";
 import { CommunityTabs } from "../CommunityTabs";
 import { IssueView } from "./IssueView";

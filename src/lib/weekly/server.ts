@@ -9,9 +9,9 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { genreFamily } from "@/lib/music/normalize";
-import type { SongSnap } from "@/lib/community/shared";
-import { EMPTY_STATS, addDays, lastCompleteWeek, mostDivisive, type WeeklySection, type WeeklyStats } from "./shared";
+import { genreFamily } from "@tunemate/core/music/normalize";
+import type { SongSnap } from "@tunemate/core/community/shared";
+import { EMPTY_STATS, addDays, lastCompleteWeek, mostDivisive, type WeeklySection, type WeeklyStats } from "@tunemate/core/weekly/shared";
 
 type Admin = ReturnType<typeof createAdminClient>;
 

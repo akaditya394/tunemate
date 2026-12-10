@@ -1,8 +1,8 @@
 /** Exquisite Corpse, server side. Never import from client components (uses the service-role client). */
 import { createAdminClient } from "@/lib/supabase/admin";
-import { artistKey, genreFamily } from "@/lib/music/normalize";
-import type { SongSnap } from "@/lib/community/shared";
-import type { ConnectionType, CorpseMode, SongFacts } from "./shared";
+import { artistKey, genreFamily } from "@tunemate/core/music/normalize";
+import type { SongSnap } from "@tunemate/core/community/shared";
+import type { ConnectionType, CorpseMode, SongFacts } from "@tunemate/core/corpse/shared";
 
 type Admin = ReturnType<typeof createAdminClient>;
 

@@ -15,9 +15,9 @@
  * linked Spotify account (Authorization Code flow, see lib/spotify/tokens.ts).
  * Both `items`/`item` and the legacy `tracks`/`track` keys are accepted.
  */
-import { fetchJson, mapLimit, yearFromDate } from "../http";
-import type { ArtistDetails, MusicProvider, NormalizedPlaylist, NormalizedTrack } from "../types";
-import { ProviderError } from "../types";
+import { fetchJson, mapLimit, yearFromDate } from "@tunemate/core/music/http";
+import type { ArtistDetails, MusicProvider, NormalizedPlaylist, NormalizedTrack } from "@tunemate/core/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
 import { getAppToken, getUserSpotifyToken } from "@/lib/spotify/tokens";
 
 const API = "https://api.spotify.com/v1";

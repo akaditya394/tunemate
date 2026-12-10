@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Author, SongSnap } from "@/lib/community/shared";
+import type { Author, SongSnap } from "@tunemate/core/community/shared";
 import { Avatar, CoverArt } from "@/components/Art";
 
 /** A shared song. Removed songs keep their title and artist but lose the play link. */

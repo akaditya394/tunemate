@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isUuid } from "@/lib/validate";
+import { isUuid } from "@tunemate/core/validate";
 import { isAdmin, resolveLibrarySongs } from "@/lib/community/server";
 import {
   CHALLENGE_SONGS,
@@ -14,7 +14,7 @@ import {
   isReaction,
   type LibrarySong,
   type ReportTarget,
-} from "@/lib/community/shared";
+} from "@tunemate/core/community/shared";
 
 export type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 

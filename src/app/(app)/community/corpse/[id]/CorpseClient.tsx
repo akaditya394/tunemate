@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { claimCorpseTurn, playCorpseTurn } from "@/app/actions/corpse";
-import { CONNECTIONS, EXPLANATION_MAX, type ConnectionType } from "@/lib/corpse/shared";
-import type { LibrarySong } from "@/lib/community/shared";
+import { CONNECTIONS, EXPLANATION_MAX, type ConnectionType } from "@tunemate/core/corpse/shared";
+import type { LibrarySong } from "@tunemate/core/community/shared";
 import { TrackPicker } from "@/components/community/TrackPicker";
 
 export function TurnForm({

@@ -1,7 +1,7 @@
 /** Server-side helpers for community features. Never import from client components. */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { Author, LibrarySong } from "./shared";
+import type { Author, LibrarySong } from "@tunemate/core/community/shared";
 
 /**
  * Names and avatars of the people behind posts the viewer can already see. Profiles of

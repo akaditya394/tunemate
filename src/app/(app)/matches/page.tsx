@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { loadConnectionMap, connectionState } from "@/lib/connections";
-import type { MatchDetails } from "@/lib/taste/scoring";
-import type { TasteProfile } from "@/lib/taste/profile";
-import { utcDay } from "@/lib/community/shared";
+import { loadConnectionMap, connectionState } from "@tunemate/core/connections";
+import type { MatchDetails } from "@tunemate/core/taste/scoring";
+import type { TasteProfile } from "@tunemate/core/taste/profile";
+import { utcDay } from "@tunemate/core/community/shared";
 import { EmptyState } from "@/components/EmptyState";
 import { SectionHead } from "@/components/SectionHead";
 import { MatchCard } from "./MatchCard";

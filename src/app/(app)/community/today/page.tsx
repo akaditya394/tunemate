@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { countBy, utcDay, type SongSnap } from "@/lib/community/shared";
-import { timeAgo } from "@/lib/format";
+import { countBy, utcDay, type SongSnap } from "@tunemate/core/community/shared";
+import { timeAgo } from "@tunemate/core/format";
 import { deleteSongOfDay, deleteSongReply } from "@/app/actions/community";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";

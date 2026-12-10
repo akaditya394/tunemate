@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { timeAgo } from "@/lib/format";
+import { timeAgo } from "@tunemate/core/format";
 import { deleteHotTake } from "@/app/actions/community";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";

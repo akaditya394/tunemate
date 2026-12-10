@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
-import { isUuid } from "@/lib/validate";
+import { isUuid } from "@tunemate/core/validate";
 import { markDiscovery } from "@/lib/discovery";
 import { sendConnectionRequest, type ActionResult } from "./social";
 

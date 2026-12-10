@@ -3,8 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { buildPreview } from "@/lib/music/links";
-import { isUuid } from "@/lib/validate";
+import { buildPreview } from "@tunemate/core/music/links";
+import { isUuid } from "@tunemate/core/validate";
 import { recomputeForUser } from "@/lib/matching";
 
 export type ActionResult = { ok: true; status?: string } | { ok: false; error: string };

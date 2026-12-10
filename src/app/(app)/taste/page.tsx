@@ -1,5 +1,5 @@
 import { requireUser } from "@/lib/supabase/server";
-import type { TasteProfile } from "@/lib/taste/profile";
+import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { EmptyState } from "@/components/EmptyState";
 import { TasteView } from "./TasteView";
 

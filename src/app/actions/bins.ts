@@ -4,8 +4,8 @@ import { requireUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { binOwners } from "@/lib/bins/server";
 import { loadAuthors } from "@/lib/community/server";
-import { connectionState, loadConnectionMap } from "@/lib/connections";
-import type { Author } from "@/lib/community/shared";
+import { connectionState, loadConnectionMap } from "@tunemate/core/connections";
+import type { Author } from "@tunemate/core/community/shared";
 import type { ConnectionState } from "@/components/ConnectButton";
 
 export type BinMark = "saved" | "interesting" | "skipped";

@@ -12,10 +12,10 @@
  *  - Genres: music topic categories from `topicDetails` (e.g. .../wiki/Hip_hop_music).
  * Quota: ~1 unit per call; a 500-track playlist costs about 21 units.
  */
-import { fetchJson, yearFromDate } from "../http";
-import type { MusicProvider, NormalizedPlaylist, NormalizedTrack, NormalizedArtist } from "../types";
-import { ProviderError } from "../types";
-import { cleanYouTubeChannel, nameKey } from "../normalize";
+import { fetchJson, yearFromDate } from "@tunemate/core/music/http";
+import type { MusicProvider, NormalizedPlaylist, NormalizedTrack, NormalizedArtist } from "@tunemate/core/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
+import { cleanYouTubeChannel, nameKey } from "@tunemate/core/music/normalize";
 import { getYouTubeAccessToken } from "@/lib/youtube/oauth";
 
 const API = "https://www.googleapis.com/youtube/v3";

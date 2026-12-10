@@ -4,12 +4,8 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { sendConnectionRequest, respondToRequest } from "@/app/actions/social";
 
-export type ConnectionState =
-  | { kind: "none" }
-  | { kind: "outgoing" }
-  | { kind: "incoming"; connectionId: string }
-  | { kind: "connected"; connectionId: string }
-  | { kind: "unavailable" };
+import type { ConnectionState } from "@tunemate/core/connections";
+export type { ConnectionState };
 
 export function ConnectButton({ otherId, initial, compact = false }: { otherId: string; initial: ConnectionState; compact?: boolean }) {
   const [state, setState] = useState<ConnectionState>(initial);

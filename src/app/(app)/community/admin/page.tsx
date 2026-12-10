@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isAdmin, loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { timeAgo } from "@/lib/format";
+import { timeAgo } from "@tunemate/core/format";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ModerateButtons } from "./ModerateButtons";

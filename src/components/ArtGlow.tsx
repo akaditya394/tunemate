@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { pickAccent } from "@/lib/art/color";
+import { pickAccent } from "@tunemate/core/art/color";
 
 // One sample per image per page session.
 const cache = new Map<string, string | null>();

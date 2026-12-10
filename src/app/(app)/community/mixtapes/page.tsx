@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { ago } from "@/lib/format";
+import { ago } from "@tunemate/core/format";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { MixtapeCard } from "@/components/community/MixtapeCard";

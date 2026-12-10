@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { MatchDetails } from "@/lib/taste/scoring";
+import type { MatchDetails } from "@tunemate/core/taste/scoring";
 import { Avatar, CoverArt } from "@/components/Art";
 import { ScoreRing, scoreLabel } from "@/components/ScoreRing";
 import { ConnectButton, type ConnectionState } from "@/components/ConnectButton";

@@ -1,8 +1,8 @@
 /** Dusty Bins, server side. Never import from client components (uses the service-role client). */
 import { createAdminClient } from "@/lib/supabase/admin";
-import { artistKey, decadeOf, genreFamily, guessLanguage } from "@/lib/music/normalize";
-import { utcDay } from "@/lib/community/shared";
-import { BIN_CATEGORIES, capBins, classify, isBinCategory, pickFamily, seeded, type BinCandidate, type BinCategory } from "./classify";
+import { artistKey, decadeOf, genreFamily, guessLanguage } from "@tunemate/core/music/normalize";
+import { utcDay } from "@tunemate/core/community/shared";
+import { BIN_CATEGORIES, capBins, classify, isBinCategory, pickFamily, seeded, type BinCandidate, type BinCategory } from "@tunemate/core/bins/classify";
 
 type Admin = ReturnType<typeof createAdminClient>;
 

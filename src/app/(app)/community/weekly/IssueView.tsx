@@ -1,11 +1,11 @@
 import Link from "next/link";
-import type { Author } from "@/lib/community/shared";
-import { MIXTAPE_THEMES } from "@/lib/community/shared";
+import type { Author } from "@tunemate/core/community/shared";
+import { MIXTAPE_THEMES } from "@tunemate/core/community/shared";
 import type { Feature, Issue } from "@/lib/weekly/server";
-import { agreePercent, formatWeek } from "@/lib/weekly/shared";
-import { binCategory, capitalise } from "@/lib/bins/classify";
+import { agreePercent, formatWeek } from "@tunemate/core/weekly/shared";
+import { binCategory, capitalise } from "@tunemate/core/bins/classify";
 import { Byline, PlayLink, SongRow } from "@/components/community/SongCard";
-import type { SongSnap } from "@/lib/community/shared";
+import type { SongSnap } from "@tunemate/core/community/shared";
 import { ShareIssueButton } from "./ShareIssueButton";
 import { ArtGlow } from "@/components/ArtGlow";
 import { ArtZoom } from "@/components/ArtZoom";

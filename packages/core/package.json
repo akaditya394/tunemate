@@ -1,0 +1,8 @@
+{
+  "name": "@tunemate/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TuneMate's platform-independent code: domain logic, API contracts, design tokens and utilities. Shared by the web app and the Android app. Zero runtime dependencies; each app compiles it from source.",
+  "type": "module",
+  "sideEffects": false
+}

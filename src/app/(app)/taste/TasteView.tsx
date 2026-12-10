@@ -1,4 +1,4 @@
-import type { TasteProfile } from "@/lib/taste/profile";
+import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { Avatar } from "@/components/Art";
 import { ArtMosaic } from "@/components/ArtMosaic";
 import { ArtGlow } from "@/components/ArtGlow";

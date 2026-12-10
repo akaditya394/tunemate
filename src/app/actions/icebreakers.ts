@@ -2,9 +2,9 @@
 
 import { requireUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isUuid } from "@/lib/validate";
-import { buildIcebreakers, pickIcebreakers, type Icebreaker } from "@/lib/icebreakers";
-import type { TasteProfile } from "@/lib/taste/profile";
+import { isUuid } from "@tunemate/core/validate";
+import { buildIcebreakers, pickIcebreakers, type Icebreaker } from "@tunemate/core/icebreakers";
+import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { sendMessage } from "./social";
 import type { ChatMessage } from "@/app/(app)/chat/[id]/ChatRoom";
 

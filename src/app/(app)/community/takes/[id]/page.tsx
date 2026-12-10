@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { isUuid } from "@/lib/validate";
+import { isUuid } from "@tunemate/core/validate";
 import { loadAuthors, unknownAuthor } from "@/lib/community/server";
-import { timeAgo } from "@/lib/format";
+import { timeAgo } from "@tunemate/core/format";
 import { deleteHotTake, deleteTakeComment } from "@/app/actions/community";
 import { Avatar } from "@/components/Art";
 import { Byline } from "@/components/community/SongCard";

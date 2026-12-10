@@ -5,7 +5,7 @@
  *
  * Every question is written in the first person, so it can be sent into the chat as is.
  */
-import type { TasteProfile } from "@/lib/taste/profile";
+import type { TasteProfile } from "./taste/profile";
 
 export type IcebreakerKind = "shared" | "different" | "open";
 

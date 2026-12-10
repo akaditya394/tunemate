@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { markBinTrack, revealBinOwners, type BinMark, type BinOwner } from "@/app/actions/bins";
-import { binCategory, capitalise } from "@/lib/bins/classify";
+import { binCategory, capitalise } from "@tunemate/core/bins/classify";
 import type { BinTrack } from "@/lib/bins/server";
 import { CoverArt } from "@/components/Art";
 import { PlayLink, Byline } from "@/components/community/SongCard";

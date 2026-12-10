@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/app/actions/social";
-import type { LinkPreview } from "@/lib/music/links";
+import type { LinkPreview } from "@tunemate/core/music/links";
 import { LinkPreviewCard } from "@/components/LinkPreviewCard";
 import { Icebreakers } from "@/components/Icebreakers";
 

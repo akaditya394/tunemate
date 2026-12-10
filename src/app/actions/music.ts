@@ -3,9 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { requireUser } from "@/lib/supabase/server";
 import { recomputeForUser } from "@/lib/matching";
-import { assertUuid } from "@/lib/validate";
+import { assertUuid } from "@tunemate/core/validate";
 import { importAccountPlaylist, importPlaylistFromUrl } from "@/lib/music/ingest";
-import { ProviderError } from "@/lib/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
 import { deleteAccount, loadAccount, markSynced, type AccountPlatform } from "@/lib/music/accounts";
 import { listMyYouTubePlaylists } from "@/lib/music/providers/youtube";
 import { revokeYouTubeToken } from "@/lib/youtube/oauth";

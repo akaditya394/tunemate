@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { postSongOfDay, replyWithSong } from "@/app/actions/community";
-import type { LibrarySong } from "@/lib/community/shared";
+import type { LibrarySong } from "@tunemate/core/community/shared";
 import { TrackPicker } from "@/components/community/TrackPicker";
 import { CoverArt } from "@/components/Art";
 

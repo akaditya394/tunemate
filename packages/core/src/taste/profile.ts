@@ -5,7 +5,7 @@
  * Everything here describes what is IN the user's playlists. No platform gives us
  * play counts we use, so "appears in 3 playlists" never becomes "you play it a lot".
  */
-import { artistKey, canonicalTrackKey, cleanArtistName, decadeOf, expandGenre, genreFamily, guessLanguage } from "@/lib/music/normalize";
+import { artistKey, canonicalTrackKey, cleanArtistName, decadeOf, expandGenre, genreFamily, guessLanguage } from "../music/normalize";
 
 export interface TasteTrackInput {
   name: string;

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { isAdmin } from "@/lib/community/server";
-import { utcDay } from "@/lib/community/shared";
+import { utcDay } from "@tunemate/core/community/shared";
 import { PageHeader } from "@/components/PageHeader";
 import { CoverArt } from "@/components/Art";
 import { CommunityTabs } from "./CommunityTabs";

@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
 import { loadAuthors } from "@/lib/community/server";
-import { isUuid } from "@/lib/validate";
+import { isUuid } from "@tunemate/core/validate";
 import { OG as C, clip, googleFont } from "@/lib/og";
-import { connectionLabel } from "@/lib/corpse/shared";
+import { connectionLabel } from "@tunemate/core/corpse/shared";
 
 /**
  * A finished Exquisite Corpse as a 1080×1350 PNG. Read with the viewer's own session, so RLS

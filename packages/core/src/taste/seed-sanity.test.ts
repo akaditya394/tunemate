@@ -1,6 +1,6 @@
 /** Runs the real scoring over the demo seed users (no DB) to make sure the demo tells a sensible story. */
 import { describe, expect, it } from "vitest";
-import { ARTISTS, USERS } from "../../../scripts/seed-data";
+import { ARTISTS, USERS } from "../../../../scripts/seed-data";
 import { buildTasteProfile } from "./profile";
 import { buildCorpusStats, scoreMatch } from "./scoring";
 

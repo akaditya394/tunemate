@@ -9,7 +9,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { MatchDetails } from "@/lib/taste/scoring";
+import type { MatchDetails } from "@tunemate/core/taste/scoring";
 
 export const TWIN_MIN_SCORE = 60;
 export const TWIN_MIN_SHARED_ARTISTS = 2;

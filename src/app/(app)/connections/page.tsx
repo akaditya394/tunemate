@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
-import { timeAgo } from "@/lib/format";
+import { timeAgo } from "@tunemate/core/format";
 import { Avatar } from "@/components/Art";
 import { EmptyState } from "@/components/EmptyState";
 import { PageHeader } from "@/components/PageHeader";

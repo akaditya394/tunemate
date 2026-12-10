@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useState } from "react";
-import type { LinkPreview } from "@/lib/music/links";
+import type { LinkPreview } from "@tunemate/core/music/links";
 import { CoverArt } from "./Art";
 import { ArtGlow } from "./ArtGlow";
 

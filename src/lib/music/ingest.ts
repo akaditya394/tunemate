@@ -5,9 +5,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getProvider, parsePlaylistUrl } from "./providers";
-import type { NormalizedPlaylist } from "./types";
-import { ProviderError } from "./types";
-import { canonicalTrackKey, nameKey, normalizeGenre } from "./normalize";
+import type { NormalizedPlaylist } from "@tunemate/core/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
+import { canonicalTrackKey, nameKey, normalizeGenre } from "@tunemate/core/music/normalize";
 
 /** Max artist look-ups per import (one HTTP call each on Spotify). The rest get filled on later imports. */
 const MAX_ARTIST_LOOKUPS = 200;

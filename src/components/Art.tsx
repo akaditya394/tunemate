@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { risoFor, initials } from "@/lib/format";
+import { risoFor, initials } from "@tunemate/core/format";
 
 /** Album/playlist art. Without an image it prints a riso-colored, halftoned "homemade sleeve". */
 export function CoverArt({

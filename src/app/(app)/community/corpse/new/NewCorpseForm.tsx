@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createCorpse } from "@/app/actions/corpse";
-import { CORPSE_LENGTH, CORPSE_MODES, MAX_FRIENDS, TURN_HOURS, type CorpseMode } from "@/lib/corpse/shared";
-import type { LibrarySong } from "@/lib/community/shared";
+import { CORPSE_LENGTH, CORPSE_MODES, MAX_FRIENDS, TURN_HOURS, type CorpseMode } from "@tunemate/core/corpse/shared";
+import type { LibrarySong } from "@tunemate/core/community/shared";
 import type { Sendable } from "@/lib/community/server";
 import { TrackPicker } from "@/components/community/TrackPicker";
 import { Avatar } from "@/components/Art";

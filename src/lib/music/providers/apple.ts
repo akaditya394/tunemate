@@ -3,8 +3,8 @@
  * playlist links so people get a clear "move it to YouTube Music" message instead of
  * "that doesn't look like a playlist link".
  */
-import type { MusicProvider, NormalizedPlaylist } from "../types";
-import { ProviderError } from "../types";
+import type { MusicProvider, NormalizedPlaylist } from "@tunemate/core/music/types";
+import { ProviderError } from "@tunemate/core/music/types";
 
 export const appleMusicProvider: MusicProvider = {
   platform: "apple",

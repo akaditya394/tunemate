@@ -1,5 +1,5 @@
-import type { TasteProfile } from "@/lib/taste/profile";
-import { NOSTALGIA_YEARS } from "@/lib/taste/profile";
+import type { TasteProfile } from "@tunemate/core/taste/profile";
+import { NOSTALGIA_YEARS } from "@tunemate/core/taste/profile";
 import { CoverArt } from "@/components/Art";
 import { DnaShareButton } from "./DnaShareButton";
 import { Radar } from "./Charts";
