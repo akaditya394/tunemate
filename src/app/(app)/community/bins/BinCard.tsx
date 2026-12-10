@@ -109,7 +109,7 @@ export function BinCard({ track, delay = 0 }: { track: BinTrack; delay?: number 
             </span>
             Interesting
           </button>
-          <button onClick={() => mark("skipped", true)} disabled={pending} className="ml-auto font-mono text-[10px] uppercase tracking-wider text-ink-muted hover:text-riso-red">
+          <button onClick={() => mark("skipped", true)} disabled={pending} className="-my-2.5 ml-auto py-2.5 pl-3 font-mono text-[10px] uppercase tracking-wider text-ink-muted hover:text-riso-red">
             Skip ✕
           </button>
         </div>

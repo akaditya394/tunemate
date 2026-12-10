@@ -189,7 +189,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
       </div>
 
       {myTurn && prev && possible && (
-        <section className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div className="sheet relative overflow-hidden p-5">
             <p className="kicker">The song before yours · #{prev.position + 1}</p>
             <div className="mt-4 flex gap-4">

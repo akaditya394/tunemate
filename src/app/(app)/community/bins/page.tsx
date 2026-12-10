@@ -83,7 +83,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
           href={href}
           role="tab"
           aria-selected={view === id}
-          className={`font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${view === id ? "text-riso-red underline decoration-2 underline-offset-4" : "text-ink-muted hover:text-ink"}`}
+          className={`-my-2 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${view === id ? "text-riso-red underline decoration-2 underline-offset-4" : "text-ink-muted hover:text-ink"}`}
         >
           {label}
         </Link>

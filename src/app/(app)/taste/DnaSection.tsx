@@ -71,7 +71,7 @@ export function DnaSection({ p, shareable, no }: { p: TasteProfile; shareable: b
         </span>
       </div>
 
-      <div className="grid gap-0 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid gap-0 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {/* Personality */}
         <div className="relative overflow-hidden border-b-[1.5px] border-ink bg-riso-yellow p-6 sm:p-8 lg:border-b-0 lg:border-r-[1.5px]">
           <div className="halftone absolute inset-0 opacity-20" aria-hidden />

@@ -27,7 +27,7 @@ export function SotdComposer() {
           router.refresh();
         });
       }}
-      className="sheet grid gap-5 p-5 md:grid-cols-[1fr_1fr]"
+      className="sheet grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
     >
       <div>
         <p className="kicker">Your slot is open</p>

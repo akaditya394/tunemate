@@ -27,7 +27,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
   return (
     <div className="space-y-14">
       {/* Report cover */}
-      <header className="relative grid gap-8 overflow-hidden border-b-[1.5px] border-ink pb-8 lg:grid-cols-[1.25fr_1fr] lg:items-end">
+      <header className="relative grid gap-8 overflow-hidden border-b-[1.5px] border-ink pb-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
         <ArtGlow url={cover[0]?.url} x="85%" y="30%" />
         <div className="relative min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

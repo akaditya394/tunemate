@@ -68,7 +68,7 @@ export default function Landing() {
           </div>
         </header>
 
-        <section className="grid items-center gap-10 pb-16 pt-8 lg:grid-cols-[1.25fr_1fr] lg:pt-14">
+        <section className="grid items-center gap-10 pb-16 pt-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:pt-14">
           <div className="animate-fade-up">
             <p className="kicker">A matchmaker for music nerds</p>
             <h1 className="headline mt-4 text-[17vw] sm:text-[110px] lg:text-[124px]">
@@ -112,7 +112,7 @@ export default function Landing() {
       </div>
 
       <main className="mx-auto max-w-6xl px-5">
-        <section className="grid gap-12 py-20 lg:grid-cols-[1fr_1.4fr]">
+        <section className="grid gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <div>
             <p className="kicker">How it plays</p>
             <h2 className="headline mt-3 text-6xl">Side A</h2>

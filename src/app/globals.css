@@ -100,6 +100,15 @@ details[open]::details-content {
 }
 
 @layer base {
+  /* Wide content (a scrolling row of chips, a long word) must not push a page past a phone screen:
+     fieldsets default to min-width: min-content, and a grid with no column template sizes its one column
+     to its widest child. Any grid-cols-* utility still overrides this. */
+  fieldset {
+    min-width: 0;
+  }
+  :where([class~="grid"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
   /* Text inherits the page's already-resolved colour, so printed inserts re-declare it from their own
      (day) palette. :where() keeps this weaker than any text-* utility on the insert itself. Attribute
      selectors, not class selectors, so Tailwind doesn't fold these rules into the bg-* utilities. */

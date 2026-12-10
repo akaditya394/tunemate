@@ -21,7 +21,7 @@ export default async function NewMixtapePage({ searchParams }: { searchParams: P
         }
         standfirst="Pick 5 to 10 songs from your playlists, put them in order and write the liner note."
       >
-        <Link href="/community/mixtapes" className="mt-3 inline-block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-riso-red">
+        <Link href="/community/mixtapes" className="mt-1 inline-block py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-riso-red">
           ← Back to mixtapes
         </Link>
       </PageHeader>

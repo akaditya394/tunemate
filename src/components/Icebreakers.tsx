@@ -111,7 +111,7 @@ export function Icebreakers({
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 text-left"
+        className="flex min-h-[32px] w-full items-center justify-between gap-2 text-left"
       >
         <span className="label mb-0">💬 Icebreakers {variant === "card" ? `for ${otherName}` : ""}</span>
         <span className={`font-mono text-xs text-ink-muted transition-transform duration-300 ease-out ${open ? "rotate-180" : ""}`} aria-hidden>

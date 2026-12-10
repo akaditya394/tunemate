@@ -21,7 +21,7 @@ export default async function NewCorpsePage({ searchParams }: { searchParams: Pr
         }
         standfirst="Ten songs, one at a time. Everyone sees only the song before theirs, then the whole playlist is revealed."
       >
-        <Link href="/community/corpse" className="mt-3 inline-block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-riso-red">
+        <Link href="/community/corpse" className="mt-1 inline-block py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-riso-red">
           ← Back to the games
         </Link>
       </PageHeader>

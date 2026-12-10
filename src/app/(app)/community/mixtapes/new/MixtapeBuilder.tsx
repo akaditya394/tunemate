@@ -44,7 +44,7 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+    <form onSubmit={submit} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <div className="space-y-5">
         <fieldset className="sheet p-5">
           <legend className="sr-only">Theme</legend>

@@ -54,7 +54,7 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-10">
-      <Link href={isOwner ? "/playlists" : `/u/${playlist.user_id}`} className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted hover:text-riso-red">
+      <Link href={isOwner ? "/playlists" : `/u/${playlist.user_id}`} className="-my-2 inline-block py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted hover:text-riso-red">
         ← Back to the {isOwner ? "crate" : "profile"}
       </Link>
 
