@@ -11,6 +11,7 @@ import { useSettings, type ThemeMode } from "@/state/settings";
 import { Avatar } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
 import { DeleteAccount } from "@/ui/DeleteAccount";
+import { PolicyLinks } from "@/ui/PolicyLinks";
 import { Glass, surface } from "@/ui/Glass";
 import { SectionLabel } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
@@ -102,6 +103,7 @@ export default function Profile() {
       />
 
       <DeleteAccount />
+      <PolicyLinks />
 
       <Text variant="label" size={9} tone="faint" style={styles.version}>
         TuneMate {Constants.expoConfig?.version} · {Updates.channel || "dev"} · {Updates.updateId ? Updates.updateId.slice(0, 8) : "embedded"}

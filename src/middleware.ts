@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { redirectTo } from "@/lib/redirect";
 
-const PUBLIC_PATHS = ["/", "/login", "/auth", "/reset-password"];
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/reset-password", "/privacy", "/terms", "/guidelines"];
 
 /**
  * Development only: let the Android app's web preview (Expo on port 8081) call /api/v1 from the browser.

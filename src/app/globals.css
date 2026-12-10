@@ -439,3 +439,26 @@ details[open]::details-content {
     animation: none !important;
   }
 }
+
+/* Long-form policy pages: editorial headings, comfortable measure, visible links. */
+@layer components {
+  .legal h1 {
+    @apply headline text-[44px] leading-none sm:text-[56px];
+  }
+  .legal h2 {
+    @apply headline mt-10 text-2xl;
+  }
+  .legal p,
+  .legal li {
+    @apply mt-3 text-[15px] leading-relaxed text-ink-soft;
+  }
+  .legal ul {
+    @apply mt-2 list-disc space-y-1 pl-5;
+  }
+  .legal a {
+    @apply font-semibold text-ink underline decoration-riso-red decoration-2 underline-offset-4 hover:text-riso-red;
+  }
+  .legal strong {
+    @apply text-ink;
+  }
+}

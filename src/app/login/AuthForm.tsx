@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleMark } from "@/components/GoogleMark";
@@ -149,7 +150,15 @@ export function AuthForm() {
           {mode === "signup" && <p className="mt-1 text-xs text-ink-muted">At least 8 characters.</p>}
         </div>
         )}
-        {error && <p className="note-err">{error}</p>}
+        {mode === "signup" && (
+          <p className="text-xs text-ink-muted">
+            By creating an account you confirm you&apos;re 18 or over and agree to the{" "}
+            <Link href="/terms" className="underline underline-offset-2 hover:text-ink">Terms</Link>,{" "}
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-ink">Privacy Policy</Link> and{" "}
+            <Link href="/guidelines" className="underline underline-offset-2 hover:text-ink">Community Guidelines</Link>.
+          </p>
+        )}
+        {error && <p className="note-err" role="alert">{error}</p>}
         {notice && <p className="note-info">{notice}</p>}
         <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-[13px]">
           {loading ? "Dropping the needle…" : mode === "signup" ? "Create account →" : mode === "reset" ? "Send reset link →" : "Log in →"}

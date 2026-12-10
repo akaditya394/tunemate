@@ -11,6 +11,7 @@ import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
 import { Glass } from "@/ui/Glass";
 import { Text } from "@/ui/Text";
+import { openPolicy } from "@/ui/PolicyLinks";
 import { Vinyl } from "@/ui/Vinyl";
 import { useTheme } from "@/ui/theme";
 
@@ -148,6 +149,14 @@ export default function Login() {
                     Forgot your password?
                   </Text>
                 )}
+                {signup && (
+                  <Text variant="small" tone="muted">
+                    By creating an account you confirm you&apos;re 18 or over and agree to the{" "}
+                    <Text variant="small" tone="ink" accessibilityRole="link" onPress={() => openPolicy("/terms")} style={styles.underline}>Terms</Text>,{" "}
+                    <Text variant="small" tone="ink" accessibilityRole="link" onPress={() => openPolicy("/privacy")} style={styles.underline}>Privacy Policy</Text> and{" "}
+                    <Text variant="small" tone="ink" accessibilityRole="link" onPress={() => openPolicy("/guidelines")} style={styles.underline}>Community Guidelines</Text>.
+                  </Text>
+                )}
                 {error && (
                   <Text variant="small" tone="red" accessibilityLiveRegion="polite">
                     {error}
@@ -189,6 +198,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
+  underline: { textDecorationLine: "underline" },
   forgot: { alignSelf: "flex-end", paddingVertical: 8 },
   fill: { flex: 1 },
   flex: { flex: 1 },
