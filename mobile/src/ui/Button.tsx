@@ -23,6 +23,7 @@ export function Button({ label, onPress, kind = "primary", loading, loadingLabel
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={loading && loadingLabel ? loadingLabel : label}
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}
       onPress={() => {

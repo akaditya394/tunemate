@@ -1,6 +1,11 @@
 /** People: your taste twin and everyone ranked by how in tune they are (GET /api/v1/people). */
-import { StyleSheet, View } from "react-native";
-import type { PersonCard } from "@tunemate/core/api/people";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import type { Discovery, PersonCard } from "@tunemate/core/api/people";
+import { useDiscovery } from "@/api/mutations";
+import { Button } from "@/ui/Button";
+import { errorMessage } from "@/ui/States";
 import { usePeople } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
 import { Glass } from "@/ui/Glass";
@@ -19,6 +24,42 @@ function common(p: PersonCard) {
   const d = p.details;
   const bits = [d.sharedArtistCount ? `${d.sharedArtistCount} shared ${d.sharedArtistCount === 1 ? "artist" : "artists"}` : null, d.sharedTrackCount ? `${d.sharedTrackCount} shared ${d.sharedTrackCount === 1 ? "song" : "songs"}` : null];
   return bits.filter(Boolean).join(" · ") || d.explanation;
+}
+
+const openMember = (id: string) => router.push({ pathname: "/member/[id]", params: { id } });
+
+/** Today's discoveries: say you're interested (sends a request) or skip. */
+function DiscoveryCard({ d }: { d: Discovery }) {
+  const act = useDiscovery();
+  const [error, setError] = useState<string | null>(null);
+  const run = async (action: "interested" | "skip") => {
+    setError(null);
+    try {
+      await act.mutateAsync({ otherId: d.userId, action });
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+  const decided = d.status !== "shown";
+  return (
+    <Row lead={<Avatar name={d.displayName} url={d.avatarUrl} seed={d.userId} />} title={d.displayName} subtitle={`${d.score}% in tune · ${common(d)}`} onPress={() => openMember(d.userId)}>
+      {decided ? (
+        <Text variant="label" tone={d.status === "interested" ? "red" : "muted"}>
+          {d.status === "interested" ? "Request sent" : "Skipped"}
+        </Text>
+      ) : (
+        <View style={styles.pair}>
+          <Button kind="ghost" label="Skip" disabled={act.isPending} onPress={() => run("skip")} style={styles.flex} />
+          <Button label="Interested" loading={act.isPending} onPress={() => run("interested")} style={styles.flex} />
+        </View>
+      )}
+      {error && (
+        <Text variant="small" tone="red">
+          {error}
+        </Text>
+      )}
+    </Row>
+  );
 }
 
 export default function People() {
@@ -53,6 +94,7 @@ export default function People() {
             </Text>
           )}
           {p!.twin && (
+            <Pressable accessibilityRole="button" accessibilityLabel={`Your taste twin, ${p!.twin.displayName}`} onPress={() => openMember(p!.twin!.userId)}>
             <Glass tier="float" style={[styles.twin, { backgroundColor: t.c.red, borderColor: t.c.red }]}>
               <Text variant="label" tone="cream">
                 Your taste twin · {p!.twin.score}% in tune
@@ -69,11 +111,21 @@ export default function People() {
                 </Text>
               ) : null}
             </Glass>
+            </Pressable>
+          )}
+          {p!.discoveries.length > 0 && (
+            <>
+              <SectionLabel>{`Today's discoveries · ${p!.discoveries.length}`}</SectionLabel>
+              {p!.discoveries.map((d) => (
+                <DiscoveryCard key={d.userId} d={d} />
+              ))}
+            </>
           )}
           <SectionLabel>{`Everyone in tune · ${p!.matches.length}`}</SectionLabel>
           {p!.matches.map((m) => (
             <Row
               key={m.userId}
+              onPress={() => openMember(m.userId)}
               lead={<Avatar name={m.displayName} url={m.avatarUrl} seed={m.userId} />}
               title={m.displayName}
               subtitle={[where(m), common(m)].filter(Boolean).join(" — ")}
@@ -98,6 +150,7 @@ export default function People() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   twin: { padding: 18, gap: 12 },
+  pair: { flexDirection: "row", gap: 10 },
   twinRow: { flexDirection: "row", alignItems: "center", gap: 14 },
   score: { alignItems: "flex-end" },
 });

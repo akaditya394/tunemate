@@ -73,6 +73,7 @@ export default function Profile() {
             <Pressable
               key={o.id}
               accessibilityRole="radio"
+              accessibilityLabel={o.label}
               accessibilityState={{ checked: on }}
               onPress={() => setTheme(o.id)}
               style={[styles.option, surface("raised", t), { borderRadius: t.radii.control }, on && { backgroundColor: t.c.red, borderColor: t.c.red }]}

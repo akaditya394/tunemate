@@ -35,3 +35,12 @@ export function memberDna(dna: TasteProfile | null | undefined): MemberDna | nul
     shelfArt: sleeveArt(dna),
   };
 }
+
+/** One line on what a match score means, under the score ring. */
+export function scoreLabel(score: number): string {
+  if (score >= 85) return "Basically the same headphones";
+  if (score >= 70) return "Would trust them with the aux";
+  if (score >= 55) return "Solid mixtape material";
+  if (score >= 40) return "A few crossover hits";
+  return "Different stations, same radio";
+}

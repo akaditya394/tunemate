@@ -1,7 +1,7 @@
 /** TanStack Query hooks over /api/v1. Query keys mirror the endpoint paths. */
 import { useQuery } from "@tanstack/react-query";
 import type { CommunityHub } from "@tunemate/core/api/community";
-import type { Inbox, MatchSort, People } from "@tunemate/core/api/people";
+import type { Chat, IcebreakersResult, Inbox, MatchSort, Member, People } from "@tunemate/core/api/people";
 import type { Crate, Me, Taste } from "@tunemate/core/api/v1";
 import { get } from "./client";
 
@@ -21,3 +21,10 @@ export const useCrate = () => useQuery({ queryKey: keys.crate, queryFn: () => ge
 export const useTaste = () => useQuery({ queryKey: keys.taste, queryFn: () => get<Taste>("/taste") });
 export const useInbox = () => useQuery({ queryKey: keys.inbox, queryFn: () => get<Inbox>("/connections") });
 export const useHub = () => useQuery({ queryKey: keys.hub, queryFn: () => get<CommunityHub>("/community") });
+
+export const useMember = (id: string) =>
+  useQuery({ queryKey: ["member", id], queryFn: () => get<Member>(`/members/${id}`) });
+export const useChat = (connectionId: string) =>
+  useQuery({ queryKey: ["chat", connectionId], queryFn: () => get<Chat>(`/chats/${connectionId}`) });
+export const useIcebreakers = (otherId: string, enabled: boolean) =>
+  useQuery({ queryKey: ["icebreakers", otherId], enabled, queryFn: () => get<IcebreakersResult>(`/members/${otherId}/icebreakers`) });

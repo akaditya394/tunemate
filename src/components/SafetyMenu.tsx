@@ -4,13 +4,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { blockUser, reportUser } from "@/app/actions/social";
 
-const REASONS: { value: string; label: string }[] = [
-  { value: "spam", label: "Spam or scam" },
-  { value: "harassment", label: "Harassment or hate" },
-  { value: "inappropriate", label: "Inappropriate content" },
-  { value: "fake", label: "Fake profile" },
-  { value: "other", label: "Something else" },
-];
+import { REPORT_REASONS } from "@tunemate/core/api/people";
+
+const REASONS = REPORT_REASONS.map((r) => ({ value: r.id, label: r.label }));
 
 /** "⋯" menu with Block and Report, shown on every profile and chat. */
 export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: string; otherName: string; connectionId?: string }) {

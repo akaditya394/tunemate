@@ -1,5 +1,12 @@
 /** Chats: conversations and connection requests (GET /api/v1/connections). */
+import { router } from "expo-router";
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import type { InboxEntry } from "@tunemate/core/api/people";
 import { ago } from "@tunemate/core/format";
+import { useRespond } from "@/api/mutations";
+import { Button } from "@/ui/Button";
+import { errorMessage } from "@/ui/States";
 import { useInbox } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
 import { ProfileButton } from "@/ui/ProfileButton";
@@ -7,6 +14,41 @@ import { Row, SectionLabel } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
+
+const openMember = (id: string) => router.push({ pathname: "/member/[id]", params: { id } });
+
+/** A request waiting on you: accept (opens the chat) or decline. */
+function Request({ c }: { c: InboxEntry }) {
+  const respond = useRespond();
+  const [error, setError] = useState<string | null>(null);
+  const run = async (accept: boolean) => {
+    setError(null);
+    try {
+      await respond.mutateAsync({ connectionId: c.connectionId, accept });
+      if (accept) router.push({ pathname: "/chat/[id]", params: { id: c.connectionId } });
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+  return (
+    <Row
+      lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} />}
+      title={c.other.display_name}
+      subtitle={c.score !== null ? `${c.score}% in tune · wants to connect` : "Wants to connect"}
+      onPress={() => openMember(c.other.id)}
+    >
+      <View style={styles.pair}>
+        <Button kind="ghost" label="Decline" disabled={respond.isPending} onPress={() => run(false)} style={styles.flex} />
+        <Button label="Accept" loading={respond.isPending} onPress={() => run(true)} style={styles.flex} />
+      </View>
+      {error && (
+        <Text variant="small" tone="red">
+          {error}
+        </Text>
+      )}
+    </Row>
+  );
+}
 
 export default function Chats() {
   const q = useInbox();
@@ -31,7 +73,7 @@ export default function Chats() {
             <>
               <SectionLabel>{`Knocking on your door · ${inbox!.incoming.length}`}</SectionLabel>
               {inbox!.incoming.map((c) => (
-                <Row key={c.connectionId} lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} />} title={c.other.display_name} subtitle={c.score !== null ? `${c.score}% in tune · wants to connect` : "Wants to connect"} />
+                <Request key={c.connectionId} c={c} />
               ))}
             </>
           )}
@@ -42,6 +84,7 @@ export default function Chats() {
             inbox!.chats.map((c) => (
               <Row
                 key={c.connectionId}
+                onPress={() => router.push({ pathname: "/chat/[id]", params: { id: c.connectionId } })}
                 lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} />}
                 title={c.other.display_name}
                 subtitle={c.last ? `${c.last.mine ? "You: " : ""}${c.last.body}` : "Nothing yet. Break the silence with a banger."}
@@ -59,7 +102,7 @@ export default function Chats() {
             <>
               <SectionLabel>{`Waiting on them · ${inbox!.outgoing.length}`}</SectionLabel>
               {inbox!.outgoing.map((c) => (
-                <Row key={c.connectionId} lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} />} title={c.other.display_name} subtitle="Request sent" />
+                <Row key={c.connectionId} onPress={() => openMember(c.other.id)} lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} />} title={c.other.display_name} subtitle="Request sent" />
               ))}
             </>
           )}
@@ -68,3 +111,8 @@ export default function Chats() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  pair: { flexDirection: "row", gap: 10 },
+});

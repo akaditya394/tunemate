@@ -4,9 +4,11 @@ import { useTheme } from "@/ui/theme";
 export default function AppLayout() {
   const t = useTheme();
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.c.paper } }}>
-      <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="profile" options={{ animation: "slide_from_right" }} />
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.c.paper }, animation: "slide_from_right" }}>
+      <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
+      <Stack.Screen name="profile" />
+      <Stack.Screen name="member/[id]" />
+      <Stack.Screen name="chat/[id]" />
     </Stack>
   );
 }
