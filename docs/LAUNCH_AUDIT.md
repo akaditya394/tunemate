@@ -121,3 +121,20 @@ Committed locally, **not yet live**: migration 0008, the website deploy and the 
 | New | FIXED | No website error page existed; app sheets were see-through at night (same cause as the tab bar) | Checked in the app preview |
 
 Still open: H4 email sender, H5 backups, M6 notification settings, M8 PostCSS inside Next, M10 Play/production build, L4 stray parent files, L6 app links. Stage C regression follows deployment.
+
+### Deployed (11 December 2026)
+
+- Migration 0008 applied to production. Checked with temporary accounts on the same database:
+  - Anonymous callers can't run the helper functions (42501), and members only get answers about themselves.
+  - Viewing a profile, connecting, accepting, messaging and blocking still work.
+  - The 31st connection attempt in an hour is refused.
+  - An HTML avatar and a 2.2 MB image are refused.
+  - A person report reaches the admin queue; non-admins get 404/400; the admin resolves it.
+  - Error reports are stored signed in and signed out; a bad platform gets 400.
+- The website is deployed to tunemate-ochre.vercel.app. Live checks:
+  - Every page answers 200, robots.txt and the sitemap respond, an unknown URL is a 404, and /matches sends signed-out visitors to /login.
+  - The security headers are present.
+  - Account deletion works end to end on production.
+  - A production error report is stored.
+- App update group `6d6d5f6d` published to the preview channel (runtime `ed4dbf47`). Not yet checked on a phone.
+- All test data removed: 0 test users, 0 error rows.
