@@ -24,7 +24,7 @@ export const LIMITS = {
 
 export type LimitedAction = keyof typeof LIMITS;
 
-const MESSAGE = "You're going a bit fast. Take a breather and try again in a minute.";
+const MESSAGE = "You're going a bit fast. Take a breather and try again a little later.";
 
 /** Counts one `action` by `who` (a user id, or an IP for signed-out calls). Returns a message to show when over the limit. */
 export async function overLimit(who: string, action: LimitedAction): Promise<string | null> {
