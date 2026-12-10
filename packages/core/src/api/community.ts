@@ -471,3 +471,64 @@ export interface ModerationQueue {
   reports: ModerationReport[];
   authors: Authors;
 }
+
+// ---------------------------------------------------------------- Hub tiles (wording shared by web and app)
+
+export type HubTileId = "weekly" | "mixtapes" | "today" | "challenge" | "takes" | "bins" | "corpse";
+export interface HubTile {
+  id: HubTileId;
+  kicker: string;
+  title: string;
+  note: string;
+  /** A sticker on the tile ("2 new", "your move"). */
+  badge: string | null;
+  /** The title is a quote (a hot take), set smaller in the serif. */
+  quote: boolean;
+}
+
+/** What each community corner says right now. `weekday` formats a date as a weekday name. */
+export function hubTiles(hub: CommunityHub, weekday: (iso: string) => string = (iso) => new Date(iso).toLocaleDateString(undefined, { weekday: "long" })): HubTile[] {
+  const tapes = hub.mixtapes.total;
+  const unseen = hub.mixtapes.unseen;
+  const songs = hub.songOfDay.songs.length;
+  const ch = hub.challenge;
+  const take = hub.latestTake;
+  const turns = hub.corpseTurns;
+  const tile = (id: HubTileId, kicker: string, title: string, note: string, badge: string | null = null, quote = false): HubTile => ({ id, kicker, title, note, badge, quote });
+  return [
+    tile(
+      "weekly",
+      "🗞️ TuneMate Weekly",
+      hub.weekly ? `Issue No. ${String(hub.weekly.issue_no).padStart(2, "0")} is out` : "The first issue is coming",
+      hub.weekly ? "Last week's best songs, fights, finds and tapes, in one printed sheet." : "Every Monday, a zine made from what members did the week before.",
+    ),
+    tile(
+      "mixtapes",
+      "📼 Mixtape exchange",
+      "Make someone a tape",
+      tapes ? `${tapes} tape${tapes === 1 ? "" : "s"} in your mailbox${unseen ? `, ${unseen} unplayed` : ""}.` : "Five to ten songs, a title and a note, for one of your matches.",
+      unseen > 0 ? `${unseen} new` : null,
+    ),
+    tile(
+      "today",
+      "☀️ Song of the day",
+      hub.songOfDay.sharedToday ? "Today's songs" : "Your slot is open",
+      songs ? `${songs}${songs === 6 ? "+" : ""} shared today` : "Nobody has shared a song yet today. Go first.",
+    ),
+    tile("challenge", "🖐️ 5-song challenge", ch ? ch.title : "Between rounds", ch ? `${ch.entries} entries so far · closes ${weekday(ch.ends_at)}` : "See past challenges and everyone's five."),
+    tile("takes", "🌶️ Hot takes", take ? `“${take.body}”` : "Say the unpopular thing", take ? `${take.votes} votes · ${hub.takeCount} takes in total` : "Agree, disagree, argue it out.", null, Boolean(take)),
+    tile(
+      "bins",
+      "📦 Dusty bins",
+      "Dig for rare songs",
+      hub.binCount ? `${hub.binCount} songs only one or two people here have. Owners stay anonymous.` : "Deep cuts and forgotten classics, once more people share playlists.",
+    ),
+    tile(
+      "corpse",
+      "✂️ Exquisite corpse",
+      turns ? "It's your turn" : "Pass the tape",
+      turns ? `${turns} chain${turns === 1 ? " is" : "s are"} waiting on your song.` : "A 10-song playlist made blind, one song each, revealed at the end.",
+      turns > 0 ? "your move" : null,
+    ),
+  ];
+}

@@ -4,15 +4,32 @@ import { getHub } from "@/server/services/feeds";
 import { PageHeader } from "@/components/PageHeader";
 import { CoverArt } from "@/components/Art";
 import { CommunityTabs } from "./CommunityTabs";
+import { hubTiles, type HubTile, type HubTileId } from "@tunemate/core/api/community";
+
+const LOOK: Record<HubTileId, { bg: string; dark?: boolean; wide?: boolean }> = {
+  weekly: { bg: "bg-cream", wide: true },
+  mixtapes: { bg: "bg-riso-pink" },
+  today: { bg: "bg-riso-yellow" },
+  challenge: { bg: "bg-riso-blue", dark: true },
+  takes: { bg: "bg-riso-red", dark: true },
+  bins: { bg: "bg-riso-green", dark: true },
+  corpse: { bg: "bg-vinyl", dark: true },
+};
 
 export default async function CommunityPage() {
   const hub = await getHub(await requireUser());
-  const turns = hub.corpseTurns;
-  const unseen = hub.mixtapes.unseen;
-  const tapes = hub.mixtapes.total;
   const songs = hub.songOfDay.songs;
   const ch = hub.challenge;
   const take = hub.latestTake;
+  const href: Record<HubTileId, string> = {
+    weekly: "/community/weekly",
+    mixtapes: "/community/mixtapes",
+    today: "/community/today",
+    challenge: ch ? `/community/challenges/${ch.id}` : "/community/challenges",
+    takes: take ? `/community/takes/${take.id}` : "/community/takes",
+    bins: "/community/bins",
+    corpse: "/community/corpse",
+  };
   const admin = hub.openReports !== null;
   const openReports = hub.openReports;
 
@@ -31,61 +48,25 @@ export default async function CommunityPage() {
       <CommunityTabs />
 
       <div className="grid gap-5 md:grid-cols-2">
-        <Tile href="/community/weekly" bg="bg-cream" kicker="🗞️ TuneMate Weekly" title={hub.weekly ? `Issue No. ${String(hub.weekly.issue_no).padStart(2, "0")} is out` : "The first issue is coming"} wide delay={0}>
-          <p className="font-serif text-[16px] italic">
-            {hub.weekly ? "Last week's best songs, fights, finds and tapes, in one printed sheet." : "Every Monday, a zine made from what members did the week before."}
-          </p>
-        </Tile>
-
-        <Tile href="/community/mixtapes" bg="bg-riso-pink" kicker="📼 Mixtape exchange" title="Make someone a tape" delay={0}>
-          <p className="font-serif text-[16px] italic">
-            {tapes ? `${tapes} tape${tapes === 1 ? "" : "s"} in your mailbox${unseen ? `, ${unseen} unplayed` : ""}.` : "Five to ten songs, a title and a note, for one of your matches."}
-          </p>
-          {unseen > 0 && <span className="absolute right-4 top-4 -rotate-6 rounded-full border-[1.5px] border-ink bg-cream px-2 font-mono text-[11px] font-bold text-vinyl">{unseen} new</span>}
-        </Tile>
-
-        <Tile href="/community/today" bg="bg-riso-yellow" kicker="☀️ Song of the day" title={hub.songOfDay.sharedToday ? "Today's songs" : "Your slot is open"} delay={60}>
-          {songs.length ? (
-            <div className="flex items-center gap-3">
-              <div className="flex -space-x-3">
-                {songs.slice(0, 5).map((s) => (
-                  <CoverArt key={s.id} url={s.art_url} seed={s.title + s.artist} className="h-11 w-11 rounded-[2px] border-[1.5px] border-ink" />
-                ))}
+        {hubTiles(hub).map((t: HubTile, i) => (
+          <Tile key={t.id} href={href[t.id]} {...LOOK[t.id]} kicker={t.kicker} title={t.title} small={t.quote} delay={Math.max(0, i - 1) * 60}>
+            {t.id === "today" && songs.length ? (
+              <div className="flex items-center gap-3">
+                <div className="flex -space-x-3">
+                  {songs.slice(0, 5).map((s) => (
+                    <CoverArt key={s.id} url={s.art_url} seed={s.title + s.artist} className="h-11 w-11 rounded-[2px] border-[1.5px] border-ink" />
+                  ))}
+                </div>
+                <span className="font-serif text-[16px] italic">{t.note}</span>
               </div>
-              <span className="font-serif text-[16px] italic">
-                {songs.length}
-                {songs.length === 6 ? "+" : ""} shared today
-              </span>
-            </div>
-          ) : (
-            <p className="font-serif text-[16px] italic">Nobody has shared a song yet today. Go first.</p>
-          )}
-        </Tile>
-
-        <Tile href={ch ? `/community/challenges/${ch.id}` : "/community/challenges"} bg="bg-riso-blue" kicker="🖐️ 5-song challenge" title={ch ? ch.title : "Between rounds"} dark delay={120}>
-          <p className="font-serif text-[16px] italic">
-            {ch ? `${ch.entries} entries so far · closes ${new Date(ch.ends_at).toLocaleDateString(undefined, { weekday: "long" })}` : "See past challenges and everyone's five."}
-          </p>
-        </Tile>
-
-        <Tile href={take ? `/community/takes/${take.id}` : "/community/takes"} bg="bg-riso-red" kicker="🌶️ Hot takes" title={take ? `“${take.body}”` : "Say the unpopular thing"} dark small={Boolean(take)} delay={180}>
-          <p className="font-serif text-[16px] italic">
-            {take ? `${take.votes} votes · ${hub.takeCount} takes in total` : "Agree, disagree, argue it out."}
-          </p>
-        </Tile>
-
-        <Tile href="/community/bins" bg="bg-riso-green" kicker="📦 Dusty bins" title="Dig for rare songs" dark delay={240}>
-          <p className="font-serif text-[16px] italic">
-            {hub.binCount ? `${hub.binCount} songs only one or two people here have. Owners stay anonymous.` : "Deep cuts and forgotten classics, once more people share playlists."}
-          </p>
-        </Tile>
-
-        <Tile href="/community/corpse" bg="bg-vinyl" kicker="✂️ Exquisite corpse" title={turns ? "It's your turn" : "Pass the tape"} dark delay={300}>
-          <p className="font-serif text-[16px] italic">
-            {turns ? `${turns} chain${turns === 1 ? " is" : "s are"} waiting on your song.` : "A 10-song playlist made blind, one song each, revealed at the end."}
-          </p>
-          {turns > 0 && <span className="absolute right-4 top-4 -rotate-6 rounded-full border-[1.5px] border-ink bg-riso-yellow px-2 font-mono text-[11px] font-bold text-vinyl">your move</span>}
-        </Tile>
+            ) : (
+              <p className="font-serif text-[16px] italic">{t.note}</p>
+            )}
+            {t.badge && (
+              <span className={`absolute right-4 top-4 -rotate-6 rounded-full border-[1.5px] border-ink px-2 font-mono text-[11px] font-bold text-vinyl ${t.id === "corpse" ? "bg-riso-yellow" : "bg-cream"}`}>{t.badge}</span>
+            )}
+          </Tile>
+        ))}
       </div>
 
       {admin && (
