@@ -1,7 +1,7 @@
 /** Writes over /api/v1. Each refreshes the reads it changes, so every tab stays in step. */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ActionResult, ConnectInput, ReportInput, RespondInput, SendMessageResult } from "@tunemate/core/api/people";
-import type { AddPlaylistsResult } from "@tunemate/core/api/v1";
+import type { AddPlaylistsResult, ProfileInput, SaveResult } from "@tunemate/core/api/v1";
 import type { CreateMixtapeInput, Result } from "@tunemate/core/api/community";
 import { api } from "./client";
 
@@ -52,3 +52,7 @@ export interface ReactInput {
 }
 /** One reaction per member per item; the bar updates itself, so nothing is refetched. */
 export const useReact = () => useWrite((input: ReactInput) => api<Result>("POST", "/community/reactions", input), () => []);
+
+/** PATCH /api/v1/me. Send every field: the server saves the whole card (an omitted photo would be cleared). */
+export const useUpdateProfile = () =>
+  useWrite((input: ProfileInput) => api<SaveResult>("PATCH", "/me", input), () => [["me"], ["people"], ["member"]]);

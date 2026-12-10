@@ -1,5 +1,7 @@
 /** Community: what each corner holds right now (GET /api/v1/community), worded by core's hubTiles like the website. */
 import { router, type Href } from "expo-router";
+import * as WebBrowser from "expo-web-browser";
+import { env } from "@/lib/env";
 import { Pressable, StyleSheet, View } from "react-native";
 import { hubTiles, type HubTileId } from "@tunemate/core/api/community";
 import { useHub } from "@/api/queries";
@@ -9,8 +11,18 @@ import { ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 
-/** Corners that exist in the app so far; the rest show their state but don't open yet. */
+/** Corners built into the app. The rest open their page on the website, in the in-app browser. */
 const OPENS: Partial<Record<HubTileId, Href>> = { mixtapes: "/mixtapes" };
+const ON_WEB: Record<HubTileId, string> = {
+  weekly: "/community/weekly",
+  mixtapes: "/community/mixtapes",
+  today: "/community/today",
+  challenge: "/community/challenges",
+  takes: "/community/takes",
+  bins: "/community/bins",
+  corpse: "/community/corpse",
+};
+const openOnWeb = (path: string) => WebBrowser.openBrowserAsync(`${env.apiUrl}${path}`);
 
 export default function Community() {
   const t = useTheme();
@@ -45,12 +57,13 @@ export default function Community() {
           {hubTiles(q.data).map((tile) => {
             const c = ink[tile.id];
             const href = OPENS[tile.id];
+            const web = q.data.challenge && tile.id === "challenge" ? `/community/challenges/${q.data.challenge.id}` : q.data.latestTake && tile.id === "takes" ? `/community/takes/${q.data.latestTake.id}` : ON_WEB[tile.id];
             return (
               <Pressable
                 key={tile.id}
-                disabled={!href}
-                onPress={href ? () => router.push(href) : undefined}
-                accessibilityRole={href ? "button" : undefined}
+                onPress={() => (href ? router.push(href) : openOnWeb(web))}
+                accessibilityRole={href ? "button" : "link"}
+                accessibilityHint={href ? undefined : "Opens on the TuneMate website"}
                 accessibilityLabel={[tile.kicker, tile.title, tile.note, tile.badge].filter(Boolean).map((x) => x!.replace(/[.!?]$/, "")).join(". ")}
                 style={({ pressed }) => [styles.tile, { backgroundColor: c.bg, borderRadius: t.radii.card, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }, pressed && styles.pressed]}
               >
@@ -76,17 +89,15 @@ export default function Community() {
                     </Text>
                   </View>
                 )}
-                {href && (
-                  <Text variant="label" weight={700} style={{ color: c.fg }}>
-                    Open →
-                  </Text>
-                )}
+                <Text variant="label" weight={700} style={{ color: c.fg }}>
+                  {href ? "Open →" : "On the website ↗"}
+                </Text>
               </Pressable>
             );
           })}
           {q.data.openReports !== null && (
-            <Text variant="label" tone="ink" style={styles.mod}>
-              Moderation · {q.data.openReports} open report{q.data.openReports === 1 ? "" : "s"}
+            <Text variant="label" tone="ink" accessibilityRole="link" onPress={() => openOnWeb("/community/admin")} style={styles.mod}>
+              Moderation · {q.data.openReports} open report{q.data.openReports === 1 ? "" : "s"} ↗
             </Text>
           )}
         </>
@@ -98,6 +109,6 @@ export default function Community() {
 const styles = StyleSheet.create({
   tile: { padding: 18, gap: 8, borderWidth: 1.5 },
   badge: { position: "absolute", right: 14, top: 14, transform: [{ rotate: "-6deg" }], borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
-  mod: { textAlign: "center" },
+  mod: { textAlign: "center", paddingVertical: 10 },
   pressed: { opacity: 0.85 },
 });

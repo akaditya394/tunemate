@@ -11,6 +11,7 @@ import { useSettings, type ThemeMode } from "@/state/settings";
 import { Avatar } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
 import { DeleteAccount } from "@/ui/DeleteAccount";
+import { DiscoverableSwitch, ProfileEditor } from "@/ui/ProfileEditor";
 import { PolicyLinks } from "@/ui/PolicyLinks";
 import { Glass, surface } from "@/ui/Glass";
 import { SectionLabel } from "@/ui/Row";
@@ -30,6 +31,7 @@ export default function Profile() {
   const q = useMe();
   const { theme, setTheme } = useSettings();
   const [leaving, setLeaving] = useState(false);
+  const [editing, setEditing] = useState(false);
   const me = q.data;
 
   return (
@@ -50,21 +52,26 @@ export default function Profile() {
         <ErrorState error={q.error} onRetry={q.refetch} />
       ) : (
         <Glass tier="float" style={styles.card}>
-          <View style={styles.row}>
-            <Avatar name={me!.display_name} url={me!.avatar_url} seed={me!.id} size={64} />
-            <View style={styles.flex}>
-              <Text variant="headline" size={30} numberOfLines={2}>
-                {me!.display_name}
-              </Text>
-              <Text variant="small" tone="muted">
-                {[me!.city, me!.age ? String(me!.age) : null].filter(Boolean).join(" · ") || me!.email}
-              </Text>
-            </View>
-          </View>
-          {me!.bio ? <Text variant="standfirst">{me!.bio}</Text> : null}
-          <Text variant="label" tone={me!.discoverable ? "ink" : "red"}>
-            {me!.discoverable ? "● Discoverable: you appear in matches" : "○ Hidden: you're off the radio"}
-          </Text>
+          {editing ? (
+            <ProfileEditor me={me!} onDone={() => setEditing(false)} />
+          ) : (
+            <>
+              <View style={styles.row}>
+                <Avatar name={me!.display_name} url={me!.avatar_url} seed={me!.id} size={64} />
+                <View style={styles.flex}>
+                  <Text variant="headline" size={30} numberOfLines={2}>
+                    {me!.display_name}
+                  </Text>
+                  <Text variant="small" tone="muted">
+                    {[me!.city, me!.age ? String(me!.age) : null].filter(Boolean).join(" · ") || me!.email}
+                  </Text>
+                </View>
+              </View>
+              {me!.bio ? <Text variant="standfirst">{me!.bio}</Text> : null}
+              <Button kind="ghost" label="Edit profile" onPress={() => setEditing(true)} />
+              <DiscoverableSwitch me={me!} />
+            </>
+          )}
         </Glass>
       )}
 
