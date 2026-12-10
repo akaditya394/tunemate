@@ -6,6 +6,7 @@ import { Avatar } from "@/components/Art";
 import { PageHeader } from "@/components/PageHeader";
 import { Credits } from "@/components/Credits";
 import { ProfileForm } from "./ProfileForm";
+import { DeleteAccount } from "./DeleteAccount";
 import { UnblockButton } from "./UnblockButton";
 import { SignInMethods } from "./SignInMethods";
 import { GOOGLE_AUTH_ENABLED } from "@/lib/google-auth";
@@ -99,6 +100,7 @@ export default async function ProfilePage() {
         <button className="btn-ghost w-full">Log out</button>
         <p className="mt-3 font-hand text-xl text-ink-muted">come back soon ♪</p>
       </form>
+      <DeleteAccount />
       <Credits className="text-center md:hidden [&>p:last-child]:justify-center" />
     </div>
   );

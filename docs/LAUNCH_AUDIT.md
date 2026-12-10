@@ -1,0 +1,102 @@
+# TuneMate launch audit — Stage A issue register
+
+Audited 2026-12-10, before any fixes. Recommendation at this stage: **NO-GO**. Three critical gaps (no account deletion, no legal pages, no password reset) each block a public launch and a Google Play listing on their own.
+
+Severity: Critical · High · Medium · Low · Enhancement. Status: PASS · PARTIAL · FAIL · BLOCKED · N/A.
+
+## What was checked, and how
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Website typecheck | PASS | `tsc --noEmit`, 0 errors |
+| Website lint | FAIL | No ESLint config; `next.config.ts` sets `ignoreDuringBuilds`; `next lint` only prompts to set one up |
+| Unit tests | PASS | Vitest: 18 files, 96 tests passed |
+| Website production build | PASS | `next build` succeeds; shared JS 103 kB, middleware 96.5 kB |
+| Website dependency audit | PARTIAL | 1 high, 1 moderate, both in the PostCSS copy bundled inside Next.js (see M8) |
+| App typecheck / lint / doctor | PASS | `tsc` 0 errors, `expo lint` clean, expo-doctor 20/20 |
+| App dependency audit | PARTIAL | 6 moderate, all in build tooling (`minimatch` under `@expo/fingerprint`), not in the shipped app. npm's only "fix" is downgrading Expo to 52: not taken |
+| Database policies (RLS) | PARTIAL | Every table has RLS on. Chats, mixtapes, admin and blocks are guarded. Gaps: M1, M2 |
+| Live site probe | PARTIAL | HTTPS + HSTS on. robots, sitemap, privacy, terms and unknown pages all redirect to /login; favicon 404 |
+| Landing page at 375 px | PASS (layout) | No sideways scroll; some tap targets under 24 px (L2) |
+| Production push path | PASS | Verified live earlier today with temporary accounts, since deleted |
+| Android tab bar | PASS | Fixed today, confirmed on your phone |
+
+**Not yet tested in Stage A** (planned for Stage C):
+- A full click-through of every screen with temporary accounts.
+- Firefox and Safari (only the Chromium-based built-in browser is available here).
+- Several Android devices or versions, and TalkBack.
+- Lighthouse and Core Web Vitals.
+- The full 15-step user journey.
+
+None of these are marked PASS.
+
+## Critical
+
+| ID | Issue | Status | Where | Notes |
+| --- | --- | --- | --- | --- |
+| C1 | **No way to delete an account**, on the website or in the app | FAIL | No code path exists (grep: no `deleteUser` / delete-account) | Google Play requires in-app *and* web account deletion for apps with sign-up; GDPR too. The database already cascades a user's data from `auth.users` (every user FK is `on delete cascade` or `set null`), so a server endpoint plus avatar-file removal is enough |
+| C2 | **No Privacy Policy, Terms of Service or Community Guidelines** | FAIL | `/privacy`, `/terms` redirect to /login | Play Console requires a privacy-policy URL. Google sign-in branding verification needs both. An app with user content needs terms that ban abuse. I can draft them, but they need **your review (and ideally a lawyer's)**; I won't present them as legally approved |
+| C3 | **No password reset**, so anyone who forgets their password is locked out | FAIL | `src/app/login/AuthForm.tsx`, `mobile/src/app/login.tsx`: email + password, no "Forgot password" | The callback already accepts `type=recovery`; it needs the request form and a set-new-password page |
+
+## High
+
+| ID | Issue | Status | Where | Notes |
+| --- | --- | --- | --- | --- |
+| H1 | **No rate limiting** anywhere: messages, connection requests, reports, playlist imports, mixtapes, posts | FAIL | `src/server/api.ts`, server actions | One script could spam members, or use up the shared daily YouTube quota so imports break for everyone. Supabase limits only its own sign-in endpoints |
+| H2 | **Reports against a person** (harassment in chat, fake profile) go into `reports`, which no admin screen shows | PARTIAL | Moderation queue reads only `content_reports` (`src/server/services/moderation.ts`) | Play's user-content policy expects reports to be acted on. Blocking works; reporting a person currently goes nowhere visible |
+| H3 | **No error monitoring**, on web or app | FAIL | The planned `client_errors` table was never built; nothing reports crashes | You wouldn't learn about a crash on someone's phone unless they told you |
+| H4 | **Sign-up confirmation emails** go through Supabase's built-in sender, which allows only a few emails per hour | BLOCKED | Supabase dashboard → Auth → SMTP (needs checking) | A launch-day rush would stop getting confirmation emails. Needs a custom SMTP provider: your account, your choice |
+| H5 | **Backups not verified** | BLOCKED | Supabase plan and backup settings | Free projects get no downloadable backups or point-in-time recovery. Needs a decision: Pro plan, or a scheduled `pg_dump` you keep |
+| H6 | **Android app is behind the website**: 6 of 7 Community corners show content but don't open (Song of the Day, Hot Takes, Challenges, Dusty Bins, Exquisite Corpse, Weekly). No profile editing, no "discoverable" privacy switch, no account deletion | PARTIAL | `mobile/src/app/(app)/(tabs)/community.tsx` (`OPENS` has only mixtapes); `profile.tsx` | Tiles that look tappable but do nothing read as broken. Either build the screens or link them to the website. Privacy controls and deletion are required in the app |
+
+## Medium
+
+| ID | Issue | Status | Where | Notes |
+| --- | --- | --- | --- | --- |
+| M1 | Helper functions `is_blocked`, `can_view_profile`, `is_chat_member` can be called directly through the API for *any* two people, revealing who blocked whom and who is connected | FAIL | `supabase/migrations/0001_init.sql` | 0005 fixed this for the mixtape helpers by checking `uid = auth.uid()`; these three need the same fix, or `revoke execute` from the API roles |
+| M2 | The public `avatars` storage bucket has no file-size or file-type limit | FAIL | `0001_init.sql` bucket insert | Anyone signed in can host any file (HTML, video) on your storage. Fix: limit size (e.g. 2 MB) and allow only image types |
+| M3 | Missing security headers: no clickjacking protection (`X-Frame-Options` / `frame-ancestors`), no `X-Content-Type-Options`, no `Referrer-Policy` | FAIL | `next.config.ts` | HSTS is present |
+| M4 | robots.txt and sitemap redirect to /login; no social-share previews (Open Graph/Twitter); no favicon (404) | FAIL | `src/middleware.ts` `PUBLIC_PATHS`; `src/app/layout.tsx` metadata | Shared links show bare text; crawlers get the login page |
+| M5 | Logged-out visitors to an unknown URL are sent to /login, not a 404 | PARTIAL | `src/middleware.ts` | `src/app/not-found.tsx` exists but is only reached when signed in |
+| M6 | No in-app notification settings: push can only be turned off in Android settings | PARTIAL | `mobile/src/lib/push.ts` | Acceptable for launch; a per-type switch is an enhancement |
+| M7 | No CI: tests, typecheck and builds run only when I run them | FAIL | no `.github/` | A GitHub Actions workflow running typecheck, tests and build on push |
+| M8 | The PostCSS copy bundled inside Next.js has known advisories (1 high) | PARTIAL | `node_modules/next/node_modules/postcss` | It only processes your own CSS at build time, so real-world risk is low. The fix is Next 16, a major upgrade: not for launch week. Recheck for a 15.x patch |
+| M9 | Website has no linter at all | FAIL | `next.config.ts` | The app has ESLint; the website should get the same before launch |
+| M10 | Production Android build never made or tested; Play listing not prepared; Supabase redirect `tunemate://auth/callback` still to add (Google sign-in in the app) | BLOCKED | EAS production profile; Supabase dashboard | Needs your accounts and approval |
+
+## Low
+
+| ID | Issue | Status | Where |
+| --- | --- | --- | --- |
+| L1 | Brand spelled two ways: "Tunemate" (11 places in the website) and "TuneMate" (7) | FAIL | `src/**/*.tsx` |
+| L2 | Small tap targets on the landing page: "Log in" 16 px tall, footer links 17 px (aim for 24 px or more) | FAIL | `src/app/page.tsx` |
+| L3 | Footer links to your personal Instagram and LinkedIn but has no Contact/Support, Privacy or Terms link | PARTIAL | `src/app/page.tsx` |
+| L4 | Stray files outside the project: `promptAndPlay/app.json` and `promptAndPlay/package-lock.json` (the second makes Next guess the wrong workspace root, with a build warning) | FAIL | parent folder |
+| L5 | `docs/PUSH_SETUP.md` uses the deprecated `eas env:create` | FAIL | docs |
+| L6 | App links open only via `tunemate://`; shared https links open the website, not the app | N/A for launch | `mobile/app.config.ts` |
+| L7 | One test prints debug output (`console.log` in `seed-sanity.test.ts`) | FAIL | `packages/core/src/taste/` |
+
+## Things that already pass
+
+- Chats, mixtapes, admin pages and blocks are guarded in the database, not just hidden in the UI.
+- `is_admin` can only be set by the server.
+- Connection status changes are enforced by a trigger.
+- Auth redirects accept only same-site paths (`src/lib/redirect.ts`).
+- No secrets are in the repo or its history. The app ships only `EXPO_PUBLIC_*` values.
+- The app signs out cleanly when a session expires, retries on network blips but not on 4xx, pauses when offline, refreshes on focus, and has a crash screen with a retry.
+- Deleting a user removes all their data (cascades checked across all 7 migrations).
+
+## Proposed fix order (Stage B)
+
+1. **C1 account deletion**: web + app, server endpoint using the admin client, removes avatar files, confirmation step.
+2. **C3 password reset**: web + app.
+3. **C2 legal pages**: Privacy, Terms, Community Guidelines, drafted for your review, linked from the footer, login and the app.
+4. **M1 + M2** database fixes, as one new migration (needs your OK to apply).
+5. **H1** rate limits on the write endpoints.
+6. **H2** person reports in the moderation queue.
+7. **H3** error reporting (the `client_errors` table, as decided).
+8. **H6** app parity: discoverable switch and profile editing; Community corners either built or opening the website.
+9. **M3–M5, M7, M9, L1–L3, L5, L7**: headers, SEO files, 404, CI, website lint, polish.
+10. Stage C: full regression with temporary accounts on web and app.
+
+Needs you (can't be done from here): H4 SMTP provider, H5 backup plan, M10 Play Console and production build, the Supabase redirect URL, and legal review of C2.
