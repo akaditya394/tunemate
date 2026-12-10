@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import * as WebBrowser from "expo-web-browser";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { env } from "@/lib/env";
@@ -133,6 +134,20 @@ export default function Login() {
                   textContentType={signup ? "newPassword" : "password"}
                   onSubmitEditing={submit}
                 />
+                {!signup && (
+                  <Text
+                    variant="small"
+                    tone="red"
+                    weight={600}
+                    accessibilityRole="link"
+                    accessibilityHint="Opens the TuneMate website to email you a reset link"
+                    // Resetting happens on the website, where the emailed link lands; then sign in here with the new password.
+                    onPress={() => WebBrowser.openBrowserAsync(`${env.apiUrl}/login?mode=reset`)}
+                    style={styles.forgot}
+                  >
+                    Forgot your password?
+                  </Text>
+                )}
                 {error && (
                   <Text variant="small" tone="red" accessibilityLiveRegion="polite">
                     {error}
@@ -174,6 +189,7 @@ export default function Login() {
 }
 
 const styles = StyleSheet.create({
+  forgot: { alignSelf: "flex-end", paddingVertical: 8 },
   fill: { flex: 1 },
   flex: { flex: 1 },
   scroll: { paddingHorizontal: 20, gap: 28 },

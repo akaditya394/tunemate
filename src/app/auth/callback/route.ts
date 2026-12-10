@@ -19,7 +19,7 @@ export async function GET(request: NextRequest) {
   const cookieNext = request.cookies.get(AUTH_NEXT_COOKIE)?.value;
   const next = searchParams.get("next") ?? (cookieNext ? decodeURIComponent(cookieNext) : null);
   // Only allow same-site relative redirects.
-  const safeNext = isSafePath(next) ? next : "/playlists";
+  const safeNext = isSafePath(next) ? next : type === "recovery" ? "/reset-password" : "/playlists";
   // Linking starts from the profile page, so failures go back there instead of to the login form.
   const linking = safeNext.startsWith("/profile");
 
