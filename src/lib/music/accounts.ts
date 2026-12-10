@@ -6,24 +6,12 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { decryptJson, encryptJson, encryptionConfigured } from "@/lib/crypto";
 
-export type AccountPlatform = "youtube";
+import type { AccountPlatform, AccountStatus } from "@tunemate/core/api/v1";
+export type { AccountPlatform, AccountStatus };
 
 export interface StoredTokens {
   accessToken: string;
   refreshToken?: string | null;
-}
-
-export interface AccountStatus {
-  platform: AccountPlatform;
-  /** Server has the credentials needed to offer this platform at all. */
-  available: boolean;
-  /** Why it's unavailable, in plain words, when it is. */
-  unavailableReason?: string;
-  connected: boolean;
-  status: "connected" | "expired" | null;
-  accountLabel: string | null;
-  connectedAt: string | null;
-  lastSyncedAt: string | null;
 }
 
 export function youtubeAccountsAvailable() {

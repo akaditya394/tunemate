@@ -1,10 +1,9 @@
 import { requireUser } from "@/lib/supabase/server";
-import { hasSpotifyLink } from "@/lib/spotify/tokens";
 import { PageHeader } from "@/components/PageHeader";
 import { RecordSleeve } from "@/components/RecordSleeve";
 import { AddPlaylistForm } from "./AddPlaylistForm";
 import { MusicAccounts } from "./MusicAccounts";
-import { accountStatuses } from "@/lib/music/accounts";
+import { getCrate } from "@/server/services/playlists";
 
 const SPOTIFY_MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
   connected: { tone: "ok", text: "Spotify connected. Paste your playlist links again." },
@@ -21,17 +20,8 @@ const MUSIC_MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
 };
 
 export default async function PlaylistsPage({ searchParams }: { searchParams: Promise<{ spotify?: string; music?: string }> }) {
-  const { supabase, user } = await requireUser();
   const { spotify, music } = await searchParams;
-  const [{ data: playlists }, spotifyLinked, accounts] = await Promise.all([
-    supabase
-      .from("playlists")
-      .select("id, platform, title, cover_url, track_count, hidden, include_in_analysis, owner_name")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false }),
-    hasSpotifyLink(user.id).catch(() => false),
-    accountStatuses(user.id),
-  ]);
+  const { playlists, spotifyLinked, accounts } = await getCrate(await requireUser());
   const banner = spotify ? SPOTIFY_MESSAGES[spotify] : music ? MUSIC_MESSAGES[music] : undefined;
   const counts: Record<string, number> = {};
   for (const p of playlists ?? []) counts[p.platform] = (counts[p.platform] ?? 0) + 1;

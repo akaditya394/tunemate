@@ -166,3 +166,13 @@ Deliberately left out: Redux, Axios, NativeWind, Sentry SDK (see error monitorin
 7. Spotify/YouTube connect: accept a short-lived signed hand-off so the app can open the existing web OAuth flow in a browser tab and return via deep link.
 
 Estimated effort: phases 1–3 are several focused sessions; phase 4 is the bulk (each community feature is a session or two). It is a multi-week build, delivered incrementally with the website deployable throughout.
+
+---
+
+## Progress log
+
+**10 December 2026**
+- Git initialised locally (`main`); `.env*` secrets ignored.
+- Phase 1 done: `packages/core` holds the shared domain logic, utilities, API contracts (`api/v1.ts`), input rules (`api/rules.ts`) and design tokens (`tokens/`). The website's palette and glass CSS variables are generated from the tokens (computed styles verified identical). A boundary test keeps core free of web/Node imports.
+- Phase 2 started: `src/server/services/{profile,playlists,taste}.ts` hold the logic; server actions and pages call them; `/api/v1/me`, `/api/v1/playlists`, `/api/v1/playlists/:id`, `/api/v1/playlists/:id/refresh` and `/api/v1/taste` expose them with Bearer auth. Verified end to end with temporary test accounts (including another account's playlist being untouchable).
+- Next: services + endpoints for matches/discovery, profiles, connections and chat; then the Expo app (needs an Expo account).
