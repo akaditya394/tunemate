@@ -138,3 +138,54 @@ Still open: H4 email sender, H5 backups, M6 notification settings, M8 PostCSS in
   - A production error report is stored.
 - App update group `6d6d5f6d` published to the preview channel (runtime `ed4dbf47`). Not yet checked on a phone.
 - All test data removed: 0 test users, 0 error rows.
+
+## Stage C — verification and regression (11 December 2026)
+
+All tests used temporary `@test.tunemate.test` accounts. One test account was hidden from matching, so no real member saw it; the others had no tracks, so they were never matched. Afterwards: 0 test accounts and 0 test error rows, test rate-limit rows removed, and the 8 real accounts untouched.
+
+**API journey against production** (sign-up to account deletion, steps 4–15 of the brief): all passed.
+- The profile saves; an empty name is refused.
+- Import refuses a non-link and an Apple Music link with an explanation. A YouTube Music playlist imported in 7.9 s with 23 tracks; importing it again added no duplicate row.
+- Taste is the same on every reload.
+- A hidden account sees the "hidden" state.
+- Connecting twice leaves one request, and you can't accept your own. Outsiders can't read a chat (404).
+- Empty and 2,001-character messages are refused. Messages arrive in order, and a song link becomes a preview.
+- Mixtapes: fewer than 5 songs is refused, and so is a stranger as recipient. The recipient can open, react, save and reply. An outsider can't open or delete the tape.
+- A hidden playlist disappears from the profile.
+- Report and block work: a blocked person gets 404 and can't connect.
+- Deleting an account removes its chats, tapes, playlists, taste, connections and reports.
+
+**Found and fixed**
+| # | Issue | Fix | Verified |
+|---|---|---|---|
+| S1 | Deleting a mixtape, post, reply, comment, entry or playlist that was already gone, or not yours, said "ok" | Count deleted rows; answer "already gone, or it isn't yours" (404 for playlists); a repeat playlist removal on the website still counts as done | Typecheck, lint; commit 7603aec |
+| S2 | New mixtape, new chain and today's song forms scrolled sideways on a 375 px phone, and the mixtape builder's song list ran off the right edge on desktop | Fieldsets `min-width: 0`; grids default to a shrinkable column; custom two-column layouts use `minmax(0, …)` | Every member page checked at 375 px and 1280 px: nothing wider than the screen; two-column layouts intact |
+| S3 | Small tap targets: Dusty Bins tabs (17 px) and Skip (15 px), back links, Icebreakers toggle | Larger tap area, same look | Measured ≥ 24 px |
+| S4 | After a failed send, the "Still needs…" message froze and stayed after everything was added (app mixtape builder, website mixtape and chain forms) | The live hint turns red and keeps counting | App: 5 → 2 songs → gone, then the tape sent; website: 5 → 4 |
+| S5 | Rate-limit message promised "a minute" for hour-long limits | Wording | Commit 65d54cf |
+| S6 | CI's app typecheck couldn't find Supabase types | `mobile/tsconfig.json` path | CI green on GitHub |
+
+**Also checked**
+- Every website page loads signed in. Unknown or other people's pages show the 404 page with `noindex`.
+  - They answer HTTP 200, because the page streams before deciding. This is standard Next.js behaviour and is acceptable.
+- App screens (People, Crate, Taste, Chats, chat, member, Community, mixtape builder and tape, Profile) load real data and fit a phone screen.
+- In the app, a song link sent in chat turns into a playable card.
+- With the network down, the app shows "No signal" with Try again, and Try again recovers once the network is back.
+- Hostile text stays text on the website and in the app: HTML in a name and a script in a message ran nothing. A `javascript:` photo address is refused. Chat links open in a new tab with `noopener`.
+- Final run:
+  - Website: typecheck ok; lint 0 errors / 24 warnings; 96/96 tests; production build ok.
+  - App: typecheck and lint ok.
+  - The app fingerprint is still `ed4dbf47`, so today's app fixes can go out as an over-the-air update.
+
+**Not tested** (no device or tool here, so these are not claimed): a real Android phone for today's update, TalkBack, other browsers (Firefox, Safari), Lighthouse scores, real email delivery.
+
+## Stage D — recommendation
+
+**NO-GO for a public launch today. The software is ready; the blockers are outside the code:**
+1. **Legal review** of Privacy, Terms and Guidelines (drafts, not legal advice). Also set `NEXT_PUBLIC_SUPPORT_EMAIL` in Vercel.
+2. **H4 email sender.** Supabase's built-in one sends only a few emails an hour, so sign-ups and resets will fail under any real load. It needs your own SMTP.
+3. **H5 backups.** There is no restorable backup today. Choose Supabase Pro (PITR) or scheduled exports, and test one restore.
+4. **M10 Play Store.** Production build, store listing, data-safety form. Add `tunemate://auth/callback` to Supabase's redirect URLs.
+5. **Ship today's Stage C fixes** (S1–S4): a website deploy and an app update. Both are waiting for your approval.
+
+Once those five are done, I'd expect a GO, after one pass of the journey on a real phone. Still open but not blocking: M6 (notification settings), M8 (PostCSS inside Next.js, build-time only), L4 (stray files outside the project), and 24 lint warnings.
