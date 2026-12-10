@@ -1,0 +1,279 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import type { AccountStatus } from "@/lib/music/accounts";
+import {
+  disconnectMusicAccount,
+  importFromAccount,
+  listAccountPlaylists,
+  refreshPlatform,
+  type PickablePlaylist,
+} from "@/app/actions/music";
+
+const META = {
+  youtube: {
+    name: "YouTube Music",
+    stripe: "bg-riso-red",
+    blurb: "Pick from your own playlists, private ones included, or paste any public link below.",
+  },
+} as const;
+
+const PICK_LIMIT = 10;
+
+function ago(iso: string | null) {
+  if (!iso) return "never";
+  const mins = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
+  if (mins < 2) return "just now";
+  if (mins < 60) return `${mins} min ago`;
+  const h = Math.round(mins / 60);
+  if (h < 48) return `${h} h ago`;
+  return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+export function MusicAccounts({ accounts, counts }: { accounts: AccountStatus[]; counts: Record<string, number> }) {
+  return (
+    <section aria-labelledby="sources-heading" className="space-y-3">
+      <h2 id="sources-heading" className="kicker">
+        Where your music lives
+      </h2>
+      <div className="grid gap-4">
+        {accounts.map((a) => (
+          <PlatformCard key={a.platform} account={a} count={counts[a.platform] ?? 0} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PlatformCard({ account, count }: { account: AccountStatus; count: number }) {
+  const meta = META[account.platform];
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [note, setNote] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const [picker, setPicker] = useState<PickablePlaylist[] | null>(null);
+  const expired = account.status === "expired";
+
+  const act = (fn: () => Promise<void>) =>
+    start(async () => {
+      setNote(null);
+      try {
+        await fn();
+      } catch {
+        setNote({ tone: "err", text: "Something went wrong. Try again." });
+      }
+    });
+
+  const connect = () => {
+    window.location.href = "/api/music/youtube/connect";
+  };
+
+  const openPicker = () =>
+    act(async () => {
+      const r = await listAccountPlaylists(account.platform);
+      if (!r.ok) {
+        setNote({ tone: "err", text: r.error });
+        if (r.reconnect) router.refresh();
+        return;
+      }
+      setPicker(r.data ?? []);
+    });
+
+  const refresh = () =>
+    act(async () => {
+      const r = await refreshPlatform(account.platform);
+      setNote(r.ok ? { tone: "ok", text: r.message ?? "Refreshed." } : { tone: "err", text: r.error });
+      router.refresh();
+    });
+
+  const disconnect = () => {
+    if (!confirm(`Disconnect ${meta.name}? Playlists you imported stay in your crate.`)) return;
+    act(async () => {
+      const r = await disconnectMusicAccount(account.platform);
+      setNote(r.ok ? { tone: "ok", text: r.message ?? "Disconnected." } : { tone: "err", text: r.error });
+      setPicker(null);
+      router.refresh();
+    });
+  };
+
+  const status = !account.available
+    ? { dot: "bg-paper-dark", text: "Not switched on yet" }
+    : expired
+      ? { dot: "bg-riso-yellow", text: "Connection expired" }
+      : account.connected
+        ? { dot: "bg-riso-green", text: account.accountLabel ? `Connected as ${account.accountLabel}` : "Connected" }
+        : { dot: "bg-paper", text: "Not connected" };
+
+  return (
+    <article className="relative min-w-0 border-[1.5px] border-ink bg-paper-light">
+      <div className={`h-2 ${meta.stripe}`} aria-hidden />
+      <div className="space-y-3 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="font-display text-2xl uppercase leading-none tracking-wide">{meta.name}</h3>
+            <p className="mt-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-soft">
+              <span aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] border-ink ${status.dot}`} />
+              <span className="truncate">{status.text}</span>
+            </p>
+          </div>
+          <p className="shrink-0 text-right font-mono text-[11px] text-ink-muted">
+            {count} in crate
+            {account.connected && (
+              <>
+                <br />
+                synced {ago(account.lastSyncedAt)}
+              </>
+            )}
+          </p>
+        </div>
+
+        <p className="text-[14px] text-ink-soft">{account.available ? meta.blurb : account.unavailableReason}</p>
+
+        <div className="flex flex-wrap gap-2">
+          {account.available && !account.connected && (
+            <button type="button" onClick={connect} disabled={pending} className="btn-primary btn-sm">
+              Connect {meta.name}
+            </button>
+          )}
+          {account.available && expired && (
+            <button type="button" onClick={connect} disabled={pending} className="btn-primary btn-sm">
+              Reconnect
+            </button>
+          )}
+          {account.available && account.connected && !expired && (
+            <button type="button" onClick={openPicker} disabled={pending} className="btn-ink btn-sm">
+              {count ? "Import more" : "Choose playlists"}
+            </button>
+          )}
+          {count > 0 && (
+            <button type="button" onClick={refresh} disabled={pending} className="btn-ghost btn-sm">
+              ↻ Refresh all
+            </button>
+          )}
+          {account.connected && (
+            <button type="button" onClick={disconnect} disabled={pending} className="btn-ghost btn-sm">
+              Disconnect
+            </button>
+          )}
+        </div>
+
+        {pending && <p className="font-hand text-lg text-riso-blue">working on it…</p>}
+        {note && <p className={note.tone === "ok" ? "note-ok" : "note-err"}>{note.text}</p>}
+        {picker && (
+          <Picker
+            platform={account.platform}
+            items={picker}
+            onClose={() => setPicker(null)}
+            onDone={(msg) => {
+              setPicker(null);
+              setNote(msg);
+              router.refresh();
+            }}
+          />
+        )}
+      </div>
+    </article>
+  );
+}
+
+function Picker({
+  platform,
+  items,
+  onClose,
+  onDone,
+}: {
+  platform: "youtube";
+  items: PickablePlaylist[];
+  onClose: () => void;
+  onDone: (msg: { tone: "ok" | "err"; text: string }) => void;
+}) {
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const fresh = items.filter((i) => !i.imported);
+
+  const toggle = (id: string) =>
+    setChosen((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else if (n.size < PICK_LIMIT) n.add(id);
+      return n;
+    });
+
+  const submit = () =>
+    start(async () => {
+      setError(null);
+      const r = await importFromAccount(platform, [...chosen]);
+      if (!r.ok) return setError(r.error);
+      const done = (r.data ?? []).filter((o) => o.ok).length;
+      const failed = (r.data ?? []).filter((o) => !o.ok);
+      if (!done) return setError(failed[0]?.message ?? "Nothing was imported.");
+      onDone({
+        tone: failed.length ? "err" : "ok",
+        text: failed.length
+          ? `Imported ${done}. ${failed.length} didn't work: ${failed[0].message}`
+          : `Imported ${done} playlist${done === 1 ? "" : "s"}. Your DNA and matches are updated.`,
+      });
+    });
+
+  if (!items.length) {
+    return (
+      <div className="note-info flex items-center justify-between gap-3">
+        <span>No playlists found in this account yet.</span>
+        <button type="button" onClick={onClose} className="btn-ghost btn-sm">
+          Close
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border-t-[1.5px] border-dashed border-ink pt-3">
+      <div className="mb-2 flex items-baseline justify-between gap-3">
+        <p className="label">Pick up to {PICK_LIMIT}</p>
+        <p className="font-mono text-[11px] text-ink-muted">
+          {chosen.size} chosen · {fresh.length} new
+        </p>
+      </div>
+      <ul className="max-h-72 space-y-1 overflow-y-auto pr-1">
+        {items.map((p) => (
+          <li key={p.id}>
+            <label
+              className={`flex items-center gap-3 border-[1.5px] px-2 py-1.5 ${p.imported ? "border-transparent opacity-60" : "cursor-pointer border-transparent hover:border-ink"} ${chosen.has(p.id) ? "!border-ink bg-riso-yellow/40" : ""}`}
+            >
+              <input
+                type="checkbox"
+                className="h-4 w-4 accent-ink"
+                disabled={p.imported || pending || (!chosen.has(p.id) && chosen.size >= PICK_LIMIT)}
+                checked={p.imported || chosen.has(p.id)}
+                onChange={() => toggle(p.id)}
+              />
+              {p.coverUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={p.coverUrl} alt="" className="h-9 w-9 shrink-0 border border-ink object-cover" />
+              ) : (
+                <span aria-hidden className="h-9 w-9 shrink-0 border border-ink bg-paper-dark" />
+              )}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold">{p.title}</span>
+                <span className="block truncate font-mono text-[11px] text-ink-muted">
+                  {p.imported ? "already in your crate" : [p.trackCount != null ? `${p.trackCount} tracks` : null, p.note].filter(Boolean).join(" · ")}
+                </span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="note-err mt-2">{error}</p>}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" onClick={submit} disabled={!chosen.size || pending} className="btn-primary btn-sm">
+          {pending ? "Importing…" : `Import ${chosen.size || ""}`.trim()}
+        </button>
+        <button type="button" onClick={onClose} disabled={pending} className="btn-ghost btn-sm">
+          Cancel
+        </button>
+        {pending && <span className="font-hand text-lg text-riso-blue">pulling tracks, this can take a minute…</span>}
+      </div>
+    </div>
+  );
+}

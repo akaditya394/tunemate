@@ -1,0 +1,7 @@
+# Never upload local secrets or build output; env vars are set in the Vercel project instead.
+.env
+.env.*
+!.env.example
+node_modules
+.next
+*.tsbuildinfo

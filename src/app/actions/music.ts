@@ -1,0 +1,171 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireUser } from "@/lib/supabase/server";
+import { recomputeForUser } from "@/lib/matching";
+import { assertUuid } from "@/lib/validate";
+import { importAccountPlaylist, importPlaylistFromUrl } from "@/lib/music/ingest";
+import { ProviderError } from "@/lib/music/types";
+import { deleteAccount, loadAccount, markSynced, type AccountPlatform } from "@/lib/music/accounts";
+import { listMyYouTubePlaylists } from "@/lib/music/providers/youtube";
+import { revokeYouTubeToken } from "@/lib/youtube/oauth";
+
+const MAX_PLAYLISTS = 25;
+const MAX_PER_IMPORT = 10;
+
+type Result<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; error: string; reconnect?: boolean };
+
+function refreshPages() {
+  revalidatePath("/playlists");
+  revalidatePath("/taste");
+  revalidatePath("/matches");
+}
+
+function platformOf(x: string): AccountPlatform {
+  if (x !== "youtube") throw new Error("Unknown platform");
+  return x;
+}
+
+function failure(e: unknown, fallback: string): { ok: false; error: string; reconnect?: boolean } {
+  if (e instanceof ProviderError) return { ok: false, error: e.message, reconnect: e.code === "NEEDS_USER_AUTH" };
+  console.error(fallback, e);
+  return { ok: false, error: fallback };
+}
+
+// ---------------------------------------------------------------------------
+// Connect / disconnect
+// ---------------------------------------------------------------------------
+
+export async function disconnectMusicAccount(platformRaw: string): Promise<Result> {
+  const { user } = await requireUser();
+  const platform = platformOf(platformRaw);
+  // Revoke at Google too, so the grant disappears from the user's Google account.
+  const acct = await loadAccount(user.id, "youtube").catch(() => null);
+  const token = acct?.tokens.refreshToken ?? acct?.tokens.accessToken;
+  if (token) await revokeYouTubeToken(token);
+  await deleteAccount(user.id, platform);
+  revalidatePath("/playlists");
+  return { ok: true, message: "Disconnected. Playlists you already imported stay in your crate until you remove them." };
+}
+
+// ---------------------------------------------------------------------------
+// Picking playlists from an account
+// ---------------------------------------------------------------------------
+
+export interface PickablePlaylist {
+  id: string;
+  title: string;
+  coverUrl: string | null;
+  trackCount: number | null;
+  note: string | null;
+  imported: boolean;
+}
+
+export async function listAccountPlaylists(platformRaw: string): Promise<Result<PickablePlaylist[]>> {
+  const { supabase, user } = await requireUser();
+  const platform = platformOf(platformRaw);
+  try {
+    const items = (await listMyYouTubePlaylists(user.id)).map((p) => ({
+      ...p,
+      note: p.privacy === "private" ? "Private: only you'll see it, but it can still count" : null,
+    }));
+    const { data: existing } = await supabase.from("playlists").select("external_id").eq("user_id", user.id).eq("platform", platform);
+    const have = new Set((existing ?? []).map((r) => r.external_id));
+    return {
+      ok: true,
+      data: items.map((p) => ({ id: p.id, title: p.title, coverUrl: p.coverUrl, trackCount: p.trackCount, note: p.note, imported: have.has(p.id) })),
+    };
+  } catch (e) {
+    return failure(e, "Couldn't load your playlists. Try again.");
+  }
+}
+
+export interface ImportOutcome {
+  id: string;
+  ok: boolean;
+  message?: string;
+  playlistId?: string;
+}
+
+export async function importFromAccount(platformRaw: string, ids: string[]): Promise<Result<ImportOutcome[]>> {
+  const { supabase, user } = await requireUser();
+  const platform = platformOf(platformRaw);
+  const unique = [...new Set(ids)].filter((id) => typeof id === "string" && /^[A-Za-z0-9._-]{2,80}$/.test(id));
+  if (!unique.length) return { ok: false, error: "Pick at least one playlist." };
+  if (unique.length > MAX_PER_IMPORT) return { ok: false, error: `Import up to ${MAX_PER_IMPORT} playlists at a time.` };
+
+  const { data: existing } = await supabase.from("playlists").select("external_id").eq("user_id", user.id);
+  const have = new Set((existing ?? []).map((r) => r.external_id));
+  const newOnes = unique.filter((id) => !have.has(id)).length;
+  if ((existing?.length ?? 0) + newOnes > MAX_PLAYLISTS) {
+    return { ok: false, error: `Your crate holds up to ${MAX_PLAYLISTS} playlists. Remove a few first.` };
+  }
+
+  const outcomes: ImportOutcome[] = [];
+  for (const id of unique) {
+    try {
+      const playlistId = await importAccountPlaylist(user.id, platform, id);
+      outcomes.push({ id, ok: true, playlistId });
+    } catch (e) {
+      const f = failure(e, "Something went wrong importing this playlist.");
+      outcomes.push({ id, ok: false, message: f.error });
+      if (f.reconnect) break; // every other import would fail the same way
+    }
+  }
+  if (outcomes.some((o) => o.ok)) {
+    await markSynced(user.id, platform);
+    await recomputeForUser(user.id);
+    refreshPages();
+  }
+  return { ok: true, data: outcomes };
+}
+
+/** Re-sync every playlist from this platform (picked ones via the account, pasted ones via their link). */
+export async function refreshPlatform(platformRaw: string): Promise<Result<{ refreshed: number; failed: number }>> {
+  const { supabase, user } = await requireUser();
+  const platform = platformOf(platformRaw);
+  const { data: rows } = await supabase.from("playlists").select("id, url, external_id, source").eq("user_id", user.id).eq("platform", platform);
+  if (!rows?.length) return { ok: true, data: { refreshed: 0, failed: 0 }, message: "Nothing to refresh yet." };
+  let refreshed = 0;
+  let failed = 0;
+  let lastError: string | null = null;
+  for (const r of rows) {
+    try {
+      if (r.source === "account") await importAccountPlaylist(user.id, platform, r.external_id);
+      else await importPlaylistFromUrl(user.id, r.url);
+      refreshed++;
+    } catch (e) {
+      failed++;
+      const f = failure(e, "Couldn't refresh a playlist.");
+      lastError = f.error;
+      if (f.reconnect) return { ok: false, error: f.error, reconnect: true };
+    }
+  }
+  if (refreshed) {
+    await markSynced(user.id, platform);
+    await recomputeForUser(user.id);
+    refreshPages();
+  }
+  return failed && !refreshed
+    ? { ok: false, error: lastError ?? "Couldn't refresh your playlists." }
+    : { ok: true, data: { refreshed, failed }, message: failed ? `Refreshed ${refreshed}, ${failed} couldn't be reached.` : `Refreshed ${refreshed} playlist${refreshed === 1 ? "" : "s"}.` };
+}
+
+// ---------------------------------------------------------------------------
+// Analysis selection
+// ---------------------------------------------------------------------------
+
+export async function setIncludeInAnalysis(playlistId: string, include: boolean): Promise<Result> {
+  assertUuid(playlistId);
+  const { supabase, user } = await requireUser();
+  const { error } = await supabase
+    .from("playlists")
+    .update({ include_in_analysis: Boolean(include) })
+    .eq("id", playlistId)
+    .eq("user_id", user.id);
+  if (error) return { ok: false, error: "Couldn't update the playlist." };
+  await recomputeForUser(user.id);
+  refreshPages();
+  revalidatePath(`/playlists/${playlistId}`);
+  return { ok: true };
+}

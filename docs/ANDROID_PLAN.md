@@ -1,0 +1,168 @@
+# TuneMate for Android: architecture and migration plan
+
+Status: proposal, written after auditing the repository on 10 December 2026. Nothing below is built yet.
+
+---
+
+## 1. Existing architecture (what the audit found)
+
+| Area | Today |
+|---|---|
+| Framework | Next.js 15.5 App Router, React 19, TypeScript. One package at the repo root, ~14,300 lines in `src/`. |
+| Rendering | Almost every screen is a **server component** that queries Supabase during render. Interactivity lives in small client components. |
+| Mutations | **Server actions** (`src/app/actions/*.ts`, 9 files, ~45 actions). React Native cannot call server actions. |
+| Backend | Supabase: Postgres, Auth, 83 row-level-security policies across 6 migrations. No separate API server. |
+| Privileged work | 5 action files and most community pages use the **service-role client** (`createAdminClient`) for cross-user work: matching, Dusty Bins, Weekly, Corpse turns, author lookups, moderation. This key can never ship in an app. |
+| Auth | Supabase Auth: Google OAuth and email + password, cookie sessions via `@supabase/ssr` and `middleware.ts`. |
+| Music accounts | Spotify and YouTube OAuth handled by Next route handlers (`/api/spotify/*`, `/api/music/youtube/*`); tokens encrypted at rest with `TOKEN_ENCRYPTION_KEY`. |
+| Realtime | None; chat refreshes by polling (`router.refresh`). |
+| Styling | Tailwind 3 plus CSS variables in `globals.css` (day paper / night #000 palettes, glass tiers), fonts via `next/font` (Anton, IBM Plex Sans, IBM Plex Mono, Newsreader, Caveat). |
+| Tests | Vitest, 65 tests, all on pure logic (scoring, normalisation, links, colour, classification). |
+| Deploy | Vercel CLI from this folder (`.vercel` link). |
+| Source control | **No git repository, and git is not installed.** |
+| Local Android toolchain | No Java, no Android SDK, no `adb`. Node 26. |
+
+### What is already platform-independent (shareable as is)
+
+Pure TypeScript with no Next/DOM/server imports, about 2,300 lines:
+
+`taste/profile.ts`, `taste/scoring.ts`, `music/normalize.ts`, `music/links.ts`, `music/types.ts`, `music/http.ts`, `music/providers/apple.ts`, `bins/classify.ts`, `art/color.ts`, `icebreakers.ts`, `connections.ts`, `format.ts`, `validate.ts`, `community/shared.ts`, `corpse/shared.ts`, `weekly/shared.ts`. Every existing test covers this layer.
+
+### What is server-only and must stay on the server
+
+`matching.ts`, `discovery.ts`, `bins/server.ts`, `weekly/server.ts`, `corpse/server.ts`, `community/server.ts`, `music/ingest.ts`, `music/accounts.ts`, Spotify/YouTube providers and OAuth, `crypto.ts`, everything using the service-role key.
+
+### The core limitation
+
+The web app's business logic is split between **render-time data loading in pages** and **server actions**. Neither is reachable from a native app. Full code sharing therefore needs one change to the web app: move that logic into plain server functions and expose them over HTTP. Done carefully, the web pages keep working unchanged on top of the same functions.
+
+---
+
+## 2. Target architecture
+
+```
+                 ┌────────────── packages/core (pure TS) ──────────────┐
+                 │ types, API contracts (zod-free schemas), validation, │
+                 │ scoring, formatting, links, copy, design tokens      │
+                 └───────────────┬───────────────────────┬──────────────┘
+                                 │                       │
+        ┌────────── web (Next.js, repo root) ──────┐  ┌──── mobile (Expo) ─────────┐
+        │ pages + server actions                   │  │ Expo Router screens        │
+        │        │                                 │  │ TanStack Query hooks       │
+        │        ▼                                 │  │        │                   │
+        │ src/server/services/*  ◄── /api/v1/* ◄───┼──┼── typed API client         │
+        │ (one implementation of each feature)     │  │ (Bearer = Supabase JWT)    │
+        └────────────────┬─────────────────────────┘  └────────┬───────────────────┘
+                         │                                     │ direct, RLS-protected
+                         ▼                                     ▼ reads + Realtime
+                    Supabase (single database, auth, RLS, storage)
+```
+
+Rules:
+
+1. **One implementation per feature.** Each feature's read model and mutations live in `src/server/services/<feature>.ts` as plain functions `(ctx, input) => result`. Server actions become two-line wrappers; `/api/v1/<feature>` routes are two-line wrappers too.
+2. **The app never holds a secret.** It ships only the Supabase URL and anon key (public by design, protected by RLS). Anything needing the service role or encryption keys goes through `/api/v1`, authenticated with the user's Supabase access token.
+3. **Simple RLS-safe reads go direct** (own profile, own playlists, chat messages) so they work with Realtime and cache well offline; cross-user reads go through the API.
+4. **Contracts are typed once.** Request/response types for every `/api/v1` route live in `packages/core/api`, imported by both the route handlers and the mobile client, so a breaking change fails type-checking on both sides.
+
+---
+
+## 3. Folder structure (least disruptive)
+
+The web app stays at the repo root: no move, no Vercel reconfiguration.
+
+```
+tunemate/
+├─ src/                         web app (unchanged location)
+│  ├─ app/
+│  │  ├─ actions/               thin wrappers → services
+│  │  └─ api/v1/                NEW: JSON endpoints → services
+│  └─ server/services/          NEW: feature logic extracted from pages/actions
+├─ packages/
+│  └─ core/                     NEW: shared pure TypeScript
+│     ├─ api/                   request/response contracts
+│     ├─ domain/                scoring, profile, normalize, links, classify…
+│     ├─ tokens/                colours (day/night), type, spacing, radii, glass tiers
+│     └─ util/                  format, validate, colour
+├─ mobile/                      NEW: Expo app (own package.json, own node_modules)
+│  ├─ app/                      Expo Router routes (tabs: People, Community, Crate, Taste, Chats)
+│  ├─ src/api/                  typed client for /api/v1 + Supabase client (SecureStore session)
+│  ├─ src/ui/                   native design system built from core tokens
+│  ├─ src/features/             screens' hooks and components per feature
+│  ├─ app.config.ts             env-specific config, deep links, runtime version
+│  └─ eas.json                  build profiles + update channels
+├─ supabase/migrations/         + additive migrations (push tokens, client error log)
+└─ .github/workflows/           web CI, core tests, EAS build/update (needs git + GitHub)
+```
+
+Why `mobile/` is **not** an npm workspace: Expo pins exact React / React Native versions that differ from the web app's React 19.3. Sharing one `node_modules` would force both apps onto the same React and break one of them. Instead `packages/core` has **zero runtime dependencies**, and each app compiles it from source (web: tsconfig path + `transpilePackages`; mobile: Metro `watchFolders` + path alias). This gives single-source code without dependency conflicts.
+
+---
+
+## 4. Code reuse and migration strategy
+
+| Layer | Shared? | How |
+|---|---|---|
+| Domain logic (scoring, DNA, normalisation, links, bins classification, icebreakers, formatting, validation) | **Yes, 100%** | Move to `packages/core`; web imports re-point; existing tests move with it. |
+| API contracts and data models | **Yes** | `packages/core/api`. |
+| Server business logic (matching, discovery, bins, weekly, corpse, community, moderation, ingest) | **Yes, single server copy** | Extract into `src/server/services`; web and mobile both call it. |
+| Design tokens | **Yes** | `packages/core/tokens` becomes the source; a Tailwind plugin writes the CSS variables (replacing the hand-written blocks in `globals.css`), and the mobile theme reads the same object. |
+| UI components | **No, by design** | Web uses DOM + Tailwind; Android gets native components that follow the same tokens and behaviour. Forcing one codebase (react-native-web) would mean rebuilding the web app, which the brief rules out. |
+| Copy and constants (labels, categories, limits) | **Yes** | Already mostly in `*/shared.ts`; move to core. |
+
+Migration order keeps the website deployable at every step: extract → re-point imports → run tests and build → deploy, one feature at a time.
+
+---
+
+## 5. Dependencies
+
+**Web: none new.** (`/api/v1` uses what's installed; validation stays hand-written like `validate.ts`.)
+
+**Mobile (Expo SDK, versions pinned by `npx expo install`):**
+`expo`, `expo-router`, `react-native`, `@supabase/supabase-js` (already used on web), `@tanstack/react-query`, `zustand`, `react-native-reanimated`, `react-native-gesture-handler`, `react-native-safe-area-context`, `react-native-screens`, `expo-secure-store`, `expo-notifications`, `expo-device`, `expo-updates`, `expo-linking`, `expo-web-browser`, `expo-blur` (frosted glass), `expo-haptics`, `expo-image` (artwork caching), `expo-font` + the five font families as bundled files, `@react-native-community/netinfo` (offline awareness), `react-native-svg` (score rings, radar/donut charts).
+Dev: `jest-expo`, `@testing-library/react-native`.
+
+Deliberately left out: Redux, Axios, NativeWind, Sentry SDK (see error monitoring below), any WebView library.
+
+---
+
+## 6. Roadmap
+
+| Phase | Work | Ships to users? |
+|---|---|---|
+| **0. Prerequisites** | git repo + GitHub, Expo account, Firebase project for push (all free tiers). | – |
+| **1. Shared core** | Create `packages/core`, move pure modules + tests, tokens → Tailwind plugin. Website must be pixel-identical. | Web (no visible change) |
+| **2. Service layer + API** | Extract services and `/api/v1` with Bearer auth, feature by feature: profile & playlists → DNA → matches & discovery → connections & chat → community (mixtapes, SOTD, takes, challenges, bins, corpse, weekly) → moderation. | Web (no visible change) |
+| **3. Android foundation** | Expo app, Router tabs + stacks, Android back handling, auth (email/password + Google via PKCE deep link), SecureStore session, theme, glass components, fonts, error and loading states. | Internal APK |
+| **4. Features** | Priority order: onboarding & playlist import (links) → Taste/DNA → People (matches, discoveries, twin, profiles) → Connections & chat (Supabase Realtime) → Mixtapes → Song of the Day, Takes, Challenges → Dusty Bins → Exquisite Corpse → Weekly → Spotify/YouTube account connect (browser hand-off) → moderation. | Internal APKs per feature |
+| **5. Automation** | GitHub Actions: type-check + tests for core/web/mobile on every push; Vercel deploy on main; EAS Update to `preview` on main and to `production` on release tags; EAS Build for APK (`preview`) and AAB (`production`). | – |
+| **6. QA and release** | Real-device testing, performance, data consistency against the web, Play Console internal testing track. | Play Store (internal) |
+
+### Over-the-air vs store releases
+
+* `runtimeVersion: { policy: "fingerprint" }`: Expo hashes the native project, so an OTA update is only ever delivered to binaries it is compatible with.
+* **OTA (EAS Update):** JS/TS changes, screens, styling, token changes, copy, shared logic, API-client changes.
+* **New build required:** adding/removing native packages, permissions, notification setup, app icon/splash, Expo SDK upgrades, anything changing the fingerprint.
+* Channels: `development` (dev builds), `preview` (internal APKs), `production` (Play Store AAB).
+* A web change reaches the app automatically only when it lives in `packages/core` or behind `/api/v1` (server-side changes apply instantly, without any update). UI changes made in web components still need the matching native screen updated; that is the honest limit of a non-WebView app.
+
+### Other setup
+
+* **Environments:** `app.config.ts` reads `APP_ENV` (development / preview / production) for API base URL and Supabase project; only public values.
+* **Push:** additive migration `push_tokens`; the server sends via Expo's push service (free, no key in the app) when a connection request, message, mixtape or Corpse turn arrives.
+* **Error monitoring without a paid service:** an additive `client_errors` table written through `/api/v1/errors` (rate-limited), plus EAS's own crash and update reporting. Sentry's free tier is an alternative if you prefer a hosted dashboard.
+* **Builds:** no local Android SDK is needed; EAS cloud builds produce APK and AAB. Installing Android Studio is optional, for emulators.
+
+---
+
+## 7. Changes required in the web application
+
+1. Extract `src/server/services/*` from pages and actions (behaviour unchanged).
+2. Add `/api/v1/*` route handlers authenticated by `Authorization: Bearer <supabase access token>`, with the same RLS-scoped client the pages use, rate limits matching the current actions, and CORS closed (native apps don't need it).
+3. Move pure modules into `packages/core` and re-point imports.
+4. Generate the theme CSS variables from shared tokens instead of hand-written blocks.
+5. Additive migrations: `push_tokens`, `client_errors`. No existing table changes.
+6. Supabase dashboard: add redirect URL `tunemate://auth/callback` for mobile Google sign-in.
+7. Spotify/YouTube connect: accept a short-lived signed hand-off so the app can open the existing web OAuth flow in a browser tab and return via deep link.
+
+Estimated effort: phases 1–3 are several focused sessions; phase 4 is the bulk (each community feature is a session or two). It is a multi-week build, delivered incrementally with the website deployable throughout.

@@ -1,0 +1,47 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { redirectTo } from "@/lib/redirect";
+
+const PUBLIC_PATHS = ["/", "/login", "/auth"];
+
+export async function middleware(request: NextRequest) {
+  let response = NextResponse.next({ request });
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll() {
+          return request.cookies.getAll();
+        },
+        setAll(cookiesToSet) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    },
+  );
+
+  // Refreshes the session cookie if needed. Do not remove.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const path = request.nextUrl.pathname;
+  const isPublic = PUBLIC_PATHS.some((p) => path === p || (p !== "/" && path.startsWith(p + "/")));
+  if (!user && !isPublic && !path.startsWith("/api/")) return withCookies(redirectTo(request, "/login"), response);
+  if (user && (path === "/login" || path === "/")) return withCookies(redirectTo(request, "/matches"), response);
+  return response;
+}
+
+/** Keep any refreshed session cookies when we answer with a redirect instead. */
+function withCookies(target: NextResponse, from: NextResponse) {
+  from.cookies.getAll().forEach((c) => target.cookies.set(c));
+  return target;
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+};

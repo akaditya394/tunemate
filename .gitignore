@@ -1,0 +1,19 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+
+.vercel
+.env*
+!.env.example
+
+# Expo / mobile
+mobile/.expo
+mobile/dist
+mobile/android
+mobile/ios
+*.apk
+*.aab

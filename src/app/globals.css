@@ -1,0 +1,485 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Theme colours as RGB channels (so Tailwind's /alpha modifiers keep working).
+ * Day: warm paper and soot ink. Night: the same zine printed on black stock with cream ink.
+ *
+ * Solid riso blocks (yellow personality panel, red twin poster, blue vibe poster…) are "printed
+ * inserts": in dark mode they keep the day palette inside them, so their text stays dark-on-yellow
+ * or cream-on-red exactly as designed.
+ */
+:root,
+.dark :is([class~="bg-riso-red"], [class~="bg-riso-blue"], [class~="bg-riso-yellow"], [class~="bg-riso-green"], [class~="bg-riso-pink"]) {
+  --paper: 242 236 224;
+  --paper-light: 250 246 238;
+  --paper-dark: 228 220 203;
+  --paper-bright: 255 255 255;
+  --ink: 27 25 21;
+  --ink-soft: 58 54 47;
+  --ink-muted: 111 103 91;
+  --ink-faint: 163 154 139;
+  /* Hard offset shadows and dashed rules. Same as ink by day; a soft charcoal at night. */
+  --rule: 27 25 21;
+  /* border-ink: solid ink by day; a hairline of low-opacity white at night (see .dark). */
+  --line: 27 25 21;
+  --line-a: 1;
+  --riso-red: 229 67 45;
+  --riso-red-dark: 194 50 31;
+  --riso-blue: 43 68 201;
+  --riso-yellow: 245 213 71;
+  --riso-green: 47 143 91;
+  --riso-pink: 240 143 176;
+}
+
+:root {
+  color-scheme: light;
+}
+
+/* Night: pitch-black stock. Page #000, recessed #0A0A0A, cards/inputs/modals #111, focused #1C1C1C. */
+.dark {
+  color-scheme: dark;
+  --paper: 0 0 0;
+  --paper-light: 17 17 17;
+  --paper-dark: 10 10 10;
+  --paper-bright: 28 28 28;
+  /* Text: pure white, then neutral greys (soft 13:1, muted 7.5:1, faint 4.6:1 on #000). */
+  --ink: 255 255 255;
+  --ink-soft: 212 212 212;
+  --ink-muted: 150 150 150;
+  --ink-faint: 118 118 118;
+  --rule: 38 38 38;
+  /* Glass at night: hairline white borders, translucent white fills (over #000 these read as smoked glass).
+     Surfaces use 0.08; free-standing editorial rules use --line-a so they still structure the page. */
+  --line: 255 255 255;
+  --line-a: 0.12;
+  --glass-fill: 255 255 255;
+  --glass-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  /* Brighter inks so coloured text and rules hold up on black stock. */
+  --riso-red: 242 92 70;
+  --riso-red-dark: 255 140 118;
+  --riso-blue: 128 146 255;
+  --riso-yellow: 245 213 71;
+  --riso-green: 92 196 138;
+  --riso-pink: 244 160 190;
+}
+
+html,
+body {
+  @apply bg-paper text-ink antialiased;
+}
+
+/* Paper grain: a faint fractal-noise tile so the background reads as printed stock, not a flat fill. */
+body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.07 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* No grain at night: the page is pure black, with restrained light behind it for the glass to frost.
+   The html element keeps the #000 fill; body goes clear so its fixed light layers sit above that fill. */
+.dark body {
+  background-color: transparent;
+  background-image: none;
+}
+.dark body::before,
+.dark body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Ambient light: soft pools of the riso inks, far from the text. */
+.dark body::before {
+  background:
+    radial-gradient(42rem 34rem at 4% -8%, rgb(242 92 70 / 0.13), transparent 70%),
+    radial-gradient(38rem 32rem at 104% 34%, rgb(128 146 255 / 0.11), transparent 70%),
+    radial-gradient(34rem 26rem at 28% 112%, rgb(245 213 71 / 0.07), transparent 70%),
+    radial-gradient(26rem 22rem at 78% 92%, rgb(92 196 138 / 0.06), transparent 70%);
+}
+/* A faint halftone screen: crisp on the black, melted into haze behind frosted glass. */
+.dark body::after {
+  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, #000 0%, rgb(0 0 0 / 0.45) 65%, transparent 100%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, #000 0%, rgb(0 0 0 / 0.45) 65%, transparent 100%);
+}
+
+::selection {
+  background: #f5d547;
+  color: #1b1915;
+}
+
+/* While the theme flips (browsers without view transitions), fade colours instead of snapping. */
+html.theme-switching,
+html.theme-switching * {
+  transition:
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    fill 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+/* With view transitions, the whole page cross-fades. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.4s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Lets <details> animate to its natural height. */
+  interpolate-size: allow-keywords;
+}
+
+/* Smooth open/close for every <details> (score breakdowns, how-tos) where the browser supports it. */
+details::details-content {
+  block-size: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    block-size 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease,
+    content-visibility 0.35s allow-discrete;
+}
+details[open]::details-content {
+  block-size: auto;
+  opacity: 1;
+}
+
+@layer base {
+  /* Text inherits the page's already-resolved colour, so printed inserts re-declare it from their own
+     (day) palette. :where() keeps this weaker than any text-* utility on the insert itself. Attribute
+     selectors, not class selectors, so Tailwind doesn't fold these rules into the bg-* utilities. */
+  .dark :where([class~="bg-riso-red"], [class~="bg-riso-blue"], [class~="bg-riso-yellow"], [class~="bg-riso-green"], [class~="bg-riso-pink"]) {
+    color: rgb(var(--ink));
+  }
+  a,
+  button,
+  summary {
+    @apply transition-colors duration-200 ease-out;
+  }
+  /* One keyboard focus style everywhere: a yellow ring that clears the element (mouse clicks don't show it). */
+  :where(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible {
+    outline: 2px solid rgb(var(--riso-yellow));
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+}
+
+@layer components {
+  /* A sheet of slightly brighter paper with an ink rule. */
+  .sheet {
+    @apply rounded-[4px] border-[1.5px] border-ink bg-paper-light;
+  }
+  .btn {
+    @apply inline-flex select-none items-center justify-center gap-2 rounded-[3px] border-[1.5px] border-ink px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-[0.08em]
+      transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-px active:duration-75
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+  }
+  .btn-primary {
+    @apply btn bg-riso-red text-cream hover:bg-ink hover:text-paper-light;
+  }
+  .btn-ink {
+    @apply btn bg-ink text-paper-light hover:border-riso-blue hover:bg-riso-blue hover:text-cream;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-ink hover:bg-ink hover:text-paper-light;
+  }
+  .btn-danger {
+    @apply btn border-riso-red bg-transparent text-riso-red hover:bg-riso-red hover:text-cream;
+  }
+  .btn-sm {
+    @apply px-2.5 py-1 text-[11px];
+  }
+  .input {
+    @apply w-full rounded-[3px] border-[1.5px] border-ink bg-paper-light px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-faint
+      outline-none transition-[background-color,box-shadow] duration-200 ease-out focus:bg-paper-bright focus:shadow-[0_0_0_4px_rgb(var(--riso-yellow))];
+  }
+  .label {
+    @apply mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border border-ink/70 px-2.5 py-0.5 font-mono text-[11px] text-ink-soft;
+  }
+  .kicker {
+    @apply font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-riso-red;
+  }
+  .headline {
+    @apply font-display uppercase leading-[0.92] tracking-[0.01em];
+  }
+  /* Yellow highlighter swipe behind text. */
+  .highlight {
+    background: linear-gradient(104deg, transparent 0.4em, rgb(var(--riso-yellow) / 0.9) 0.5em, rgb(var(--riso-yellow) / 0.9) calc(100% - 0.4em), transparent calc(100% - 0.3em));
+    background-size: 100% 62%;
+    background-position: 0 70%;
+    background-repeat: no-repeat;
+    margin: 0 -0.2em;
+    padding: 0 0.2em;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  .dark .highlight {
+    background-image: linear-gradient(104deg, transparent 0.4em, rgb(var(--riso-red) / 0.55) 0.5em, rgb(var(--riso-red) / 0.55) calc(100% - 0.4em), transparent calc(100% - 0.3em));
+  }
+  .rule-dashed {
+    background-image: linear-gradient(to right, rgb(var(--rule)) 55%, transparent 0);
+    background-size: 9px 1.5px;
+    background-repeat: repeat-x;
+    height: 1.5px;
+  }
+  .note {
+    @apply rounded-[3px] border-[1.5px] px-3 py-2 text-sm;
+  }
+  .note-err {
+    @apply note border-riso-red bg-riso-red/10 text-riso-redDark;
+  }
+  .note-ok {
+    @apply note border-riso-green bg-riso-green/10 text-riso-green;
+  }
+  .note-info {
+    @apply note border-ink bg-riso-yellow/50 text-ink;
+  }
+  .dark .note-info {
+    @apply bg-riso-yellow/15;
+  }
+  /* Halftone dots, for covers without art. */
+  .halftone {
+    background-image: radial-gradient(rgb(var(--ink) / 0.22) 1.1px, transparent 1.3px);
+    background-size: 7px 7px;
+  }
+  /* Loading placeholder: a soft sheen moving across a paper block. */
+  .skeleton {
+    @apply animate-shimmer rounded-[3px];
+    background-image: linear-gradient(90deg, rgb(var(--paper-dark)) 0%, rgb(var(--paper-light)) 50%, rgb(var(--paper-dark)) 100%);
+    background-size: 200% 100%;
+  }
+
+  /*
+   * Night glass: real frosted glass in three depths, over the ambient light behind the page.
+   *   .sheet / .glass-panel   primary panel: strongest blur, most visible edge.
+   *   .glass-raised           interactive card: moderate blur, brightens and lifts on hover.
+   *   .glass-float            menus, popovers, dialogs, bars: densest frost and the deepest shadow.
+   *   .glass-nav              the sidebar: a tall pane of glass.
+   * Panels blur through a ::before layer instead of on themselves: backdrop-filter on an element turns
+   * it into the containing block for position:fixed children, which would trap dialogs inside cards.
+   * :where(.dark) keeps these at single-class weight, so utilities on an element (a riso fill, an offset
+   * shadow, absolute positioning) still win. Day mode is untouched.
+   */
+  /* No isolation on purpose: a new stacking context would cap the z-index of fixed overlays inside a
+     card. The z-index:-1 layer paints just under the panel's own translucent fill, which tints it. */
+  :where(.dark) :is(.sheet, .glass-panel, .glass-raised, .glass-nav) {
+    position: relative;
+  }
+  :where(.dark) :is(.sheet, .glass-panel, .glass-raised, .glass-nav)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur, 24px)) saturate(160%);
+  }
+  :where(.dark) .sheet,
+  :where(.dark) .glass-panel {
+    --glass-blur: 28px;
+    background-color: rgb(255 255 255 / 0.06);
+    background-image: linear-gradient(135deg, rgb(255 255 255 / 0.075) 0%, rgb(255 255 255 / 0) 42%);
+    border-color: rgb(255 255 255 / 0.17);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      0 8px 32px rgb(0 0 0 / 0.35);
+  }
+  :where(.dark) .glass-raised {
+    --glass-blur: 20px;
+    background-color: rgb(255 255 255 / 0.07);
+    background-image: linear-gradient(150deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 45%);
+    border-color: rgb(255 255 255 / 0.15);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 10px 30px -10px rgb(0 0 0 / 0.55);
+  }
+  :where(.dark) .sheet:where(a):where(:hover),
+  :where(.dark) .glass-raised:where(:hover) {
+    background-color: rgb(255 255 255 / 0.1);
+    border-color: rgb(255 255 255 / 0.26);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      0 18px 44px -14px rgb(0 0 0 / 0.7);
+  }
+  :where(.dark) .glass-nav {
+    --glass-blur: 30px;
+    background-color: rgb(255 255 255 / 0.04);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.06) 0%, rgb(255 255 255 / 0) 30%);
+    border-color: rgb(255 255 255 / 0.14);
+    box-shadow:
+      inset -1px 0 0 rgb(255 255 255 / 0.05),
+      12px 0 40px -20px rgb(0 0 0 / 0.8);
+  }
+  .sheet,
+  .glass-raised {
+    transition-property: background-color, border-color, box-shadow, transform;
+    transition-duration: 250ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Floating layers sit over content, so they blur on themselves (none of them holds a fixed child).
+     Stronger weight than the panels so a popover that is also a .sheet still becomes float glass. */
+  .dark .glass-float {
+    background-color: rgb(22 22 22 / 0.95);
+    border-color: rgb(255 255 255 / 0.2);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 24px 64px -12px rgb(0 0 0 / 0.75);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dark .glass-float {
+      background-color: rgb(26 26 26 / 0.55);
+      background-image: linear-gradient(135deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.02) 45%);
+      -webkit-backdrop-filter: blur(30px) saturate(180%);
+      backdrop-filter: blur(30px) saturate(180%);
+    }
+    /* Without backdrop-filter the ::before layer does nothing, so panels just keep their tint. */
+  }
+
+  /* Bars pinned over scrolling content (mobile header and tab bar). */
+  .dark .glass-bar {
+    background-color: rgb(0 0 0 / 0.9);
+    border-color: rgb(255 255 255 / 0.14);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .dark .glass-bar {
+      background-color: rgb(12 12 12 / 0.5);
+      background-image: linear-gradient(180deg, rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.01));
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      backdrop-filter: blur(28px) saturate(180%);
+    }
+  }
+  /* Controls at night: restrained glass, with clearer edges than panels so they read as controls. */
+  :where(.dark) .input {
+    background-color: rgb(var(--glass-fill) / 0.04);
+    border-color: rgb(255 255 255 / 0.24);
+    box-shadow: var(--glass-highlight);
+  }
+  :where(.dark) .input:hover {
+    border-color: rgb(255 255 255 / 0.34);
+  }
+  :where(.dark) .input:focus {
+    background-color: rgb(var(--glass-fill) / 0.07);
+    border-color: rgb(255 255 255 / 0.4);
+    box-shadow:
+      var(--glass-highlight),
+      0 0 0 3px rgb(var(--riso-yellow) / 0.85);
+  }
+  :where(.dark) .btn-ghost {
+    background-color: rgb(var(--glass-fill) / 0.03);
+    border-color: rgb(255 255 255 / 0.22);
+    box-shadow: var(--glass-highlight);
+  }
+  :where(.dark) .btn-ghost:hover {
+    background-color: rgb(var(--glass-fill) / 0.1);
+    border-color: rgb(255 255 255 / 0.32);
+    color: rgb(var(--ink));
+  }
+  :where(.dark) .btn-primary,
+  :where(.dark) .btn-ink {
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.22);
+  }
+  :where(.dark) .btn-danger {
+    background-color: rgb(var(--riso-red) / 0.06);
+  }
+  :where(.dark) .chip {
+    background-color: rgb(var(--glass-fill) / 0.03);
+    border-color: rgb(255 255 255 / 0.14);
+  }
+  :where(.dark) .chip:where(a, button):where(:hover) {
+    background-color: rgb(var(--glass-fill) / 0.08);
+    border-color: rgb(255 255 255 / 0.24);
+    color: rgb(var(--ink));
+  }
+}
+
+@layer components {
+  /* Editorial furniture: a small uppercase caption and a section number. */
+  .eyebrow {
+    @apply font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-muted;
+  }
+  .section-no {
+    @apply font-mono text-[11px] font-semibold tabular-nums tracking-[0.18em] text-riso-red;
+  }
+
+  /* Tooltip for icon-only controls: <button data-tip="Send">. Shown on hover and keyboard focus. */
+  [data-tip] {
+    position: relative;
+  }
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    translate: -50% 4px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgb(var(--ink));
+    color: rgb(var(--paper-light));
+    font: 600 10px/1.2 var(--font-mono), ui-monospace, monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.18s ease,
+      translate 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 40;
+  }
+  [data-tip]:hover::after,
+  [data-tip]:focus-visible::after {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  .dark [data-tip]::after {
+    background: rgb(28 28 28 / 0.92);
+    color: rgb(255 255 255);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      0 8px 20px -8px rgb(0 0 0 / 0.9);
+  }
+
+  /* Colour wash sampled from artwork (see ArtGlow): sits behind content, never on top of text. */
+  .art-glow {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    background: radial-gradient(60% 70% at var(--glow-x, 20%) var(--glow-y, 0%), rgb(var(--glow) / var(--glow-a, 0.14)), transparent 70%);
+  }
+  .art-glow[data-ready] {
+    opacity: 1;
+  }
+  .dark .art-glow {
+    --glow-a: 0.2;
+  }
+}
+
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--ink-faint)) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
+}
