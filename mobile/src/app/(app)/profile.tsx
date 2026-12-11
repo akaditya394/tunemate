@@ -98,9 +98,9 @@ export default function Profile() {
 
       <Button
         kind="ghost"
-        label="Sign out"
+        label="Log out"
         loading={leaving}
-        loadingLabel="Signing out…"
+        loadingLabel="Logging out…"
         onPress={async () => {
           setLeaving(true);
           // Only this phone: the website stays signed in. Stop its notifications first, while still signed in.

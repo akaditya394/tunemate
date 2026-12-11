@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
 import { env } from "@/lib/env";
 import { callbackUrl, signInWithGoogle } from "@/lib/auth";
+import { describePasswordError } from "@tunemate/core/auth/errors";
 import { supabase } from "@/lib/supabase";
 import { Ambient } from "@/ui/Ambient";
 import { Button } from "@/ui/Button";
@@ -55,12 +56,12 @@ export default function Login() {
         options: { data: { display_name: name.trim() }, emailRedirectTo: callbackUrl() },
       });
       setLoading(false);
-      if (error) return setError(error.message);
+      if (error) return setError(describePasswordError(error));
       if (!data.session) setNotice("Check your inbox to confirm your email, then log in.");
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       setLoading(false);
-      if (error) setError(error.message);
+      if (error) setError(describePasswordError(error));
     }
     // On success the session changes and the router moves to the app by itself.
   }

@@ -44,6 +44,21 @@ function useLiveMessages(connectionId: string) {
   }, [qc, connectionId]);
 }
 
+/** Same rule as the website: http(s) addresses in a message open in the browser; everything else stays text. */
+const URL_SPLIT = /(https?:\/\/[^\s<>"]+)/g;
+
+function Linkified({ text }: { text: string }) {
+  return text.split(URL_SPLIT).map((part, i) =>
+    /^https?:\/\//.test(part) ? (
+      <Text key={i} accessibilityRole="link" onPress={() => Linking.openURL(part)} style={styles.link}>
+        {part}
+      </Text>
+    ) : (
+      part
+    ),
+  );
+}
+
 function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
   const t = useTheme();
   const p = m.preview;
@@ -52,7 +67,7 @@ function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
     <View style={[styles.bubbleWrap, mine ? styles.right : styles.left, sending && styles.sending]} accessibilityState={{ busy: sending }}>
       <View style={[styles.bubble, { borderRadius: t.radii.card + 6 }, mine ? { backgroundColor: t.c.red } : surface("raised", t)]}>
         <Text tone={mine ? "cream" : "ink"} selectable>
-          {m.body}
+          <Linkified text={m.body} />
         </Text>
         {p && (
           <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={[styles.preview, { backgroundColor: "rgba(0,0,0,0.25)", borderRadius: t.radii.control }]}>
@@ -254,6 +269,7 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
+  link: { textDecorationLine: "underline" },
   sending: { opacity: 0.6 },
   fill: { flex: 1 },
   flex: { flex: 1, gap: 2 },
