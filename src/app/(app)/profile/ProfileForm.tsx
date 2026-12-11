@@ -25,6 +25,9 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [discoverable, setDiscoverable] = useState(initial.discoverable);
   const [age, setAge] = useState(initial.age);
+  // Controlled, so a failed save keeps what was typed (React resets uncontrolled fields after every submit).
+  const [bio, setBio] = useState(initial.bio);
+  const [city, setCity] = useState(initial.city);
   const fileRef = useRef<HTMLInputElement>(null);
 
   async function onFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -69,12 +72,12 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
       </div>
       <div>
         <label htmlFor="bio" className="label">Bio</label>
-        <textarea id="bio" name="bio" defaultValue={initial.bio} maxLength={280} rows={3} placeholder="What do you have on repeat?" className="input resize-none" />
+        <textarea id="bio" name="bio" value={bio} onChange={(e) => setBio(e.target.value)} maxLength={280} rows={3} placeholder="What do you have on repeat?" className="input resize-none" />
       </div>
       <div className="grid gap-4 sm:grid-cols-[1fr_8rem]">
       <div>
         <label htmlFor="city" className="label">City (optional)</label>
-        <input id="city" name="city" defaultValue={initial.city} maxLength={60} placeholder="e.g. Mumbai" className="input" />
+        <input id="city" name="city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} placeholder="e.g. Mumbai" className="input" />
         <p className="mt-1 text-xs text-ink-muted">Only the city name is shown. We never ask for or show your exact location.</p>
       </div>
       <div>

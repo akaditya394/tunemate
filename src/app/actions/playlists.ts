@@ -17,12 +17,16 @@ function refreshPages() {
   revalidatePath("/matches");
 }
 
-/** Service errors become thrown Errors with the same plain message the old actions used. */
-async function run<T>(fn: () => Promise<T>): Promise<T> {
+/** What the playlist buttons get back. Errors are returned, not thrown: in production Next.js replaces a thrown
+ *  server-action message with a generic one, so the member would never see why it failed. */
+export type PlaylistActionResult = { ok: true } | { ok: false; error: string };
+
+async function run(fn: () => Promise<unknown>): Promise<PlaylistActionResult> {
   try {
-    return await fn();
+    await fn();
+    return { ok: true };
   } catch (e) {
-    if (e instanceof ServiceError) throw new Error(e.message);
+    if (e instanceof ServiceError) return { ok: false, error: e.message };
     throw e;
   }
 }
@@ -34,24 +38,24 @@ export async function addPlaylists(_prev: AddPlaylistsState | null, formData: Fo
   return result;
 }
 
-export async function setPlaylistHidden(playlistId: string, hidden: boolean) {
+export async function setPlaylistHidden(playlistId: string, hidden: boolean): Promise<PlaylistActionResult> {
   const ctx = await requireUser();
-  await run(() => crate.setPlaylistHidden(ctx, playlistId, hidden));
-  refreshPages();
-  revalidatePath(`/playlists/${playlistId}`);
+  const r = await run(() => crate.setPlaylistHidden(ctx, playlistId, hidden));
+  if (r.ok) {
+    refreshPages();
+    revalidatePath(`/playlists/${playlistId}`);
+  }
+  return r;
 }
 
-export async function refreshPlaylist(playlistId: string) {
+export async function refreshPlaylist(playlistId: string): Promise<PlaylistActionResult> {
   const ctx = await requireUser();
-  try {
-    await crate.refreshPlaylist(ctx, playlistId);
-  } catch (e) {
-    // A playlist that's already gone has nothing to refresh (as before).
-    if (e instanceof ServiceError && e.code === "not_found") return;
-    throw e instanceof ServiceError ? new Error(e.message) : e;
+  const r = await run(() => crate.refreshPlaylist(ctx, playlistId));
+  if (r.ok) {
+    refreshPages();
+    revalidatePath(`/playlists/${playlistId}`);
   }
-  refreshPages();
-  revalidatePath(`/playlists/${playlistId}`);
+  return r;
 }
 
 export async function removePlaylist(playlistId: string) {
@@ -60,7 +64,10 @@ export async function removePlaylist(playlistId: string) {
     await crate.removePlaylist(ctx, playlistId);
   } catch (e) {
     // Already removed (a double click, or another tab): the result is the same, so carry on.
-    if (!(e instanceof ServiceError && e.code === "not_found")) throw e instanceof ServiceError ? new Error(e.message) : e;
+    if (!(e instanceof ServiceError && e.code === "not_found")) {
+      if (e instanceof ServiceError) return { ok: false, error: e.message } satisfies PlaylistActionResult;
+      throw e;
+    }
   }
   refreshPages();
   redirect("/playlists");

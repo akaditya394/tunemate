@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { addPlaylists, type AddPlaylistsState } from "@/app/actions/playlists";
 import { SubmitButton } from "@/components/SubmitButton";
 
@@ -10,13 +10,14 @@ export function AddPlaylistForm({ spotifyLinked, spotifyConfigured }: { spotifyL
   // Services we can't read from directly: people move those playlists to YouTube Music first.
   const movable = spotifyConfigured ? "Apple Music" : "Spotify or Apple Music";
   const [state, action] = useActionState<AddPlaylistsState | null, FormData>(addPlaylists, null);
-  const formRef = useRef<HTMLFormElement>(null);
+  // Controlled, so a failed add keeps what was pasted (React clears uncontrolled fields after every submit).
+  const [links, setLinks] = useState("");
   const transferFailed = !!state?.results.some(
     (r) => !r.ok && (/music\.apple\.com/i.test(r.url) || (!spotifyConfigured && /spotify\.com|^spotify:/i.test(r.url))),
   );
 
   useEffect(() => {
-    if (state?.results.length && state.results.every((r) => r.ok)) formRef.current?.reset();
+    if (state?.results.length && state.results.every((r) => r.ok)) setLinks("");
   }, [state]);
 
   return (
@@ -27,10 +28,12 @@ export function AddPlaylistForm({ spotifyLinked, spotifyConfigured }: { spotifyL
         </label>
         <span className="font-mono text-[10px] uppercase tracking-[0.16em]">Up to 5 at once</span>
       </div>
-      <form ref={formRef} action={action} className="space-y-3 p-5">
+      <form action={action} className="space-y-3 p-5">
         <textarea
           id="links"
           name="links"
+          value={links}
+          onChange={(e) => setLinks(e.target.value)}
           rows={2}
           required
           placeholder={

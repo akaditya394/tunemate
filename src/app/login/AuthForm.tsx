@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { GoogleMark } from "@/components/GoogleMark";
-import { GOOGLE_AUTH_ENABLED as GOOGLE_ENABLED, authCallbackUrl, describeAuthError } from "@/lib/google-auth";
+import { GOOGLE_AUTH_ENABLED as GOOGLE_ENABLED, authCallbackUrl, describeAuthError, describePasswordError } from "@/lib/google-auth";
 
 export function AuthForm() {
   const params = useSearchParams();
@@ -45,14 +45,14 @@ export function AuthForm() {
         options: { data: { display_name: displayName }, emailRedirectTo: `${siteUrl}/auth/callback` },
       });
       setLoading(false);
-      if (error) return setError(error.message);
+      if (error) return setError(describePasswordError(error));
       if (!data.session) return setNotice("Check your inbox to confirm your email, then log in.");
       router.push("/playlists");
       router.refresh();
     } else {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
-      if (error) return setError(error.message);
+      if (error) return setError(describePasswordError(error));
       router.push("/matches");
       router.refresh();
     }

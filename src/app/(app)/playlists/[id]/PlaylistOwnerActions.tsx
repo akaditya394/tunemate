@@ -17,11 +17,16 @@ export function PlaylistOwnerActions({
 }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const run = (fn: () => Promise<void>) =>
+  const [done, setDone] = useState<string | null>(null);
+  /** Runs an action; shows its plain-language error, or `success` when given. */
+  const run = (fn: () => Promise<{ ok: boolean; error?: string } | void>, success?: string) =>
     start(async () => {
       setError(null);
+      setDone(null);
       try {
-        await fn();
+        const r = await fn();
+        if (r && !r.ok) setError(r.error ?? "Something went wrong. Try again.");
+        else if (success) setDone(success);
       } catch (e) {
         // redirect() from removePlaylist surfaces as a thrown NEXT_REDIRECT, which Next handles.
         if (e instanceof Error && !e.message.includes("NEXT_REDIRECT")) setError("Something went wrong. Try again.");
@@ -41,10 +46,7 @@ export function PlaylistOwnerActions({
           aria-checked={included}
           disabled={pending}
           onClick={() =>
-            run(async () => {
-              const r = await setIncludeInAnalysis(playlistId, !included);
-              if (!r.ok) setError(r.error);
-            })
+            run(() => setIncludeInAnalysis(playlistId, !included))
           }
           className="btn-ghost btn-sm"
         >
@@ -52,7 +54,7 @@ export function PlaylistOwnerActions({
           Count in my DNA
         </button>
         {canRefresh && (
-          <button type="button" disabled={pending} onClick={() => run(() => refreshPlaylist(playlistId))} className="btn-ghost btn-sm">
+          <button type="button" disabled={pending} onClick={() => run(() => refreshPlaylist(playlistId), "Tracks refreshed. Your DNA and matches are up to date.")} className="btn-ghost btn-sm">
             ↻ Refresh tracks
           </button>
         )}
@@ -79,6 +81,11 @@ export function PlaylistOwnerActions({
         </p>
       )}
       {error && <p className="note-err">{error}</p>}
+      {done && (
+        <p className="note-ok" aria-live="polite">
+          {done}
+        </p>
+      )}
     </div>
   );
 }

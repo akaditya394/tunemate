@@ -47,7 +47,8 @@ export default async function PlaylistsPage({ searchParams }: { searchParams: Pr
 
       {banner && <p className={banner.tone === "ok" ? "note-ok" : "note-err"}>{banner.text}</p>}
 
-      <MusicAccounts accounts={accounts} counts={counts} />
+      {/* Only when it can do something: account sign-in switched on, or an account already linked. */}
+      {accounts.some((a) => a.available || a.connected) && <MusicAccounts accounts={accounts} counts={counts} />}
 
       <AddPlaylistForm
         spotifyLinked={spotifyLinked}

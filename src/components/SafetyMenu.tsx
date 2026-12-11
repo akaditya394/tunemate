@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import { blockUser, reportUser } from "@/app/actions/social";
 
 import { REPORT_REASONS } from "@tunemate/core/api/people";
@@ -35,6 +36,20 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
     setDone(null);
   };
 
+  // Escape closes the dialog, or the menu.
+  useEffect(() => {
+    if (!open && !dialog) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      setDialog(null);
+      setError(null);
+      setDone(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, dialog]);
+
   return (
     <div className="relative" ref={menuRef}>
       <button
@@ -62,7 +77,8 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
         </div>
       )}
 
-      {dialog && (
+      {/* Rendered at the top of the page: inside the frosted header, its blur trapped the dialog under the chat. */}
+      {dialog && createPortal(
         <div className="fixed inset-0 z-50 grid place-items-end bg-vinyl/60 p-4 backdrop-blur-[2px] dark:bg-black/70 dark:backdrop-blur-sm animate-fade-in sm:place-items-center" onClick={close}>
           <div role="dialog" aria-modal="true" className="sheet glass-float w-full max-w-sm p-5 shadow-[6px_6px_0_rgb(var(--rule))] animate-fade-up" onClick={(e) => e.stopPropagation()}>
             {done ? (
@@ -135,7 +151,8 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
               </>
             )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

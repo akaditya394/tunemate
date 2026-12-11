@@ -14,4 +14,4 @@ export function authCallbackUrl(next: string): string {
   return `${window.location.origin}/auth/callback`;
 }
 
-export { describeAuthError } from "@tunemate/core/auth/errors";
+export { describeAuthError, describePasswordError } from "@tunemate/core/auth/errors";
