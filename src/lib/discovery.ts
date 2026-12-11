@@ -10,6 +10,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Discovery, PersonCard } from "@tunemate/core/api/people";
+import type { MatchDetails } from "@tunemate/core/taste/scoring";
 
 export type { PersonCard };
 
@@ -22,7 +23,15 @@ const SHOWN_COOLDOWN_DAYS = 7;
 
 const MATCH_SELECT = "other_id, score, details, profiles!matches_other_id_fkey!inner(id, display_name, avatar_url, city, age, bio)";
 
-function toCard(row: any): PersonCard {
+/** A row of MATCH_SELECT. */
+interface MatchRow {
+  other_id: string;
+  score: number;
+  details: MatchDetails;
+  profiles: { display_name: string; avatar_url: string | null; city: string | null; age: number | null; bio: string | null };
+}
+
+function toCard(row: MatchRow): PersonCard {
   return {
     userId: row.other_id,
     displayName: row.profiles.display_name,
@@ -48,8 +57,9 @@ export async function getTwin(supabase: SupabaseClient, userId: string): Promise
     .eq("user_id", userId)
     .gte("score", TWIN_MIN_SCORE)
     .order("score", { ascending: false })
-    .limit(5);
-  const best = (data ?? []).find((r: any) => (r.details?.sharedArtistCount ?? 0) >= TWIN_MIN_SHARED_ARTISTS);
+    .limit(5)
+    .returns<MatchRow[]>();
+  const best = (data ?? []).find((r) => (r.details?.sharedArtistCount ?? 0) >= TWIN_MIN_SHARED_ARTISTS);
   return best ? toCard(best) : null;
 }
 
@@ -93,10 +103,10 @@ export async function getTodaysDiscoveries(supabase: SupabaseClient, userId: str
 
   const ids = todays.map((p) => p.other_id).filter((id) => !exclude.has(id));
   if (!ids.length) return [];
-  const { data: rows } = await supabase.from("matches").select(MATCH_SELECT).eq("user_id", userId).in("other_id", ids);
+  const { data: rows } = await supabase.from("matches").select(MATCH_SELECT).eq("user_id", userId).in("other_id", ids).returns<MatchRow[]>();
   const status = new Map(todays.map((p) => [p.other_id, p.status as "shown" | "interested" | "skipped"]));
   return (rows ?? [])
-    .map((r: any) => ({ ...toCard(r), status: status.get(r.other_id) ?? "shown" }))
+    .map((r) => ({ ...toCard(r), status: status.get(r.other_id) ?? "shown" }))
     .sort((a, b) => b.score - a.score);
 }
 

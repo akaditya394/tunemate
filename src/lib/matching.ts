@@ -14,17 +14,37 @@ import { buildCorpusStats, scoreMatch, type CorpusStats } from "@tunemate/core/t
 const PLAYLIST_TRACKS_SELECT =
   "id, hidden, include_in_analysis, playlist_tracks(position, tracks(name, album_art_url, release_year, isrc, genres, track_artists(position, artists(name, genres, image_url))))";
 
-function toInputs(playlists: any[]): TasteTrackInput[] {
+/** A row of PLAYLIST_TRACKS_SELECT. */
+interface PlaylistRow {
+  id: string;
+  hidden: boolean;
+  include_in_analysis: boolean | null;
+  playlist_tracks:
+    | {
+        position: number;
+        tracks: {
+          name: string;
+          album_art_url: string | null;
+          release_year: number | null;
+          isrc: string | null;
+          genres: string[] | null;
+          track_artists: { position: number; artists: { name: string; genres: string[] | null; image_url: string | null } | null }[] | null;
+        } | null;
+      }[]
+    | null;
+}
+
+function toInputs(playlists: PlaylistRow[]): TasteTrackInput[] {
   const out: TasteTrackInput[] = [];
   for (const p of playlists) {
     for (const pt of p.playlist_tracks ?? []) {
       const t = pt.tracks;
       if (!t) continue;
       const artists = [...(t.track_artists ?? [])]
-        .sort((x: any, y: any) => x.position - y.position)
-        .map((ta: any) => ta.artists)
-        .filter(Boolean)
-        .map((a: any) => ({ name: a.name, genres: a.genres ?? [], imageUrl: a.image_url ?? null }));
+        .sort((x, y) => x.position - y.position)
+        .map((ta) => ta.artists)
+        .filter((a): a is NonNullable<typeof a> => !!a)
+        .map((a) => ({ name: a.name, genres: a.genres ?? [], imageUrl: a.image_url ?? null }));
       out.push({
         name: t.name,
         albumArtUrl: t.album_art_url,
@@ -41,10 +61,10 @@ function toInputs(playlists: any[]): TasteTrackInput[] {
 
 /** Rebuild one user's taste profile (analysed playlists for them; visible + analysed ones for matching). */
 export async function rebuildTasteProfile(userId: string, db: SupabaseClient = createAdminClient()) {
-  const { data: playlists, error } = await db.from("playlists").select(PLAYLIST_TRACKS_SELECT).eq("user_id", userId);
+  const { data: playlists, error } = await db.from("playlists").select(PLAYLIST_TRACKS_SELECT).eq("user_id", userId).returns<PlaylistRow[]>();
   if (error) throw error;
-  const analysed = (playlists ?? []).filter((p: any) => p.include_in_analysis !== false);
-  const visible = analysed.filter((p: any) => !p.hidden);
+  const analysed = (playlists ?? []).filter((p) => p.include_in_analysis !== false);
+  const visible = analysed.filter((p) => !p.hidden);
   const profile = buildTasteProfile(toInputs(analysed), analysed.length);
   const publicProfile = buildTasteProfile(toInputs(visible), visible.length);
   const { error: upErr } = await db.from("taste_profiles").upsert({
@@ -61,11 +81,12 @@ async function loadDiscoverableProfiles(db: SupabaseClient) {
   const { data, error } = await db
     .from("taste_profiles")
     .select("user_id, public_profile, profiles!inner(discoverable)")
-    .eq("profiles.discoverable", true);
+    .eq("profiles.discoverable", true)
+    .returns<{ user_id: string; public_profile: TasteProfile | null }[]>();
   if (error) throw error;
   return (data ?? [])
-    .map((r: any) => ({ userId: r.user_id as string, profile: r.public_profile as TasteProfile }))
-    .filter((r) => r.profile && r.profile.trackCount > 0);
+    .map((r) => ({ userId: r.user_id, profile: r.public_profile }))
+    .filter((r): r is { userId: string; profile: TasteProfile } => !!r.profile && r.profile.trackCount > 0);
 }
 
 async function loadBlockedPairs(db: SupabaseClient, userId?: string) {
@@ -108,7 +129,7 @@ function matchRows(aId: string, a: TasteProfile, bId: string, b: TasteProfile, s
   ];
 }
 
-async function insertRows(db: SupabaseClient, rows: any[]) {
+async function insertRows(db: SupabaseClient, rows: ReturnType<typeof matchRows>) {
   for (let i = 0; i < rows.length; i += 500) {
     const { error } = await db.from("matches").upsert(rows.slice(i, i + 500), { onConflict: "user_id,other_id" });
     if (error) throw error;
@@ -149,7 +170,7 @@ export async function recomputeAll() {
   const stats = buildCorpusStats(everyone.map((p) => p.profile));
   for (const u of users ?? []) await updateNiche(db, u.id, stats);
   const blocked = await loadBlockedPairs(db);
-  const rows: any[] = [];
+  const rows: ReturnType<typeof matchRows> = [];
   for (let i = 0; i < everyone.length; i++) {
     for (let j = i + 1; j < everyone.length; j++) {
       const a = everyone[i];

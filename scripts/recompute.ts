@@ -16,11 +16,12 @@ async function backfillCanonicalKeys() {
       .from("tracks")
       .select("id, name, track_artists(position, artists(name))")
       .is("canonical_key", null)
-      .limit(500);
+      .limit(500)
+      .returns<{ id: string; name: string; track_artists: { position: number; artists: { name: string } | null }[] | null }[]>();
     if (error) throw error;
     if (!data?.length) break;
-    for (const t of data as any[]) {
-      const main = [...(t.track_artists ?? [])].sort((a: any, b: any) => a.position - b.position)[0]?.artists?.name;
+    for (const t of data) {
+      const main = [...(t.track_artists ?? [])].sort((a, b) => a.position - b.position)[0]?.artists?.name;
       // Tracks with no artist get a title-only key so the loop always makes progress.
       const key = canonicalTrackKey(t.name, main ?? "");
       const { error: upErr } = await db.from("tracks").update({ canonical_key: key }).eq("id", t.id);

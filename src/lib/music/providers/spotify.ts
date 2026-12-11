@@ -30,11 +30,24 @@ function pickImage(images: { url: string; width?: number | null }[] | undefined,
   return (images[1] ?? images[0]).url;
 }
 
-function mapTrack(t: any): NormalizedTrack | null {
+/** The parts of a Spotify track object we read (playlist items can also be episodes or local files). */
+interface SpotifyTrack {
+  type?: string;
+  is_local?: boolean;
+  id?: string | null;
+  name?: string;
+  duration_ms?: number;
+  album?: { name?: string; images?: { url: string }[]; release_date?: string };
+  external_ids?: { isrc?: string };
+  external_urls?: { spotify?: string };
+  artists?: ({ id?: string | null; name?: string } | null)[];
+}
+
+function mapTrack(t: SpotifyTrack | null | undefined): NormalizedTrack | null {
   if (!t || t.type !== "track" || t.is_local || !t.id) return null;
   return {
     externalId: t.id,
-    name: t.name,
+    name: t.name ?? "Unknown",
     album: t.album?.name ?? null,
     albumArtUrl: pickImage(t.album?.images, "small"),
     durationMs: t.duration_ms ?? null,
@@ -42,8 +55,8 @@ function mapTrack(t: any): NormalizedTrack | null {
     isrc: t.external_ids?.isrc ?? null,
     url: t.external_urls?.spotify ?? null,
     artists: (t.artists ?? [])
-      .filter((a: any) => a?.id)
-      .map((a: any) => ({ externalId: a.id, name: a.name })),
+      .filter((a): a is { id: string; name?: string } => !!a?.id)
+      .map((a) => ({ externalId: a.id, name: a.name ?? "Unknown" })),
   };
 }
 

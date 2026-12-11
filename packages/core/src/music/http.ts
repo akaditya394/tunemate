@@ -4,6 +4,8 @@ export async function fetchJson(
   url: string,
   init: RequestInit = {},
   { retries = 2, timeoutMs = 15000 }: { retries?: number; timeoutMs?: number } = {},
+  // Raw JSON from third-party APIs: each provider describes the fields it reads where it reads them.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
 ): Promise<{ status: number; body: any }> {
   for (let attempt = 0; ; attempt++) {
     const res = await fetch(url, {
@@ -17,7 +19,7 @@ export async function fetchJson(
       continue;
     }
     const text = await res.text();
-    let body: any = null;
+    let body: unknown = null;
     try {
       body = text ? JSON.parse(text) : null;
     } catch {

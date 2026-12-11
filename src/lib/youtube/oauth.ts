@@ -46,11 +46,20 @@ async function tokenRequest(params: Record<string, string>) {
   });
   const body = await res.json().catch(() => null);
   if (!res.ok || !body?.access_token) {
-    const err = new Error(`Google token request failed (${res.status}): ${body?.error ?? "unknown"}`);
-    (err as any).oauthError = body?.error;
-    throw err;
+    throw new OAuthError(`Google token request failed (${res.status}): ${body?.error ?? "unknown"}`, body?.error);
   }
   return body as { access_token: string; refresh_token?: string; expires_in: number; scope?: string };
+}
+
+/** A failed token request, with Google's error code ("invalid_grant" means the grant was revoked or expired). */
+class OAuthError extends Error {
+  constructor(
+    message: string,
+    readonly oauthError: string | undefined,
+  ) {
+    super(message);
+    this.name = "OAuthError";
+  }
 }
 
 export function exchangeYouTubeCode(code: string, redirectUri: string) {
@@ -80,7 +89,7 @@ export async function getYouTubeAccessToken(userId: string): Promise<string | nu
     );
     return t.access_token;
   } catch (e) {
-    if ((e as any).oauthError === "invalid_grant") {
+    if (e instanceof OAuthError && e.oauthError === "invalid_grant") {
       // Revoked by the user or expired: ask them to reconnect instead of failing silently.
       await markExpired(userId, "youtube");
       return null;

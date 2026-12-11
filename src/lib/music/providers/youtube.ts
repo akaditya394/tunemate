@@ -105,6 +105,20 @@ function topicGenres(categories: string[] | undefined): string[] {
   return [...out];
 }
 
+/** The parts of a YouTube video resource we read. */
+interface YouTubeVideo {
+  id: string;
+  snippet?: {
+    title?: string;
+    description?: string;
+    channelTitle?: string;
+    publishedAt?: string;
+    thumbnails?: { default?: { url: string }; medium?: { url: string }; high?: { url: string } };
+  };
+  contentDetails?: { duration?: string };
+  topicDetails?: { topicCategories?: string[] };
+}
+
 export const youtubeProvider: MusicProvider = {
   platform: "youtube",
   label: "YouTube Music",
@@ -152,7 +166,7 @@ export const youtubeProvider: MusicProvider = {
     const ids = videoIds.slice(0, MAX_TRACKS);
 
     // 2. Video details in batches of 50.
-    const byId = new Map<string, any>();
+    const byId = new Map<string, YouTubeVideo>();
     for (let i = 0; i < ids.length; i += 50) {
       const batch = await yt("videos", {
         part: "snippet,contentDetails,topicDetails",
