@@ -1,5 +1,6 @@
 /** Taste: your musical DNA, from the same profile the matching uses (GET /api/v1/taste). */
 import { StyleSheet, View } from "react-native";
+import { writeBrief } from "@tunemate/core/taste/brief";
 import { useTaste } from "@/api/queries";
 import { Glass } from "@/ui/Glass";
 import { ProfileButton } from "@/ui/ProfileButton";
@@ -33,8 +34,10 @@ function Bars({ items }: { items: { name: string; share: number }[] }) {
 }
 
 export default function Taste() {
+  const t = useTheme();
   const q = useTaste();
   const p = q.data?.profile;
+  const brief = writeBrief(p);
   return (
     <Screen tabs kicker="Liner notes" title={["Musical", "DNA"]} standfirst="What your playlists say about you, worked out from every track in your crate." right={<ProfileButton />} refreshing={q.isRefetching} onRefresh={q.refetch}>
       {q.isPending ? (
@@ -53,6 +56,12 @@ export default function Taste() {
             <Text variant="standfirst" style={styles.mt8}>
               {p.personality.reason}
             </Text>
+            {brief && (
+              <View style={[styles.brief, { borderTopColor: t.c.line }]}>
+                <Text variant="kicker">Liner notes</Text>
+                <Text style={styles.mt8}>{brief}</Text>
+              </View>
+            )}
             <Text variant="label" style={styles.mt12}>
               {p.trackCount} tracks · {p.artistCount} artists · {p.playlistCount} {p.playlistCount === 1 ? "playlist" : "playlists"}
             </Text>
@@ -103,6 +112,7 @@ const styles = StyleSheet.create({
   card: { padding: 18, gap: 12 },
   mt8: { marginTop: 8 },
   mt12: { marginTop: 12 },
+  brief: { marginTop: 14, paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth },
   bar: { gap: 6 },
   barHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   track: { height: 6, borderRadius: 3, overflow: "hidden" },

@@ -1,5 +1,6 @@
 import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { NOSTALGIA_YEARS } from "@tunemate/core/taste/profile";
+import { writeBrief } from "@tunemate/core/taste/brief";
 import { CoverArt } from "@/components/Art";
 import { DnaShareButton } from "./DnaShareButton";
 import { Radar } from "./Charts";
@@ -55,6 +56,7 @@ function Meter({
 export function DnaSection({ p, shareable, no }: { p: TasteProfile; shareable: boolean; no?: string }) {
   if (p.version !== 2) return null;
   const { dna, personality } = p;
+  const brief = writeBrief(p);
   const showLanguages = p.languageCoverage >= LANGUAGE_MIN_COVERAGE && p.languageSpread.length > 0;
 
   return (
@@ -84,6 +86,12 @@ export function DnaSection({ p, shareable, no }: { p: TasteProfile; shareable: b
               {personality.name}
             </p>
             <p className="mt-4 max-w-md font-serif text-xl italic leading-snug">{personality.reason}</p>
+            {brief && (
+              <div className="mt-5 max-w-md border-t-[1.5px] border-ink/30 pt-4">
+                <p className="kicker">Liner notes</p>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink">{brief}</p>
+              </div>
+            )}
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {shareable ? (
                 <DnaShareButton name={personality.name} />
