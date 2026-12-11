@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { sendMessage } from "@/app/actions/social";
 import type { ChatMessage } from "@tunemate/core/api/people";
@@ -8,6 +8,9 @@ import { LinkPreviewCard } from "@/components/LinkPreviewCard";
 import { Icebreakers } from "@/components/Icebreakers";
 
 export type { ChatMessage };
+
+/** Messages shown before the server confirms them carry a temporary id with this prefix. */
+const PENDING = "pending:";
 
 const URL_SPLIT = /(https?:\/\/[^\s<>"]+)/g;
 
@@ -31,7 +34,6 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
   const bottomRef = useRef<HTMLDivElement>(null);
   const supabase = useMemo(() => createClient(), []);
 
@@ -57,17 +59,26 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length]);
 
-  function submit(e?: React.FormEvent) {
+  // Sending is optimistic: the message shows at once, marked as sending, and the server's copy replaces it.
+  // The song preview is fetched on the server, so it appears when the real message arrives.
+  async function submit(e?: React.FormEvent) {
     e?.preventDefault();
     const text = draft.trim();
-    if (!text || pending) return;
+    if (!text) return;
     setError(null);
-    start(async () => {
-      const r = await sendMessage(connectionId, text);
-      if (!r.ok) return setError(r.error);
-      setDraft("");
-      add(r.message as ChatMessage);
-    });
+    setDraft("");
+    const tempId = PENDING + crypto.randomUUID();
+    setMessages((prev) => [...prev, { id: tempId, connection_id: connectionId, sender_id: me, body: text, preview: null, created_at: new Date().toISOString() } as ChatMessage]);
+    const r = await sendMessage(connectionId, text).catch(() => ({ ok: false as const, error: "Couldn't send. Check your connection and try again." }));
+    if (!r.ok) {
+      setMessages((prev) => prev.filter((m) => m.id !== tempId));
+      setDraft((d) => d || text);
+      setError(r.error);
+      return;
+    }
+    const real = r.message as ChatMessage;
+    // Real-time may already have delivered the real message: then just drop the placeholder.
+    setMessages((prev) => (prev.some((m) => m.id === real.id) ? prev.filter((m) => m.id !== tempId) : prev.map((m) => (m.id === tempId ? real : m))));
   }
 
   return (
@@ -99,8 +110,8 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
                   <span className="rule-dashed flex-1 opacity-30" />
                 </div>
               )}
-              <div className={`flex animate-fade-up ${mine ? "justify-end" : "justify-start"}`} style={{ animationDuration: "0.35s" }}>
-                <div className={`flex max-w-[85%] flex-col sm:max-w-[72%] ${mine ? "items-end" : "items-start"}`}>
+              <div className={`flex animate-fade-up ${mine ? "justify-end" : "justify-start"}`} style={{ animationDuration: "0.35s" }} aria-busy={m.id.startsWith(PENDING) || undefined}>
+                <div className={`flex max-w-[85%] flex-col transition-opacity duration-200 sm:max-w-[72%] ${mine ? "items-end" : "items-start"} ${m.id.startsWith(PENDING) ? "opacity-60" : ""}`}>
                   {/* A message that is only a song link shows just the song card. */}
                   {!(m.preview && m.body.trim() === m.preview.url) && (
                     <div
@@ -116,6 +127,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
                     </div>
                   )}
                   {m.preview && <LinkPreviewCard preview={m.preview} mine={mine} />}
+                  {m.id.startsWith(PENDING) && <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">Sending…</span>}
                 </div>
               </div>
             </div>
@@ -143,7 +155,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
             aria-label="Message"
             className="max-h-32 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-ink outline-none placeholder:text-ink-faint"
           />
-          <button type="submit" disabled={pending || !draft.trim()} className="btn-primary h-10 w-10 shrink-0 rounded-full p-0 active:rotate-12" aria-label="Send" data-tip="Send">
+          <button type="submit" disabled={!draft.trim()} className="btn-primary h-10 w-10 shrink-0 rounded-full p-0 active:rotate-12" aria-label="Send" data-tip="Send">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
               <path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" />
             </svg>

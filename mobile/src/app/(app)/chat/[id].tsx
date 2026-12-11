@@ -11,6 +11,7 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextIn
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MESSAGE_MAX, checkMessage, type Chat, type ChatMessage } from "@tunemate/core/api/people";
 import { ago } from "@tunemate/core/format";
+import { ApiError } from "@/api/client";
 import { useSendIcebreaker, useSendMessage } from "@/api/mutations";
 import { useChat, useIcebreakers } from "@/api/queries";
 import { supabase } from "@/lib/supabase";
@@ -23,6 +24,10 @@ import { Sheet } from "@/ui/Sheet";
 import { ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { font, useTheme } from "@/ui/theme";
+
+/** Messages shown before the server confirms them carry a temporary id with this prefix. */
+const PENDING = "pending:";
+let pendingSeq = 0;
 
 function useLiveMessages(connectionId: string) {
   const qc = useQueryClient();
@@ -37,14 +42,14 @@ function useLiveMessages(connectionId: string) {
       supabase.removeChannel(channel);
     };
   }, [qc, connectionId]);
-  return (m: ChatMessage) => qc.setQueryData<Chat>(["chat", connectionId], (c) => (c && !c.messages.some((x) => x.id === m.id) ? { ...c, messages: [...c.messages, m] } : c));
 }
 
 function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
   const t = useTheme();
   const p = m.preview;
+  const sending = m.id.startsWith(PENDING);
   return (
-    <View style={[styles.bubbleWrap, mine ? styles.right : styles.left]}>
+    <View style={[styles.bubbleWrap, mine ? styles.right : styles.left, sending && styles.sending]} accessibilityState={{ busy: sending }}>
       <View style={[styles.bubble, { borderRadius: t.radii.card + 6 }, mine ? { backgroundColor: t.c.red } : surface("raised", t)]}>
         <Text tone={mine ? "cream" : "ink"} selectable>
           {m.body}
@@ -69,7 +74,7 @@ function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
         )}
       </View>
       <Text variant="label" size={9} tone="faint" style={mine ? styles.timeRight : undefined}>
-        {ago(m.created_at)}
+        {sending ? "Sending…" : ago(m.created_at)}
       </Text>
     </View>
   );
@@ -129,7 +134,8 @@ export default function ChatScreen() {
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useChat(id);
-  const add = useLiveMessages(id);
+  useLiveMessages(id);
+  const qc = useQueryClient();
   const send = useSendMessage();
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -138,15 +144,29 @@ export default function ChatScreen() {
   // Newest at the bottom, rendered inverted so the list opens there and grows upward.
   const rows = useMemo(() => [...(chat?.messages ?? [])].reverse(), [chat?.messages]);
 
+  // Sending is optimistic: the message shows at once, marked as sending, and the server's copy replaces it.
+  // The song preview is fetched on the server, so it appears when the real message arrives.
   async function submit() {
     const problem = checkMessage(draft);
     if (problem) return setError(problem);
+    const text = draft.trim();
     setError(null);
+    setDraft("");
+    const tempId = `${PENDING}${++pendingSeq}`;
+    const key = ["chat", id];
+    const temp = { id: tempId, connection_id: id, sender_id: chat!.me, body: text, preview: null, created_at: new Date().toISOString() } as ChatMessage;
+    qc.setQueryData<Chat>(key, (c) => (c ? { ...c, messages: [...c.messages, temp] } : c));
     try {
-      const r = await send.mutateAsync({ connectionId: id, body: draft.trim() });
-      if (r.ok) add(r.message);
-      setDraft("");
+      const r = await send.mutateAsync({ connectionId: id, body: text });
+      if (!r.ok) throw new ApiError(r.error, 400);
+      const real = r.message;
+      // Real-time may already have delivered the real message: then just drop the placeholder.
+      qc.setQueryData<Chat>(key, (c) =>
+        c ? { ...c, messages: c.messages.some((x) => x.id === real.id) ? c.messages.filter((x) => x.id !== tempId) : c.messages.map((x) => (x.id === tempId ? real : x)) } : c,
+      );
     } catch (e) {
+      qc.setQueryData<Chat>(key, (c) => (c ? { ...c, messages: c.messages.filter((x) => x.id !== tempId) } : c));
+      setDraft((d) => d || text);
       setError(errorMessage(e));
     }
   }
@@ -224,7 +244,7 @@ export default function ChatScreen() {
               accessibilityLabel="Message"
               style={[styles.input, surface("panel", t), { color: t.c.ink, fontFamily: font("sans"), borderRadius: t.radii.card + 6 }]}
             />
-            <Button label="Send" loading={send.isPending} disabled={!draft.trim()} onPress={submit} style={styles.send} />
+            <Button label="Send" disabled={!draft.trim() || !chat} onPress={submit} style={styles.send} />
           </View>
         </View>
       )}
@@ -234,6 +254,7 @@ export default function ChatScreen() {
 }
 
 const styles = StyleSheet.create({
+  sending: { opacity: 0.6 },
   fill: { flex: 1 },
   flex: { flex: 1, gap: 2 },
   pad: { padding: 20 },

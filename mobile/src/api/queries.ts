@@ -1,5 +1,6 @@
 /** TanStack Query hooks over /api/v1. Query keys mirror the endpoint paths. */
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect } from "react";
 import type { CommunityHub, LibrarySong, MixtapeDetail, Mixtapes, Result, Sendable } from "@tunemate/core/api/community";
 import type { Chat, IcebreakersResult, Inbox, MatchSort, Member, People } from "@tunemate/core/api/people";
 import type { Crate, Me, Taste } from "@tunemate/core/api/v1";
@@ -40,3 +41,19 @@ export const useLibrary = (q: string) =>
     placeholderData: (prev) => prev,
     staleTime: 60_000,
   });
+
+/**
+ * Loads every tab's data in the background once the signed-in app opens, so the first visit to each tab
+ * shows content at once instead of a loading state. Uses the same keys as the hooks above, so a tab that is
+ * already open shares the request. Failures are ignored here: the tab shows its own error if it still fails.
+ */
+export function usePrefetchTabs() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    void qc.prefetchQuery({ queryKey: keys.people("score"), queryFn: () => get<People>("/people?sort=score") });
+    void qc.prefetchQuery({ queryKey: keys.hub, queryFn: () => get<CommunityHub>("/community") });
+    void qc.prefetchQuery({ queryKey: keys.crate, queryFn: () => get<Crate>("/playlists") });
+    void qc.prefetchQuery({ queryKey: keys.taste, queryFn: () => get<Taste>("/taste") });
+    void qc.prefetchQuery({ queryKey: keys.inbox, queryFn: () => get<Inbox>("/connections") });
+  }, [qc]);
+}

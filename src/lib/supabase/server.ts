@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 
 /** Supabase client acting as the signed-in user (RLS applies). */
@@ -21,12 +22,15 @@ export async function createClient() {
   });
 }
 
-/** Returns the signed-in user and a user-scoped client, or redirects to /login. */
-export async function requireUser() {
+/**
+ * Returns the signed-in user and a user-scoped client, or redirects to /login. Cached for the length of one
+ * request, so the layout and the page share a single sign-in check instead of asking Supabase twice.
+ */
+export const requireUser = cache(async function requireUser() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
   return { supabase, user };
-}
+});
