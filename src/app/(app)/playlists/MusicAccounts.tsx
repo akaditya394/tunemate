@@ -1,5 +1,6 @@
 "use client";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { AccountStatus } from "@/lib/music/accounts";
@@ -29,6 +30,12 @@ function ago(iso: string | null) {
   const h = Math.round(mins / 60);
   if (h < 48) return `${h} h ago`;
   return new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+}
+
+/** Relative times depend on the visitor's clock, so they appear once the page is live in the browser. */
+function SyncedAgo({ iso }: { iso: string | null }) {
+  const hydrated = useHydrated();
+  return <span>{hydrated ? ago(iso) : ""}</span>;
 }
 
 export function MusicAccounts({ accounts, counts }: { accounts: AccountStatus[]; counts: Record<string, number> }) {
@@ -121,7 +128,7 @@ function PlatformCard({ account, count }: { account: AccountStatus; count: numbe
             {account.connected && (
               <>
                 <br />
-                synced {ago(account.lastSyncedAt)}
+                synced <SyncedAgo iso={account.lastSyncedAt} />
               </>
             )}
           </p>

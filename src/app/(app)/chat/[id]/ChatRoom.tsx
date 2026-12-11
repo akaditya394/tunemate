@@ -6,6 +6,7 @@ import { sendMessage } from "@/app/actions/social";
 import type { ChatMessage } from "@tunemate/core/api/people";
 import { LinkPreviewCard } from "@/components/LinkPreviewCard";
 import { Icebreakers } from "@/components/Icebreakers";
+import { LocalTime } from "@/components/LocalTime";
 
 export type { ChatMessage };
 
@@ -106,7 +107,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
               {showTime && (
                 <div className="my-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted first:mt-2">
                   <span className="rule-dashed flex-1 opacity-30" />
-                  {new Date(m.created_at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+                  <LocalTime iso={m.created_at} options={{ month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }} />
                   <span className="rule-dashed flex-1 opacity-30" />
                 </div>
               )}
