@@ -72,6 +72,41 @@ export interface AccountStatus {
   lastSyncedAt: string | null;
 }
 
+/** One of the member's own playlists on a connected account, for the picker. */
+export interface PickablePlaylist {
+  id: string;
+  title: string;
+  coverUrl: string | null;
+  trackCount: number | null;
+  note: string | null;
+  /** Already in the crate. */
+  imported: boolean;
+}
+
+/** GET /api/v1/music/youtube/playlists */
+export interface AccountPlaylists {
+  playlists: PickablePlaylist[];
+  /** How many more playlists fit in the crate. */
+  room: number;
+}
+
+/** POST /api/v1/music/youtube/import */
+export interface ImportFromAccountInput {
+  ids: string[];
+}
+export type { ImportOutcome } from "../music/batch-import";
+
+/** POST /api/v1/music/youtube/connect: where the app sends the member to sign in with Google. */
+export interface ConnectStart {
+  url: string;
+}
+
+/** POST /api/v1/music/youtube/complete: the app hands back what Google returned. */
+export interface ConnectCompleteInput {
+  code: string;
+  state: string;
+}
+
 /** GET /api/v1/playlists */
 export interface Crate {
   playlists: PlaylistSummary[];

@@ -19,6 +19,9 @@ const MUSIC_MESSAGES: Record<string, { tone: "ok" | "err"; text: string }> = {
   "youtube-unavailable": { tone: "err", text: "YouTube sign-in isn't switched on yet. Pasting playlist links still works." },
 };
 
+// Importing from a connected account runs here as a server action: a few playlists per call, each fetched then matched.
+export const maxDuration = 60;
+
 export default async function PlaylistsPage({ searchParams }: { searchParams: Promise<{ spotify?: string; music?: string }> }) {
   const { spotify, music } = await searchParams;
   const { playlists, spotifyLinked, accounts } = await getCrate(await requireUser());

@@ -13,7 +13,8 @@ export const LIMITS = {
   message: [{ max: 30, seconds: 60 }, { max: 600, seconds: 86_400 }],
   connect: [{ max: 30, seconds: 3600 }, { max: 100, seconds: 86_400 }],
   report: [{ max: 10, seconds: 3600 }],
-  import: [{ max: 20, seconds: 3600 }],
+  // A big crate imports a few playlists per request (see core/music/batch-import): 50 playlists is 17 requests.
+  import: [{ max: 40, seconds: 3600 }],
   mixtape: [{ max: 10, seconds: 3600 }],
   post: [{ max: 20, seconds: 600 }],
   react: [{ max: 120, seconds: 60 }],

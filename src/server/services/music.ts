@@ -10,7 +10,8 @@ import { deleteAccount, loadAccount, markSynced, type AccountPlatform } from "@/
 import { listMyYouTubePlaylists } from "@/lib/music/providers/youtube";
 import { revokeYouTubeToken } from "@/lib/youtube/oauth";
 
-const MAX_PLAYLISTS = 25;
+import { MAX_PLAYLISTS } from "@tunemate/core/api/rules";
+import type { ImportOutcome, PickablePlaylist } from "@tunemate/core/api/v1";
 const MAX_PER_IMPORT = 10;
 
 type Result<T = undefined> = { ok: true; data?: T; message?: string } | { ok: false; error: string; reconnect?: boolean };
@@ -52,14 +53,7 @@ export async function disconnectMusicAccount(ctx: Ctx, platformRaw: string): Pro
 // Picking playlists from an account
 // ---------------------------------------------------------------------------
 
-export interface PickablePlaylist {
-  id: string;
-  title: string;
-  coverUrl: string | null;
-  trackCount: number | null;
-  note: string | null;
-  imported: boolean;
-}
+export type { PickablePlaylist };
 
 export async function listAccountPlaylists(ctx: Ctx, platformRaw: string): Promise<Result<PickablePlaylist[]>> {
   const { supabase, user } = ctx;
@@ -80,12 +74,7 @@ export async function listAccountPlaylists(ctx: Ctx, platformRaw: string): Promi
   }
 }
 
-export interface ImportOutcome {
-  id: string;
-  ok: boolean;
-  message?: string;
-  playlistId?: string;
-}
+export type { ImportOutcome };
 
 export async function importFromAccount(ctx: Ctx, platformRaw: string, ids: string[]): Promise<Result<ImportOutcome[]>> {
   const slow = await overLimit(ctx.user.id, "import");

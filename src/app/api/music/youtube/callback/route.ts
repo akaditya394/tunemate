@@ -1,11 +1,26 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { saveAccount } from "@/lib/music/accounts";
-import { exchangeYouTubeCode, YOUTUBE_SCOPE, youtubeChannelName, youtubeRedirectUri } from "@/lib/youtube/oauth";
+import { finishYouTubeConnect, isAppState, readAppState, youtubeRedirectUri } from "@/lib/youtube/oauth";
 import { redirectTo } from "@/lib/redirect";
 
 export async function GET(request: NextRequest) {
   const params = request.nextUrl.searchParams;
+  const state = params.get("state");
+
+  // Started in the Android app: hand Google's answer back to it untouched. The app finishes the connection
+  // with its own session (/api/v1/music/youtube/complete), where the state is checked against that member.
+  if (isAppState(state)) {
+    const app = readAppState(state);
+    if (!app) return redirectTo(request, "/playlists?music=youtube-error");
+    const back = new URL(app.returnTo);
+    if (params.get("error")) back.searchParams.set("error", "cancelled");
+    else {
+      back.searchParams.set("code", params.get("code") ?? "");
+      back.searchParams.set("state", state);
+    }
+    return NextResponse.redirect(back.toString());
+  }
+
   const expected = request.cookies.get("tm_yt_state")?.value;
   const back = (status: string) => {
     const res = redirectTo(request, `/playlists?music=${status}`);
@@ -16,7 +31,6 @@ export async function GET(request: NextRequest) {
   // User pressed "Cancel" on Google's screen.
   if (params.get("error")) return back("youtube-cancelled");
   const code = params.get("code");
-  const state = params.get("state");
   if (!code || !state || !expected || state !== expected) return back("youtube-error");
 
   const supabase = await createClient();
@@ -26,17 +40,8 @@ export async function GET(request: NextRequest) {
   if (!user) return redirectTo(request, "/login");
 
   try {
-    const t = await exchangeYouTubeCode(code, youtubeRedirectUri(request.nextUrl.origin));
-    // Google lets people untick scopes; without read access there's nothing to do.
-    if (t.scope && !t.scope.split(" ").includes(YOUTUBE_SCOPE)) return back("youtube-no-scope");
-    const label = await youtubeChannelName(t.access_token);
-    await saveAccount(
-      user.id,
-      "youtube",
-      { accessToken: t.access_token, refreshToken: t.refresh_token ?? null },
-      { expiresAt: new Date(Date.now() + t.expires_in * 1000), scope: t.scope ?? YOUTUBE_SCOPE, accountLabel: label },
-    );
-    return back("youtube-connected");
+    const status = await finishYouTubeConnect(user.id, code, youtubeRedirectUri(request.nextUrl.origin));
+    return back(status === "connected" ? "youtube-connected" : "youtube-no-scope");
   } catch (e) {
     console.error("youtube oauth callback failed", e);
     return back("youtube-error");

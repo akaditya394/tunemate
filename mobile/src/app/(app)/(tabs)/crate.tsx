@@ -1,4 +1,4 @@
-/** Crate: add playlists by link, and show, hide, refresh or remove them (GET/POST /api/v1/playlists). */
+/** Crate: connect YouTube Music or add playlists by link, and show, hide, refresh or remove them (GET/POST /api/v1/playlists). */
 import { Image } from "expo-image";
 import * as Linking from "expo-linking";
 import { useState } from "react";
@@ -15,6 +15,7 @@ import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
+import { YouTubeAccount } from "@/ui/YouTubeAccount";
 
 const PLATFORM: Record<Platform, string> = { spotify: "Spotify", youtube: "YouTube Music", apple: "Apple Music", demo: "Demo" };
 
@@ -171,8 +172,11 @@ export default function Crate() {
   const q = useCrate();
   const lists = q.data?.playlists ?? [];
   const total = lists.reduce((n, p) => n + p.track_count, 0);
+  // Only when it can do something: account sign-in switched on, or an account already linked.
+  const youtube = q.data?.accounts.find((a) => a.platform === "youtube" && (a.available || a.connected));
   return (
     <Screen tabs kicker="Your playlists" title={["The", "crate"]} standfirst="Everything in here shapes your liner notes and who you match with." right={<ProfileButton />} refreshing={q.isRefetching} onRefresh={q.refetch}>
+      {youtube && <YouTubeAccount account={youtube} />}
       <AddForm />
       {q.isPending ? (
         <Loading />

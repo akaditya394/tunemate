@@ -11,6 +11,8 @@ import {
   refreshPlatform,
   type PickablePlaylist,
 } from "@/app/actions/music";
+import { MAX_PLAYLISTS } from "@tunemate/core/api/rules";
+import { describeBatch, importInBatches } from "@tunemate/core/music/batch-import";
 
 const META = {
   youtube: {
@@ -20,7 +22,6 @@ const META = {
   },
 } as const;
 
-const PICK_LIMIT = 10;
 
 function ago(iso: string | null) {
   if (!iso) return "never";
@@ -46,14 +47,14 @@ export function MusicAccounts({ accounts, counts }: { accounts: AccountStatus[];
       </h2>
       <div className="grid gap-4">
         {accounts.map((a) => (
-          <PlatformCard key={a.platform} account={a} count={counts[a.platform] ?? 0} />
+          <PlatformCard key={a.platform} account={a} count={counts[a.platform] ?? 0} room={MAX_PLAYLISTS - Object.values(counts).reduce((n, c) => n + c, 0)} />
         ))}
       </div>
     </section>
   );
 }
 
-function PlatformCard({ account, count }: { account: AccountStatus; count: number }) {
+function PlatformCard({ account, count, room }: { account: AccountStatus; count: number; room: number }) {
   const meta = META[account.platform];
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -170,6 +171,7 @@ function PlatformCard({ account, count }: { account: AccountStatus; count: numbe
           <Picker
             platform={account.platform}
             items={picker}
+            room={room}
             onClose={() => setPicker(null)}
             onDone={(msg) => {
               setPicker(null);
@@ -186,42 +188,47 @@ function PlatformCard({ account, count }: { account: AccountStatus; count: numbe
 function Picker({
   platform,
   items,
+  room,
   onClose,
   onDone,
 }: {
   platform: "youtube";
   items: PickablePlaylist[];
+  /** How many more playlists fit in the crate. */
+  room: number;
   onClose: () => void;
   onDone: (msg: { tone: "ok" | "err"; text: string }) => void;
 }) {
   const [chosen, setChosen] = useState<Set<string>>(new Set());
-  const [pending, start] = useTransition();
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const fresh = items.filter((i) => !i.imported);
+  const limit = Math.max(0, room);
 
   const toggle = (id: string) =>
     setChosen((s) => {
       const n = new Set(s);
       if (n.has(id)) n.delete(id);
-      else if (n.size < PICK_LIMIT) n.add(id);
+      else if (n.size < limit) n.add(id);
       return n;
     });
+  const allChosen = chosen.size > 0 && chosen.size === Math.min(fresh.length, limit);
+  const selectAll = () => setChosen(allChosen ? new Set() : new Set(fresh.slice(0, limit).map((p) => p.id)));
 
-  const submit = () =>
-    start(async () => {
-      setError(null);
-      const r = await importFromAccount(platform, [...chosen]);
-      if (!r.ok) return setError(r.error);
-      const done = (r.data ?? []).filter((o) => o.ok).length;
-      const failed = (r.data ?? []).filter((o) => !o.ok);
-      if (!done) return setError(failed[0]?.message ?? "Nothing was imported.");
-      onDone({
-        tone: failed.length ? "err" : "ok",
-        text: failed.length
-          ? `Imported ${done}. ${failed.length} didn't work: ${failed[0].message}`
-          : `Imported ${done} playlist${done === 1 ? "" : "s"}. Your DNA and matches are updated.`,
-      });
-    });
+  async function submit() {
+    if (busy || !chosen.size) return;
+    setBusy(true);
+    setError(null);
+    const ids = [...chosen];
+    const summary = await importInBatches(ids, (batch) => importFromAccount(platform, batch), (done, total) => setProgress({ done, total }));
+    setBusy(false);
+    setProgress(null);
+    const msg = describeBatch(summary, ids.length);
+    // Nothing landed: stay open so they can try again with the same picks.
+    if (!summary.imported) return setError(msg.text);
+    onDone(msg);
+  }
 
   if (!items.length) {
     return (
@@ -236,12 +243,17 @@ function Picker({
 
   return (
     <div className="border-t-[1.5px] border-dashed border-ink pt-3">
-      <div className="mb-2 flex items-baseline justify-between gap-3">
-        <p className="label">Pick up to {PICK_LIMIT}</p>
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
+        <p className="label">{limit ? `Room for ${limit} more in your crate` : `Your crate is full (${MAX_PLAYLISTS} playlists)`}</p>
         <p className="font-mono text-[11px] text-ink-muted">
           {chosen.size} chosen · {fresh.length} new
         </p>
       </div>
+      {fresh.length > 1 && limit > 0 && (
+        <button type="button" onClick={selectAll} disabled={busy} className="btn-ghost btn-sm mb-2">
+          {allChosen ? "Clear selection" : fresh.length > limit ? `Select first ${limit}` : `Select all ${fresh.length} new`}
+        </button>
+      )}
       <ul className="max-h-72 space-y-1 overflow-y-auto pr-1">
         {items.map((p) => (
           <li key={p.id}>
@@ -251,7 +263,7 @@ function Picker({
               <input
                 type="checkbox"
                 className="h-4 w-4 accent-ink"
-                disabled={p.imported || pending || (!chosen.has(p.id) && chosen.size >= PICK_LIMIT)}
+                disabled={p.imported || busy || (!chosen.has(p.id) && chosen.size >= limit)}
                 checked={p.imported || chosen.has(p.id)}
                 onChange={() => toggle(p.id)}
               />
@@ -273,13 +285,17 @@ function Picker({
       </ul>
       {error && <p className="note-err mt-2">{error}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button type="button" onClick={submit} disabled={!chosen.size || pending} className="btn-primary btn-sm">
-          {pending ? "Importing…" : `Import ${chosen.size || ""}`.trim()}
+        <button type="button" onClick={submit} disabled={!chosen.size || busy} className="btn-primary btn-sm">
+          {busy ? "Importing…" : `Import ${chosen.size || ""}`.trim()}
         </button>
-        <button type="button" onClick={onClose} disabled={pending} className="btn-ghost btn-sm">
+        <button type="button" onClick={onClose} disabled={busy} className="btn-ghost btn-sm">
           Cancel
         </button>
-        {pending && <span className="font-hand text-lg text-riso-blue">pulling tracks, this can take a minute…</span>}
+        {progress && (
+          <span className="font-hand text-lg text-riso-blue" aria-live="polite">
+            {progress.done} of {progress.total} done, keep this page open…
+          </span>
+        )}
       </div>
     </div>
   );

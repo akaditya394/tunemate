@@ -15,7 +15,7 @@ describe("playlist paste rules", () => {
     expect(checkPlaylistPaste("   ", 0)).toMatch(/at least one/);
     expect(checkPlaylistPaste("my favourite songs", 0)).toMatch(/doesn't look like/);
     expect(checkPlaylistPaste(Array.from({ length: 6 }, (_, i) => `https://a.com/p/${i}`).join(" "), 0)).toMatch(/up to 5/);
-    expect(checkPlaylistPaste("https://a.com/p/1", MAX_PLAYLISTS)).toMatch(/up to 25 playlists/);
+    expect(checkPlaylistPaste("https://a.com/p/1", MAX_PLAYLISTS)).toMatch(new RegExp(`up to ${MAX_PLAYLISTS} playlists`));
     expect(checkPlaylistPaste("https://a.com/p/1", 3)).toBeNull();
   });
 });

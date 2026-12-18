@@ -4,7 +4,7 @@
  */
 import type { ProfileInput } from "./v1";
 
-export const MAX_PLAYLISTS = 25;
+export const MAX_PLAYLISTS = 50;
 export const MAX_LINKS_PER_SUBMIT = 5;
 
 /** Pull link-like tokens out of pasted text, so stray words around a link don't each become an error. */
