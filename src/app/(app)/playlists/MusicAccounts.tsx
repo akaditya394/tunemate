@@ -89,8 +89,32 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
 
   const refresh = () =>
     act(async () => {
-      const r = await refreshPlatform(account.platform);
-      setNote(r.ok ? { tone: "ok", text: r.message ?? "Refreshed." } : { tone: "err", text: r.error });
+      // A big crate refreshes over several calls, oldest playlists first; each call stops before the time limit.
+      const since = new Date().toISOString();
+      let refreshed = 0;
+      let failed = 0;
+      for (;;) {
+        const r = await refreshPlatform(account.platform, since);
+        if (!r.ok) {
+          setNote({ tone: "err", text: refreshed ? `Refreshed ${refreshed}, then stopped: ${r.error}` : r.error });
+          break;
+        }
+        refreshed += r.data?.refreshed ?? 0;
+        // Failed playlists stay oldest, so every round retries them: the latest round's count is the true one.
+        failed = r.data?.failed ?? 0;
+        const remaining = r.data?.remaining ?? 0;
+        // Stop when done, or when a round got nowhere (everything left failed).
+        if (!remaining || !r.data?.refreshed) {
+          setNote({
+            tone: failed ? "err" : "ok",
+            text: refreshed
+              ? `Refreshed ${refreshed} playlist${refreshed === 1 ? "" : "s"}${failed ? `, ${failed} couldn't be reached` : ""}.`
+              : (r.message ?? "Nothing to refresh yet."),
+          });
+          break;
+        }
+        setNote({ tone: "ok", text: `Refreshed ${refreshed} so far, ${remaining} to go. Keep this page open…` });
+      }
       router.refresh();
     });
 
@@ -276,7 +300,7 @@ function Picker({
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold">{p.title}</span>
                 <span className="block truncate font-mono text-[11px] text-ink-muted">
-                  {p.imported ? "already in your crate" : [p.trackCount != null ? `${p.trackCount} tracks` : null, p.note].filter(Boolean).join(" · ")}
+                  {p.imported ? "already in your crate" : [p.trackCount != null ? `${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : null, p.note].filter(Boolean).join(" · ")}
                 </span>
               </span>
             </label>

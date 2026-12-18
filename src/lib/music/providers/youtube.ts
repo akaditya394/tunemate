@@ -142,7 +142,7 @@ export const youtubeProvider: MusicProvider = {
 
   async fetchPlaylist(id, ctx): Promise<NormalizedPlaylist> {
     const token = ctx.userId ? await getYouTubeAccessToken(ctx.userId).catch(() => null) : null;
-    const meta = await yt("playlists", { part: "snippet,contentDetails", id }, token);
+    const meta = await yt("playlists", { part: "snippet,contentDetails,status", id }, token);
     const pl = meta?.items?.[0];
     if (!pl) throw new ProviderError("NOT_FOUND", "YouTube couldn't find that playlist. Is it public or unlisted?");
 
@@ -222,6 +222,7 @@ export const youtubeProvider: MusicProvider = {
       ownerName: pl.snippet?.channelTitle ? cleanYouTubeChannel(pl.snippet.channelTitle) : null,
       tracks,
       totalTracks: pl.contentDetails?.itemCount ?? tracks.length,
+      isPrivate: pl.status?.privacyStatus === "private",
     };
   },
 };

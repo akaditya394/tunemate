@@ -198,7 +198,7 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
           <Pressable
             key={p.id}
             accessibilityRole="checkbox"
-            accessibilityLabel={`${p.title}${p.trackCount != null ? `, ${p.trackCount} tracks` : ""}${p.imported ? ", already in your crate" : ""}`}
+            accessibilityLabel={`${p.title}${p.trackCount != null ? `, ${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : ""}${p.imported ? ", already in your crate" : ""}`}
             accessibilityState={{ checked: on, disabled: off }}
             disabled={off}
             onPress={() => toggle(p.id)}
@@ -221,7 +221,7 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
                 {p.title}
               </Text>
               <Text variant="small" tone="muted" numberOfLines={1}>
-                {p.imported ? "Already in your crate" : [p.trackCount != null ? `${p.trackCount} tracks` : null, p.note].filter(Boolean).join(" · ")}
+                {p.imported ? "Already in your crate" : [p.trackCount != null ? `${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : null, p.note].filter(Boolean).join(" · ")}
               </Text>
             </View>
           </Pressable>

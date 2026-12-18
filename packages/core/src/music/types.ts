@@ -39,6 +39,8 @@ export interface NormalizedPlaylist {
   tracks: NormalizedTrack[];
   /** Total tracks on the platform (may exceed `tracks.length` if we capped the import). */
   totalTracks: number;
+  /** Private on the platform (only reachable through the owner's connected account). */
+  isPrivate?: boolean;
 }
 
 export interface ArtistDetails {

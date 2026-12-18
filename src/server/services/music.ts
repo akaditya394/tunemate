@@ -111,18 +111,40 @@ export async function importFromAccount(ctx: Ctx, platformRaw: string, ids: stri
   return { ok: true, data: outcomes };
 }
 
-/** Re-sync every playlist from this platform (picked ones via the account, pasted ones via their link). */
-export async function refreshPlatform(ctx: Ctx, platformRaw: string): Promise<Result<{ refreshed: number; failed: number }>> {
+/** Stop starting new playlists after this long, so a call ends well inside the 60-second limit. */
+const REFRESH_BUDGET_MS = 35_000;
+
+/**
+ * Re-sync this platform's playlists (picked ones via the account, pasted ones via their link), oldest first.
+ * A big crate takes several calls: each works until its time budget runs out and reports how many are
+ * left. `since` is when the run began: playlists fetched after it are already done.
+ */
+export async function refreshPlatform(
+  ctx: Ctx,
+  platformRaw: string,
+  since?: string,
+): Promise<Result<{ refreshed: number; failed: number; remaining: number }>> {
   const slow = await overLimit(ctx.user.id, "import");
   if (slow) return { ok: false, error: slow };
   const { supabase, user } = ctx;
   const platform = platformOf(platformRaw);
-  const { data: rows } = await supabase.from("playlists").select("id, url, external_id, source").eq("user_id", user.id).eq("platform", platform);
-  if (!rows?.length) return { ok: true, data: { refreshed: 0, failed: 0 }, message: "Nothing to refresh yet." };
+  const runStart = since && !Number.isNaN(Date.parse(since)) ? new Date(since).toISOString() : new Date().toISOString();
+  const { data: rows } = await supabase
+    .from("playlists")
+    .select("id, url, external_id, source")
+    .eq("user_id", user.id)
+    .eq("platform", platform)
+    .lt("fetched_at", runStart)
+    .order("fetched_at", { ascending: true });
+  if (!rows?.length) return { ok: true, data: { refreshed: 0, failed: 0, remaining: 0 }, message: since ? "All refreshed." : "Nothing to refresh yet." };
+  const started = Date.now();
   let refreshed = 0;
   let failed = 0;
+  let attempted = 0;
   let lastError: string | null = null;
   for (const r of rows) {
+    if (attempted > 0 && Date.now() - started > REFRESH_BUDGET_MS) break;
+    attempted++;
     try {
       if (r.source === "account") await importAccountPlaylist(user.id, platform, r.external_id);
       else await importPlaylistFromUrl(user.id, r.url);
@@ -134,6 +156,7 @@ export async function refreshPlatform(ctx: Ctx, platformRaw: string): Promise<Re
       if (f.reconnect) return { ok: false, error: f.error, reconnect: true };
     }
   }
+  const remaining = rows.length - attempted;
   if (refreshed) {
     await markSynced(user.id, platform);
     await recomputeForUser(user.id);
@@ -141,7 +164,11 @@ export async function refreshPlatform(ctx: Ctx, platformRaw: string): Promise<Re
   }
   return failed && !refreshed
     ? { ok: false, error: lastError ?? "Couldn't refresh your playlists." }
-    : { ok: true, data: { refreshed, failed }, message: failed ? `Refreshed ${refreshed}, ${failed} couldn't be reached.` : `Refreshed ${refreshed} playlist${refreshed === 1 ? "" : "s"}.` };
+    : {
+        ok: true,
+        data: { refreshed, failed, remaining },
+        message: failed ? `Refreshed ${refreshed}, ${failed} couldn't be reached.` : `Refreshed ${refreshed} playlist${refreshed === 1 ? "" : "s"}.`,
+      };
 }
 
 // ---------------------------------------------------------------------------

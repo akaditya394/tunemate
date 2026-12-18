@@ -56,6 +56,11 @@ export async function savePlaylist(
 ): Promise<string> {
   const platform = pl.platform;
   const provider = getProvider(platform);
+  // A playlist that's private on the platform starts out hidden from other members. Only on its first import:
+  // after that, hiding or showing it is the member's own choice and a refresh mustn't undo it.
+  const startHidden =
+    pl.isPrivate &&
+    !(await db.from("playlists").select("id").eq("user_id", userId).eq("platform", platform).eq("external_id", pl.externalId).maybeSingle()).data;
 
   // 1. Unique artists with any inline genres.
   const artistMap = new Map<string, { name: string; genres: Set<string>; imageUrl: string | null }>();
@@ -167,6 +172,7 @@ export async function savePlaylist(
         track_count: pl.totalTracks,
         fetched_at: now,
         ...(opts.source ? { source: opts.source } : {}),
+        ...(startHidden ? { hidden: true } : {}),
       },
       { onConflict: "user_id,platform,external_id" },
     )
