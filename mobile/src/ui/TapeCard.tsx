@@ -27,7 +27,7 @@ export function TapeCard({ id, title, theme, from, covers, badge, footer }: Prop
       style={({ pressed }) => [styles.card, { backgroundColor: ink.bg, borderRadius: t.radii.card, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }, pressed && styles.pressed]}
     >
       <View style={[styles.label, { backgroundColor: t.c.cream, borderRadius: 6 }]}>
-        <Text variant="label" size={9} weight={700} style={{ color: t.c.vinyl, opacity: 0.6 }}>
+        <Text variant="label" size={13} weight={700} style={{ color: t.c.vinyl, opacity: 0.6 }}>
           {ink.emoji} {ink.label}
         </Text>
         <Text variant="hand" size={34} weight={700} style={{ color: t.c.vinyl }} numberOfLines={2}>
@@ -59,10 +59,10 @@ export function TapeCard({ id, title, theme, from, covers, badge, footer }: Prop
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 12, gap: 10, borderWidth: 1.5 },
+  card: { padding: 12, gap: 10, borderWidth: 1 },
   pressed: { opacity: 0.85 },
   label: { padding: 14, gap: 6 },
   covers: { flexDirection: "row", gap: 4, flexWrap: "wrap" },
   foot: { gap: 2, paddingHorizontal: 4 },
-  badge: { position: "absolute", right: 10, top: 10, transform: [{ rotate: "6deg" }], borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  badge: { position: "absolute", right: 10, top: 10, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
 });

@@ -56,7 +56,7 @@ function RecipientPanel({ id, creatorName, saved, response }: { id: string; crea
     <Glass style={styles.panel}>
       <View style={styles.between}>
         <View style={styles.flex}>
-          <Text variant="headline" size={26}>
+          <Text variant="headline" size={21}>
             Keep it?
           </Text>
           <Text variant="standfirst" size={15}>
@@ -79,7 +79,7 @@ function RecipientPanel({ id, creatorName, saved, response }: { id: string; crea
           <Text variant="standfirst" size={16} tone="ink">
             “{draft}”
           </Text>
-          <Text variant="label" size={10} accessibilityRole="button" onPress={() => setEditing(true)} suppressHighlighting>
+          <Text variant="label" size={13} accessibilityRole="button" onPress={() => setEditing(true)} suppressHighlighting>
             Edit reply
           </Text>
         </>
@@ -119,7 +119,7 @@ function CreatorPanel({ d }: { d: MixtapeDetail }) {
                 <Avatar name={a.display_name} url={a.avatar_url} seed={a.id} size={30} />
                 <Text weight={600}>{a.display_name}</Text>
               </View>
-              <Text variant="label" size={9}>
+              <Text variant="label" size={13}>
                 {r.seen_at ? `Played ${ago(r.seen_at)}` : "Not played yet"}
                 {r.saved ? " · on their shelf" : ""}
               </Text>
@@ -171,7 +171,7 @@ export default function MixtapeScreen() {
     <Screen kicker="Mixtape exchange" right={back} refreshing={q.isRefetching} onRefresh={q.refetch}>
       <View style={[styles.jcard, { backgroundColor: ink.bg, borderRadius: t.radii.card + 4, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }]}>
         <View style={[styles.label, { backgroundColor: t.c.cream }]}>
-          <Text variant="label" size={10} weight={700} style={{ color: t.c.vinyl, opacity: 0.6 }}>
+          <Text variant="label" size={13} weight={700} style={{ color: t.c.vinyl, opacity: 0.6 }}>
             {ink.emoji} {ink.label}
           </Text>
           <Text variant="hand" size={48} weight={700} style={{ color: t.c.vinyl }} accessibilityRole="header">
@@ -236,7 +236,7 @@ export default function MixtapeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" },
-  jcard: { padding: 14, gap: 10, borderWidth: 1.5, transform: [{ rotate: "-1deg" }] },
+  jcard: { padding: 14, gap: 10, borderWidth: 1, },
   label: { borderRadius: 6, padding: 16, gap: 6 },
   reel: { flexDirection: "row", justifyContent: "center", gap: 4, padding: 8, borderRadius: 999, flexWrap: "wrap" },
   note: { borderLeftWidth: 4, paddingLeft: 16, gap: 6 },

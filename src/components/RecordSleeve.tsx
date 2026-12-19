@@ -36,22 +36,22 @@ export function RecordSleeve({
           </div>
           <div className="absolute inset-[47%] rounded-full bg-paper" />
         </div>
-        <div className="relative border-[1.5px] border-ink bg-paper-light transition-transform duration-500 ease-out group-hover:-rotate-1">
+        <div className="relative border border-ink bg-paper-light transition-transform duration-500 ease-out group-hover:-rotate-1">
           <CoverArt url={coverUrl} seed={id} label={coverUrl ? undefined : title} className="aspect-square w-full text-2xl" />
           {hidden && (
-            <span className="absolute left-2 top-2 -rotate-3 border-[1.5px] border-ink bg-riso-yellow px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider">
+            <span className="absolute left-2 top-2  border border-ink bg-riso-yellow px-1.5 py-0.5 text-[13px] font-semibold">
               Hidden
             </span>
           )}
           {excluded && (
-            <span className="absolute bottom-2 right-2 rotate-2 border-[1.5px] border-ink bg-paper px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider">
+            <span className="absolute bottom-2 right-2  border border-ink bg-paper px-1.5 py-0.5 text-[13px] font-semibold">
               Not analysed
             </span>
           )}
         </div>
       </div>
       <div className="mt-3 truncate font-semibold group-hover:text-riso-red">{title}</div>
-      <div className="mt-1 flex items-center gap-2 font-mono text-[11px] text-ink-muted">
+      <div className="mt-1 flex items-center gap-2 text-[13px] text-ink-muted">
         <PlatformBadge platform={platform} />
         {trackCount} tracks
       </div>

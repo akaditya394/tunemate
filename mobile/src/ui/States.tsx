@@ -36,21 +36,16 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 
-export function Empty({ title, body, scribble, children }: { title: string; body: string; scribble?: string; children?: ReactNode }) {
+export function Empty({ title, body, children }: { title: string; body: string; scribble?: string; children?: ReactNode }) {
   return (
     <Glass style={styles.card}>
-      {scribble ? (
-        <Text variant="hand" tone="red" style={styles.scribble}>
-          {scribble}
-        </Text>
-      ) : null}
-      <Text variant="headline" size={30}>
+      <Text variant="headline" size={24}>
         {title}
       </Text>
       <Text variant="standfirst" style={styles.gap}>
         {body}
       </Text>
-      {children}
+      {children ? <View style={styles.actions}>{children}</View> : null}
     </Glass>
   );
 }
@@ -59,6 +54,6 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
   gap: { marginTop: 12 },
   card: { padding: 20 },
+  actions: { marginTop: 16, gap: 10 },
   button: { marginTop: 16, alignSelf: "flex-start" },
-  scribble: { transform: [{ rotate: "-3deg" }], marginBottom: 4 },
 });

@@ -22,7 +22,7 @@ export function LinkPreviewCard({ preview, mine }: { preview: LinkPreview; mine:
 
   return (
     <div
-      className={`relative mt-1.5 w-72 max-w-full overflow-hidden rounded-[14px] border-[1.5px] border-ink bg-paper-light text-ink shadow-lift dark:border-white/10 dark:bg-white/[0.05] ${
+      className={`relative mt-1.5 w-72 max-w-full overflow-hidden rounded-[14px] border border-ink bg-paper-light text-ink shadow-lift dark:border-white/10 dark:bg-white/[0.05] ${
         mine ? "rounded-br-[4px]" : "rounded-bl-[4px]"
       }`}
     >
@@ -47,17 +47,17 @@ export function LinkPreviewCard({ preview, mine }: { preview: LinkPreview; mine:
             >
               <span className="absolute inset-[42%] rounded-full bg-riso-red" />
             </div>
-            <CoverArt url={preview.imageUrl} seed={preview.url} className="relative h-16 w-16 translate-x-1 rounded-[3px] shadow-lift" />
-            <span className="absolute inset-0 translate-x-1 grid place-items-center rounded-[3px] bg-black/40 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100">
+            <CoverArt url={preview.imageUrl} seed={preview.url} className="relative h-16 w-16 translate-x-1 rounded-2xl shadow-lift" />
+            <span className="absolute inset-0 translate-x-1 grid place-items-center rounded-2xl bg-black/40 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100">
               <svg viewBox="0 0 24 24" className="h-7 w-7" fill="#fff" aria-hidden>
                 <path d="M8 5v14l11-7z" />
               </svg>
             </span>
           </div>
           <div className="min-w-0 flex-1">
-            <div className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em] text-riso-red">♫ {mine ? "You shared" : "Shared with you"}</div>
+            <div className="text-[13px] font-semibold text-riso-red">♫ {mine ? "You shared" : "Shared with you"}</div>
             <div className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-tight">{preview.title}</div>
-            <div className="mt-0.5 truncate font-serif text-[13px] italic text-ink-soft">{preview.subtitle ?? `${PLATFORM[preview.platform]} ${preview.kind}`}</div>
+            <div className="mt-0.5 truncate text-[13px] text-ink-soft">{preview.subtitle ?? `${PLATFORM[preview.platform]} ${preview.kind}`}</div>
           </div>
         </button>
       )}
@@ -65,7 +65,7 @@ export function LinkPreviewCard({ preview, mine }: { preview: LinkPreview; mine:
         href={preview.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative flex items-center justify-between border-t border-dashed border-ink/30 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink-muted hover:text-ink dark:border-white/10"
+        className="relative flex items-center justify-between border-t border-ink/30 px-3 py-1.5 text-[13px] text-ink-muted hover:text-ink dark:border-white/10"
       >
         <span>{playing ? "Playing here" : "Tap the sleeve to play"}</span>
         <span>Open in {PLATFORM[preview.platform]} ↗</span>

@@ -65,7 +65,7 @@ export default function MemberScreen() {
       <View style={styles.hero}>
         <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={84} />
         <View style={styles.flex}>
-          <Text variant="headline" size={40} numberOfLines={3}>
+          <Text variant="headline" size={32} numberOfLines={3}>
             {p.display_name}
           </Text>
           {m!.dna && (
@@ -81,9 +81,9 @@ export default function MemberScreen() {
       {d && (
         <Glass tier="float" style={styles.card}>
           <View style={styles.scoreRow}>
-            <Text variant="headline" size={64} tone="red">
+            <Text variant="headline" size={51} tone="red">
               {d.score}
-              <Text variant="headline" size={28} tone="red">
+              <Text variant="headline" size={22} tone="red">
                 %
               </Text>
             </Text>
@@ -238,7 +238,7 @@ const styles = StyleSheet.create({
   list: { gap: 4 },
   song: { flexDirection: "row", alignItems: "center", gap: 12 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
   sotd: { gap: 10 },
   rowCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
 });

@@ -4,11 +4,11 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 const ICONS: Record<string, React.ReactNode> = {
-  people: <path d="M16 11a4 4 0 1 0-8 0M3 20c1.5-3.5 5-5 9-5s7.5 1.5 9 5M12 7a3 3 0 1 1 0-.01" />,
-  crate: <path d="M3 9h18v11H3zM6 9V4h4v5M11 9V3h4v6M16 9V5h3v4" />,
-  taste: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
-  chats: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />,
-  community: <path d="M3 7h18v12H3zM7 11h2v2H7zM15 11h2v2h-2zM10 16h4M8 7l2-3h4l2 3" />,
+  people: <path d="M3 20c1-3.6 3.2-5 6-5s5 1.4 6 5M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7M16 5a3.500 3.500 0 0 1 0 6.500M18 15.300c1.600.8 2.600 2.300 3 4.700" />,
+  community: <path d="M3 6h18v12H3zM8 11.500h.01M16 11.500h.01M8.500 18l1.500-2.500h4l1.500 2.500" />,
+  crate: <path d="M4 10h16v9H4zM6 7h12M8 4h8" />,
+  taste: <path d="M5 19v-6M10 19V5M15 19v-9M20 19v-4" />,
+  chats: <path d="M4 5h16v11H10l-5 4v-4H4z" />,
 };
 
 const LINKS = [
@@ -40,30 +40,24 @@ export function NavLinks({ variant, badge, communityBadge = 0 }: { variant: "sid
 
   if (variant === "side") {
     return (
-      <ol className="border-t-[1.5px] border-ink">
-        {LINKS.map((l, i) => {
+      <ul className="space-y-1">
+        {LINKS.map((l) => {
           const active = isActive(l.href);
           return (
-            <li key={l.href} className="relative border-b-[1.5px] border-ink">
-              <span
-                aria-hidden
-                className={`absolute -left-6 top-1/2 h-8 w-[3px] -translate-y-1/2 origin-left rounded-r-full bg-riso-red transition-transform duration-300 ease-out ${active ? "scale-x-100" : "scale-x-0"}`}
-              />
-              <Link href={l.href} aria-current={active ? "page" : undefined} className="group flex items-baseline gap-3 py-3 [@media(max-height:820px)]:py-2">
-                <span className={`font-mono text-[11px] font-semibold transition-colors duration-300 ${active ? "text-riso-red" : "text-ink-muted"}`}>0{i + 1}</span>
-                <span className="min-w-0 flex-1">
-                  <span
-                    className={`headline block text-[26px] transition-[color,transform] duration-300 ease-out ${active ? "translate-x-1 text-riso-red" : "group-hover:translate-x-1 group-hover:text-riso-red"}`}
-                  >
-                    {l.label} <Pending className="mb-1 align-middle" />
-                  </span>
-                  <span className="block font-serif text-[13px] italic text-ink-muted [@media(max-height:700px)]:hidden">{l.hint}</span>
-                </span>
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                title={l.hint}
+                aria-current={active ? "page" : undefined}
+                className={`flex min-h-[48px] items-center gap-3 rounded-full px-4 text-[18px] font-semibold active:scale-[0.98] ${active ? "bg-ink/10 text-ink" : "text-ink-muted hover:bg-ink/5 hover:text-ink"}`}
+              >
+                <svg viewBox="0 0 24 24" className={`h-[22px] w-[22px] ${active ? "text-riso-red" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  {ICONS[l.icon]}
+                </svg>
+                {l.label}
+                <Pending />
                 {countFor(l.icon) > 0 && (
-                  <span
-                    title={titleFor(l.icon, countFor(l.icon))}
-                    className="grid h-6 min-w-6 place-items-center self-center rounded-full border-[1.5px] border-ink bg-riso-yellow px-1.5 font-mono text-[11px] font-bold text-vinyl"
-                  >
+                  <span title={titleFor(l.icon, countFor(l.icon))} className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-riso-yellow px-1.5 text-[14px] font-bold text-vinyl">
                     {countFor(l.icon)}
                   </span>
                 )}
@@ -71,7 +65,7 @@ export function NavLinks({ variant, badge, communityBadge = 0 }: { variant: "sid
             </li>
           );
         })}
-      </ol>
+      </ul>
     );
   }
 
@@ -84,12 +78,8 @@ export function NavLinks({ variant, badge, communityBadge = 0 }: { variant: "sid
             <Link
               href={l.href}
               aria-current={active ? "page" : undefined}
-              className={`group relative flex flex-col items-center gap-0.5 py-2 font-mono text-[9px] font-semibold uppercase tracking-[0.06em] sm:text-[10px] sm:tracking-[0.1em] transition-colors duration-300 ${active ? "text-riso-red" : "text-ink-soft"}`}
+              className={`group relative flex flex-col items-center gap-0.5 py-2 text-[12px] font-semibold transition-colors duration-300 ${active ? "text-riso-red" : "text-ink-soft"}`}
             >
-              <span
-                aria-hidden
-                className={`absolute inset-x-3 top-0 h-[3px] origin-center bg-riso-red transition-transform duration-300 ease-out ${active ? "scale-x-100" : "scale-x-0"}`}
-              />
               <Pending className="absolute right-[30%] top-2" />
               <span className={`relative grid h-7 w-12 place-items-center rounded-full transition-colors duration-300 ease-out ${active ? "bg-riso-red/15" : "group-hover:bg-ink/5"}`}>
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
@@ -98,7 +88,7 @@ export function NavLinks({ variant, badge, communityBadge = 0 }: { variant: "sid
                 {countFor(l.icon) > 0 && (
                   <span
                     title={titleFor(l.icon, countFor(l.icon))}
-                    className="absolute -top-1 right-1 grid h-4 min-w-4 place-items-center rounded-full border border-ink bg-riso-yellow px-1 text-[9px] font-bold text-vinyl"
+                    className="absolute -top-1 right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-riso-yellow px-1 text-[13px] font-bold text-vinyl"
                   >
                     {countFor(l.icon)}
                   </span>

@@ -50,7 +50,7 @@ export function PlaylistOwnerActions({
           }
           className="btn-ghost btn-sm"
         >
-          <span aria-hidden className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full border-[1.5px] border-ink ${included ? "bg-riso-green" : "bg-paper"}`} />
+          <span aria-hidden className={`mr-1.5 inline-block h-2.5 w-2.5 rounded-full border border-ink ${included ? "bg-riso-green" : "bg-paper"}`} />
           Count in my DNA
         </button>
         {canRefresh && (
@@ -68,7 +68,7 @@ export function PlaylistOwnerActions({
         >
           Remove
         </button>
-        {pending && <span className="font-hand text-lg text-riso-blue">re-tuning your matches…</span>}
+        {pending && <span className="text-lg text-riso-blue">re-tuning your matches…</span>}
       </div>
       {!included && (
         <p className="text-[13px] text-ink-muted">

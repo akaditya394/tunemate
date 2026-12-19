@@ -15,7 +15,6 @@ import { ApiError } from "@/api/client";
 import { useSendIcebreaker, useSendMessage } from "@/api/mutations";
 import { useChat, useIcebreakers } from "@/api/queries";
 import { supabase } from "@/lib/supabase";
-import { Ambient } from "@/ui/Ambient";
 import { Avatar } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
 import { surface } from "@/ui/Glass";
@@ -81,14 +80,14 @@ function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
                   {p.subtitle}
                 </Text>
               ) : null}
-              <Text variant="label" size={9} tone="cream">
+              <Text variant="label" size={13} tone="cream">
                 ▶ Play
               </Text>
             </View>
           </Pressable>
         )}
       </View>
-      <Text variant="label" size={9} tone="faint" style={mine ? styles.timeRight : undefined}>
+      <Text variant="label" size={13} tone="faint" style={mine ? styles.timeRight : undefined}>
         {sending ? "Sending…" : ago(m.created_at)}
       </Text>
     </View>
@@ -131,7 +130,7 @@ function Icebreakers({ otherId, otherName, open, onClose, onSent }: { otherId: s
             }}
             style={({ pressed }) => [styles.ice, pressed && { opacity: 0.7 }]}
           >
-            <Text variant="label" size={9} tone="red">
+            <Text variant="label" size={13} tone="red">
               {ib.tag}
             </Text>
             <Text>{ib.text}</Text>
@@ -188,7 +187,6 @@ export default function ChatScreen() {
 
   return (
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: t.c.paper }]} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Ambient />
       <View style={[styles.head, surface("bar", t), { paddingTop: insets.top + 8, borderTopWidth: 0, borderLeftWidth: 0, borderRightWidth: 0 }]}>
         <Text variant="label" tone="ink" accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace("/chats"))} suppressHighlighting>
           ←
@@ -197,11 +195,11 @@ export default function ChatScreen() {
           <Pressable accessibilityRole="button" accessibilityLabel={`Open ${chat.other.display_name}'s profile`} onPress={() => router.push({ pathname: "/member/[id]", params: { id: chat.other.id } })} style={styles.who}>
             <Avatar name={chat.other.display_name} url={chat.other.avatar_url} seed={chat.other.id} size={38} />
             <View style={styles.flex}>
-              <Text variant="headline" size={22} numberOfLines={1}>
+              <Text variant="headline" size={18} numberOfLines={1}>
                 {chat.other.display_name}
               </Text>
               {chat.score !== null && (
-                <Text variant="label" size={9} tone="red">
+                <Text variant="label" size={13} tone="red">
                   {chat.score}% in tune
                 </Text>
               )}
@@ -257,7 +255,7 @@ export default function ChatScreen() {
               multiline
               maxLength={MESSAGE_MAX}
               accessibilityLabel="Message"
-              style={[styles.input, surface("panel", t), { color: t.c.ink, fontFamily: font("sans"), borderRadius: t.radii.card + 6 }]}
+              style={[styles.input, surface("panel", t), { color: t.c.ink, fontFamily: font(), borderRadius: t.radii.card + 6 }]}
             />
             <Button label="Send" disabled={!draft.trim() || !chat} onPress={submit} style={styles.send} />
           </View>

@@ -14,7 +14,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
         </Link>
         <ThemeToggle />
       </header>
-      <nav aria-label="Policies" className="mb-6 flex flex-wrap gap-2 font-mono text-[11px] uppercase tracking-[0.14em]">
+      <nav aria-label="Policies" className="mb-6 flex flex-wrap gap-2 text-[13px]">
         {LEGAL_LINKS.map((l) => (
           <Link key={l.href} href={l.href} className="btn-ghost btn-sm">
             {l.label}
@@ -23,7 +23,7 @@ export default function LegalLayout({ children }: { children: React.ReactNode })
       </nav>
       <article className="legal sheet p-6 sm:p-8">
         {children}
-        <p className="mt-10 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">Last updated {LEGAL_UPDATED}</p>
+        <p className="mt-10 text-[13px] text-ink-muted">Last updated {LEGAL_UPDATED}</p>
       </article>
       <Credits className="mt-10 text-center [&>p]:justify-center" />
     </main>

@@ -35,7 +35,7 @@ export default async function ConnectionsPage() {
                   <Link href={`/u/${c.other.id}`} className="headline block truncate text-2xl hover:text-riso-red">
                     {c.other.display_name}
                   </Link>
-                  <div className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                  <div className="text-[13px] text-ink-muted">
                     {c.score !== null ? <span className="font-semibold text-riso-red">{c.score}% in tune · </span> : null}
                     {timeAgo(c.created_at)}
                   </div>
@@ -60,18 +60,18 @@ export default async function ConnectionsPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="headline truncate text-2xl group-hover:text-riso-red">{c.other.display_name}</span>
-                        {last && <span className="shrink-0 font-mono text-[11px] text-ink-muted">{timeAgo(last.created_at)}</span>}
+                        {last && <span className="shrink-0 text-[13px] text-ink-muted">{timeAgo(last.created_at)}</span>}
                       </div>
                       <div className="truncate text-[15px] text-ink-soft">
                         {last ? (
                           `${last.mine ? "You: " : ""}${last.body}`
                         ) : (
-                          <span className="font-serif italic">Nothing yet. Break the silence with a banger.</span>
+                          <span className="">Nothing yet. Break the silence with a banger.</span>
                         )}
                       </div>
                     </div>
                     {c.score !== null && (
-                      <span className="shrink-0 -rotate-6 rounded-full border-[1.5px] border-riso-red px-2 py-0.5 font-mono text-[11px] font-bold text-riso-red">
+                      <span className="shrink-0  rounded-full border border-riso-red px-2 py-0.5 text-[13px] font-bold text-riso-red">
                         {c.score}%
                       </span>
                     )}
@@ -97,8 +97,8 @@ export default async function ConnectionsPage() {
           <ul className="flex flex-wrap gap-2">
             {outgoing.map((c) => (
               <li key={c.connectionId}>
-                <Link href={`/u/${c.other.id}`} className="chip gap-2 border-dashed py-1 pl-1 pr-3 text-[12px] hover:bg-riso-yellow">
-                  <Avatar url={c.other.avatar_url} name={c.other.display_name} seed={c.other.id} className="h-6 w-6 text-[9px]" />
+                <Link href={`/u/${c.other.id}`} className="chip gap-2 py-1 pl-1 pr-3 text-[13px] hover:bg-riso-yellow">
+                  <Avatar url={c.other.avatar_url} name={c.other.display_name} seed={c.other.id} className="h-6 w-6 text-[13px]" />
                   {c.other.display_name}
                 </Link>
               </li>

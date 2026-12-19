@@ -16,13 +16,13 @@ export function ConnectButton({ otherId, initial, compact = false }: { otherId: 
   if (state.kind === "connected") {
     return (
       <Link href={`/chat/${state.connectionId}`} className={`btn-ink ${size}`}>
-        Message →
+        Message
       </Link>
     );
   }
   if (state.kind === "outgoing") {
     return (
-      <span className={`btn cursor-default border-dashed border-ink-muted text-ink-muted ${size}`} aria-live="polite">
+      <span className={`btn cursor-default border-ink-muted text-ink-muted ${size}`} aria-live="polite">
         Request sent
       </span>
     );
@@ -51,9 +51,9 @@ export function ConnectButton({ otherId, initial, compact = false }: { otherId: 
   return (
     <span className="inline-flex flex-col items-end gap-1">
       <button type="button" onClick={onClick} disabled={pending} className={`btn-primary ${size}`}>
-        {pending ? "…" : state.kind === "incoming" ? "Accept" : "Connect +"}
+        {pending ? "…" : state.kind === "incoming" ? "Accept" : "Connect"}
       </button>
-      {error && <span className="text-xs text-riso-redDark">{error}</span>}
+      {error && <span className="text-[13px] text-riso-redDark">{error}</span>}
     </span>
   );
 }

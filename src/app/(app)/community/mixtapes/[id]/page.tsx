@@ -31,28 +31,28 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="mx-auto max-w-4xl space-y-10">
-      <Link href="/community/mixtapes" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-riso-red">
+      <Link href="/community/mixtapes" className="text-[13px] text-ink-muted hover:text-riso-red">
         ← All mixtapes
       </Link>
 
       <div className="relative grid items-start gap-6 md:grid-cols-[240px_1fr] md:gap-8">
       <ArtGlow url={list.find((s) => s.art_url)?.art_url} x="10%" y="30%" />
-      <JCard title={tape.title} theme={tape.theme} from={isCreator ? "you" : author(tape.creator_id).display_name} covers={list} className="relative mx-auto w-full max-w-[260px] rotate-[-2deg] animate-reveal md:mx-0" />
+      <JCard title={tape.title} theme={tape.theme} from={isCreator ? "you" : author(tape.creator_id).display_name} covers={list} className="relative mx-auto w-full max-w-[260px] animate-reveal md:mx-0" />
       {/* The tape */}
-      <header className={`relative overflow-hidden rounded-[14px] border-[1.5px] border-ink p-4 shadow-[5px_5px_0_rgb(var(--rule))] sm:p-6 ${t.bg}`}>
+      <header className={`relative overflow-hidden rounded-[14px] border border-ink p-4 sm:p-6 ${t.bg}`}>
         <div className="halftone pointer-events-none absolute inset-0 opacity-25" aria-hidden />
-        <div className="relative rounded-[6px] border-[1.5px] border-ink bg-cream p-4 text-vinyl sm:p-5">
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-vinyl/60">
+        <div className="relative rounded-[6px] border border-ink bg-cream p-4 text-vinyl sm:p-5">
+          <p className="text-[13px] font-bold text-vinyl/60">
             {t.emoji} {t.label}
           </p>
-          <h1 className="mt-1 break-words font-hand text-[44px] font-bold leading-[0.95] sm:text-[56px]">{tape.title}</h1>
-          <div className="mt-4 flex items-center gap-3 rounded-full border-[1.5px] border-vinyl bg-vinyl px-3 py-2">
+          <h1 className="mt-1 break-words text-[44px] font-bold leading-[0.95] sm:text-[56px]">{tape.title}</h1>
+          <div className="mt-4 flex items-center gap-3 rounded-full border border-vinyl bg-vinyl px-3 py-2">
             <span className="grid h-10 w-10 shrink-0 animate-spin-slow place-items-center rounded-full border-[3px] border-cream/80" aria-hidden>
               <span className="h-2.5 w-2.5 rounded-full bg-cream/80" />
             </span>
             <div className="flex flex-1 justify-center -space-x-2 overflow-hidden">
               {list.slice(0, 6).map((s) => (
-                <CoverArt key={s.position} url={s.art_url} seed={s.title + s.artist} className="h-9 w-9 rounded-[2px] border border-cream" />
+                <CoverArt key={s.position} url={s.art_url} seed={s.title + s.artist} className="h-9 w-9 rounded-art border border-cream" />
               ))}
             </div>
             <span className="grid h-10 w-10 shrink-0 animate-spin-slow place-items-center rounded-full border-[3px] border-cream/80" aria-hidden>
@@ -62,15 +62,15 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
         </div>
         <div className={`relative mt-3 flex flex-wrap items-center justify-between gap-2 ${t.fg}`}>
           <Byline author={author(tape.creator_id)} when={ago(tape.created_at)} />
-          <span className="font-mono text-[11px] font-bold uppercase tracking-[0.14em]">{list.length} tracks</span>
+          <span className="text-[13px] font-bold">{list.length} tracks</span>
         </div>
       </header>
       </div>
 
       {tape.description && (
-        <blockquote className="relative border-l-4 border-riso-red pl-5 font-serif text-[19px] italic leading-snug">
+        <blockquote className="relative border-l-4 border-riso-red pl-5 text-[19px] leading-snug">
           {tape.description}
-          <footer className="mt-2 font-hand text-xl not-italic text-riso-blue">— {isCreator ? "you" : author(tape.creator_id).display_name}</footer>
+          <footer className="mt-2 text-xl text-riso-blue">— {isCreator ? "you" : author(tape.creator_id).display_name}</footer>
         </blockquote>
       )}
 
@@ -79,7 +79,7 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
           side.length ? (
         <div key={si}>
         <div className="mb-2 flex items-center gap-3">
-          <span className="grid h-7 w-7 place-items-center rounded-full border-[1.5px] border-ink font-display text-sm">{si ? "B" : "A"}</span>
+          <span className="grid h-7 w-7 place-items-center rounded-full border border-ink text-sm">{si ? "B" : "A"}</span>
           <h2 className="eyebrow">Side {si ? "B" : "A"}</h2>
           <span className="rule-dashed flex-1 opacity-30" aria-hidden />
         </div>
@@ -115,23 +115,23 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
               <li key={r.recipient_id} className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Byline author={author(r.recipient_id)} />
-                  <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  <span className="text-[13px] text-ink-muted">
                     {r.seen_at ? `Played ${ago(r.seen_at)}` : "Not played yet"}
                     {r.saved ? " · on their shelf" : ""}
                   </span>
                 </div>
-                {r.response && <p className="rounded-[10px] rounded-tl-[2px] border-[1.5px] border-ink bg-paper px-3 py-2 font-serif text-[16px] italic">“{r.response}”</p>}
+                {r.response && <p className="rounded-[10px] rounded-tl-[2px] border border-ink bg-paper px-3 py-2 text-[16px]">“{r.response}”</p>}
               </li>
             ))}
           </ul>
-          <div className="mt-5 border-t-[1.5px] border-dashed border-ink/30 pt-3 text-right">
+          <div className="mt-5 border-t border-ink/30 pt-3 text-right">
             <ConfirmAction label="Delete this mixtape" confirm="Delete it for everyone?" action={deleteMixtape.bind(null, id)} redirectTo="/community/mixtapes" />
           </div>
         </section>
       )}
 
       {!mine && !isCreator && (
-        <p className="text-center font-serif text-[15px] italic text-ink-muted">
+        <p className="text-center text-[15px] text-ink-muted">
           This tape sits on {recipients.filter((r) => r.saved).map((r) => author(r.recipient_id).display_name).join(", ") || "someone"}&apos;s shelf.
         </p>
       )}

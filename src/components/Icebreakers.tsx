@@ -80,11 +80,11 @@ export function Icebreakers({
       {questions && (
         <ul className={`space-y-2 transition-opacity duration-300 ${variant === "chat" ? "scroll-thin max-h-[34vh] overflow-y-auto pr-1" : ""} ${loading ? "opacity-50" : "opacity-100"}`}>
           {questions.map((q) => (
-            <li key={q.key} className="animate-fade-in rounded-[4px] border-[1.5px] border-ink bg-paper p-3">
-              <span className={`inline-block rounded-full border border-ink px-2 py-px font-mono text-[9px] font-bold uppercase tracking-[0.14em] ${TAG_STYLE[q.kind]}`}>
+            <li key={q.key} className="animate-fade-in rounded-2xl border border-ink bg-paper p-3">
+              <span className={`inline-block rounded-full border border-ink px-2 py-px text-[13px] font-bold ${TAG_STYLE[q.kind]}`}>
                 {q.tag}
               </span>
-              <p className="mt-1.5 font-serif text-[16px] leading-snug">{q.text}</p>
+              <p className="mt-1.5 text-[16px] leading-snug">{q.text}</p>
               {connectionId && (
                 <button type="button" onClick={() => send(q)} disabled={sending} className="btn-ghost btn-sm mt-2">
                   {sentKey === q.key ? "Sent ✓" : variant === "chat" ? "Send this" : "Send in chat →"}
@@ -96,25 +96,25 @@ export function Icebreakers({
       )}
       {questions && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onClick={() => load(true)} disabled={loading} className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-muted underline decoration-riso-red decoration-2 underline-offset-4 hover:text-ink">
+          <button type="button" onClick={() => load(true)} disabled={loading} className="text-[13px] font-semibold text-ink-muted underline decoration-riso-red decoration-2 underline-offset-4 hover:text-ink">
             {loading ? "Shuffling…" : "↻ New questions"}
           </button>
-          {!connectionId && <span className="font-serif text-[13px] italic text-ink-muted">Connect with {otherName} to send these in a chat.</span>}
+          {!connectionId && <span className="text-[13px] text-ink-muted">Connect with {otherName} to send these in a chat.</span>}
         </div>
       )}
     </div>
   );
 
   return (
-    <section className={variant === "chat" ? "border-t-[1.5px] border-dashed border-ink/40 py-2" : "mt-4"}>
+    <section className={variant === "chat" ? "border-t border-ink/40 py-2" : "mt-4"}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="flex min-h-[32px] w-full items-center justify-between gap-2 text-left"
       >
-        <span className="label mb-0">💬 Icebreakers {variant === "card" ? `for ${otherName}` : ""}</span>
-        <span className={`font-mono text-xs text-ink-muted transition-transform duration-300 ease-out ${open ? "rotate-180" : ""}`} aria-hidden>
+        <span className="label mb-0">Icebreakers {variant === "card" ? `for ${otherName}` : ""}</span>
+        <span className={`text-[13px] text-ink-muted transition-transform duration-300 ease-out ${open ? "rotate-180" : ""}`} aria-hidden>
           ▾
         </span>
       </button>

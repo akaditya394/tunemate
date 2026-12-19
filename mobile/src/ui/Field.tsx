@@ -20,7 +20,7 @@ export function Field({ label, hint, style, ...input }: Props) {
         selectionColor={t.c.yellow}
         accessibilityLabel={label}
         {...input}
-        style={[styles.input, surface("panel", t), { borderRadius: t.radii.control, color: t.c.ink, fontFamily: font("sans") }, style]}
+        style={[styles.input, surface("panel", t), { borderWidth: 1, borderColor: t.c.inkFaint, borderRadius: t.radii.field, color: t.c.ink, fontFamily: font() }, style]}
       />
       {hint ? (
         <Text variant="small" tone="muted" style={styles.hint}>

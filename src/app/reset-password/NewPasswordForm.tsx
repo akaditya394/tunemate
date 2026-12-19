@@ -39,7 +39,7 @@ export function NewPasswordForm() {
           New password
         </label>
         <input id="password" name="password" type="password" required minLength={8} autoComplete="new-password" className="input" />
-        <p className="mt-1 text-xs text-ink-muted">At least 8 characters.</p>
+        <p className="mt-1 text-[13px] text-ink-muted">At least 8 characters.</p>
       </div>
       <div>
         <label className="label" htmlFor="confirm">

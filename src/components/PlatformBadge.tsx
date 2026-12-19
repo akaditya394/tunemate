@@ -10,7 +10,7 @@ const COLORS: Record<string, string> = {
 export function PlatformBadge({ platform }: { platform: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-[2px] border-[1.5px] px-1.5 py-px font-mono text-[10px] font-semibold uppercase tracking-[0.1em] ${COLORS[platform] ?? "border-ink text-ink"}`}
+      className={`inline-flex items-center rounded-art border px-1.5 py-px text-[13px] font-semibold ${COLORS[platform] ?? "border-ink text-ink"}`}
     >
       {PLATFORM_LABEL[platform] ?? platform}
     </span>

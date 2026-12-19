@@ -14,7 +14,7 @@ export default function LoginPage() {
       <Suspense>
         <AuthForm />
       </Suspense>
-      <p className="mt-6 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+      <p className="mt-6 text-center text-[13px] text-ink-muted">
         Your email is never shown to other members
       </p>
     </main>

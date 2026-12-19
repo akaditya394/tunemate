@@ -66,9 +66,9 @@ export function SignInMethods() {
       <h2 className="headline text-2xl">Sign-in methods</h2>
       <p className="mt-1 text-[13px] text-ink-muted">Ways to log in to this account. Only you can see these.</p>
 
-      <ul className="mt-4 divide-y divide-dashed divide-ink/30 border-y-[1.5px] border-ink">
+      <ul className="mt-4 divide-y divide-dashed divide-ink/30 border-y border-ink">
         <li className="flex items-center gap-3 py-3">
-          <span className="grid h-8 w-8 place-items-center border-[1.5px] border-ink font-mono text-sm" aria-hidden>@</span>
+          <span className="grid h-8 w-8 place-items-center border border-ink text-sm" aria-hidden>@</span>
           <div className="min-w-0 flex-1">
             <div className="font-semibold">Email &amp; password</div>
             <div className="text-[13px] text-ink-muted">
@@ -77,7 +77,7 @@ export function SignInMethods() {
           </div>
         </li>
         <li className="flex items-center gap-3 py-3">
-          <span className="grid h-8 w-8 place-items-center border-[1.5px] border-ink bg-paper-light" aria-hidden>
+          <span className="grid h-8 w-8 place-items-center border border-ink bg-paper-light" aria-hidden>
             <GoogleMark />
           </span>
           <div className="min-w-0 flex-1">
@@ -112,7 +112,7 @@ export function SignInMethods() {
               </button>
             )
           ) : (
-            <span className="shrink-0 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">Only method</span>
+            <span className="shrink-0 text-[13px] text-ink-muted">Only method</span>
           )}
         </li>
       </ul>

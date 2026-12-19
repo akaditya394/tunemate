@@ -3,11 +3,9 @@ import { requireUser } from "@/lib/supabase/server";
 import { getPeople } from "@/server/services/people";
 import { deskCopy, MATCH_SORTS, parseMatchSort, type DeskKind } from "@tunemate/core/api/people";
 import { EmptyState } from "@/components/EmptyState";
-import { SectionHead } from "@/components/SectionHead";
-import { MatchCard } from "./MatchCard";
-import { TwinCard } from "./TwinCard";
 import { Discoveries } from "./Discoveries";
-import { FrontPage, type DeskItem } from "./FrontPage";
+import { Desk, type DeskItem } from "./Desk";
+import { Tuner } from "./Tuner";
 
 const DESK_HREF: Record<DeskKind, string> = {
   requests: "/connections",
@@ -23,9 +21,21 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const { twin, discoveries, matches } = people;
   const desk: DeskItem[] = people.desk.map((d) => ({ href: DESK_HREF[d.kind], ...deskCopy(d) }));
 
+  const byRank = [...matches].sort((a, b) => a.rank - b.rank);
+
   return (
-    <div className="space-y-12">
-      <FrontPage name={people.firstName} art={people.art} personality={people.personality} desk={desk} />
+    <div className="space-y-8">
+      <header className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="headline text-[26px] sm:text-[32px]">Tune in to someone</h1>
+          {people.personality && (
+            <Link href="/taste" className="chip min-h-[36px] hover:bg-ink/20 hover:text-ink">
+              You: {people.personality}
+            </Link>
+          )}
+        </div>
+        <Desk items={desk} />
+      </header>
 
       {people.state === "hidden" ? (
         <EmptyState
@@ -50,47 +60,30 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         />
       ) : (
         <>
-          {twin && <TwinCard twin={twin} connection={twin.connection} />}
+          <Tuner
+            people={byRank}
+            order={matches.map((m) => m.userId)}
+            twinId={twin?.userId ?? null}
+            sort={
+              <nav aria-label="Sort everyone" className="flex flex-wrap gap-1.5">
+                {MATCH_SORTS.map((s) => (
+                  <Link
+                    key={s.id}
+                    href={s.id === "score" ? "/matches" : `/matches?sort=${s.id}`}
+                    scroll={false}
+                    aria-current={sort === s.id ? "true" : undefined}
+                    className={`chip min-h-[36px] ${sort === s.id ? "!bg-ink !text-paper" : "hover:bg-ink/20"}`}
+                  >
+                    {s.label}
+                  </Link>
+                ))}
+              </nav>
+            }
+          />
           {discoveries.length > 0 && <Discoveries picks={discoveries} />}
-          <section aria-labelledby="ranked-heading" className="space-y-5">
-            <SectionHead no={discoveries.length ? "03" : "02"} id="ranked-heading" title="Everyone, ranked" caption={`${matches.length} listener${matches.length === 1 ? "" : "s"} · scores update when anyone changes a playlist`} />
-            <nav aria-label="Sort matches" className="flex flex-wrap gap-1.5">
-              {MATCH_SORTS.map((s) => (
-                <Link
-                  key={s.id}
-                  href={s.id === "score" ? "/matches" : `/matches?sort=${s.id}`}
-                  scroll={false}
-                  aria-current={sort === s.id ? "true" : undefined}
-                  className={`chip px-3 py-1 font-semibold transition-colors duration-200 ${sort === s.id ? "!border-ink bg-ink text-paper-light" : "hover:bg-ink/5"}`}
-                >
-                  {s.label}
-                </Link>
-              ))}
-            </nav>
-            <ul className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-              {matches.map((m, i) => (
-                <li key={m.userId} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
-                  <MatchCard
-                    rank={m.rank}
-                    otherId={m.userId}
-                    profile={{ display_name: m.displayName, avatar_url: m.avatarUrl, bio: m.bio, city: m.city }}
-                    details={m.details}
-                    connection={m.connection}
-                  />
-                </li>
-              ))}
-            </ul>
-          </section>
         </>
       )}
 
-      {matches.length ? (
-        <p className="text-center font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted">
-          <Link href="/taste" className="text-ink underline decoration-riso-red decoration-2 underline-offset-4">
-            Read your liner notes
-          </Link>
-        </p>
-      ) : null}
     </div>
   );
 }

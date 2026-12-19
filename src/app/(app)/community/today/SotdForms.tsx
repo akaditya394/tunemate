@@ -37,25 +37,25 @@ export function SotdComposer() {
         </div>
       </div>
       <div className="flex flex-col gap-3">
-        <div className={`flex items-center gap-3 rounded-[4px] border-[1.5px] border-dashed border-ink p-3 transition-colors duration-300 ${picked ? "bg-riso-yellow/30" : ""}`}>
+        <div className={`flex items-center gap-3 rounded-2xl border border-ink p-3 transition-colors duration-300 ${picked ? "bg-riso-yellow/30" : ""}`}>
           {picked ? (
             <>
-              <CoverArt url={picked.art_url} seed={picked.title + picked.artist} className="h-16 w-16 shrink-0 animate-fade-in rounded-[2px] border-[1.5px] border-ink" />
+              <CoverArt url={picked.art_url} seed={picked.title + picked.artist} className="h-16 w-16 shrink-0 animate-fade-in rounded-art border border-ink" />
               <div className="min-w-0">
                 <p className="truncate font-semibold">{picked.title}</p>
-                <p className="truncate font-serif italic text-ink-muted">by {picked.artist}</p>
+                <p className="truncate text-ink-muted">by {picked.artist}</p>
               </div>
             </>
           ) : (
-            <p className="font-serif italic text-ink-muted">Your pick shows up here.</p>
+            <p className="text-ink-muted">Your pick shows up here.</p>
           )}
         </div>
         <div>
           <label className="label" htmlFor="sotd-note">
             Why this one? <span className="normal-case tracking-normal">(optional)</span>
           </label>
-          <textarea id="sotd-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} rows={3} placeholder="Rain outside, deadline inside." className="input font-serif text-[16px]" />
-          <p className="mt-1 text-right font-mono text-[10px] text-ink-muted">{note.length}/280</p>
+          <textarea id="sotd-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} rows={3} placeholder="Rain outside, deadline inside." className="input text-[16px]" />
+          <p className="mt-1 text-right text-[13px] text-ink-muted">{note.length}/280</p>
         </div>
         {error && <p className="note-err">{error}</p>}
         <button type="submit" disabled={pending || !picked} className="btn-primary mt-auto justify-center">

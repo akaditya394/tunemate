@@ -7,7 +7,6 @@ import { env } from "@/lib/env";
 import { callbackUrl, signInWithGoogle } from "@/lib/auth";
 import { describePasswordError } from "@tunemate/core/auth/errors";
 import { supabase } from "@/lib/supabase";
-import { Ambient } from "@/ui/Ambient";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
 import { Glass } from "@/ui/Glass";
@@ -76,24 +75,23 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: t.c.paper }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Ambient />
       <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
-        <Text variant="headline" size={30} style={styles.brand}>
-          Tune<Text variant="headline" size={30} tone="red">mate</Text>
+        <Text variant="headline" size={24} style={styles.brand}>
+          Tune<Text variant="headline" size={24} tone="red">mate</Text>
         </Text>
         <View>
           <View style={[styles.badge, { backgroundColor: t.c.yellow, borderColor: t.c.vinyl }]}>
-            <Text variant="label" size={10} style={{ color: t.c.vinyl }}>
+            <Text variant="label" size={13} style={{ color: t.c.vinyl }}>
               {signup ? "Members wanted" : "Members only"}
             </Text>
           </View>
           <Glass tier="float" style={styles.card}>
             <View style={[styles.cardHead, { backgroundColor: t.c.red }]}>
               <View style={styles.flex}>
-                <Text variant="label" size={10} tone="cream">
+                <Text variant="label" size={13} tone="cream">
                   TuneMate listening club
                 </Text>
-                <Text variant="headline" size={40} tone="cream" style={styles.mt4}>
+                <Text variant="headline" size={32} tone="cream" style={styles.mt4}>
                   {signup ? "Get your card" : "Welcome back"}
                 </Text>
               </View>
@@ -205,14 +203,14 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   scroll: { paddingHorizontal: 20, gap: 28 },
   brand: { alignSelf: "center" },
-  badge: { position: "absolute", right: -4, top: -14, zIndex: 2, transform: [{ rotate: "6deg" }], borderWidth: 1.5, paddingHorizontal: 10, paddingVertical: 4 },
+  badge: { position: "absolute", right: -4, top: -14, zIndex: 2, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
   card: { padding: 0 },
   cardHead: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 },
   body: { padding: 20 },
   mt4: { marginTop: 4 },
   mt20: { marginTop: 20 },
   or: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 18 },
-  rule: { flex: 1, borderTopWidth: 1, borderStyle: "dashed" },
+  rule: { flex: 1, borderTopWidth: 1, },
   form: { gap: 16 },
   switch: { flexDirection: "row", justifyContent: "center", gap: 6, marginTop: 22 },
   link: { textDecorationLine: "underline" },

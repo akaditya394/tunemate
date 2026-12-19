@@ -77,14 +77,14 @@ export function AuthForm() {
 
   return (
     <div className="relative animate-fade-up">
-      <span className="absolute -right-3 -top-5 z-10 rotate-6 border-[1.5px] border-ink bg-riso-yellow px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em]">
+      <span className="absolute -right-3 -top-5 z-10  border border-ink bg-riso-yellow px-2.5 py-1 text-[13px] font-semibold">
         {mode === "signup" ? "Members wanted" : mode === "reset" ? "Locked out" : "Members only"}
       </span>
-      <div className="sheet overflow-hidden shadow-[6px_6px_0_rgb(var(--rule))]">
-        <div className="flex items-end justify-between border-b-[1.5px] border-ink bg-riso-red px-6 pb-4 pt-6 text-paper-light">
+      <div className="sheet overflow-hidden">
+        <div className="flex items-end justify-between border-b border-ink bg-riso-red px-6 pb-4 pt-6 text-paper-light">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] opacity-90">TuneMate listening club</p>
-            <h1 className="headline mt-1 text-[44px]">{mode === "signup" ? "Get your card" : mode === "reset" ? "Lost the key" : "Welcome back"}</h1>
+            <p className="text-[13px] opacity-90">TuneMate listening club</p>
+            <h1 className="headline mt-1 text-[31px]">{mode === "signup" ? "Get your card" : mode === "reset" ? "Lost the key" : "Welcome back"}</h1>
           </div>
           <svg viewBox="0 0 40 40" className="mb-1 h-10 w-10 animate-spin-slow" aria-hidden>
             <circle cx="20" cy="20" r="19" fill="#1b1915" />
@@ -93,7 +93,7 @@ export function AuthForm() {
           </svg>
         </div>
         <div className="p-6">
-      <p className="font-serif text-[17px] italic text-ink-soft">
+      <p className="text-[17px] text-ink-soft">
         {mode === "signup" ? "Takes under a minute. Bring a playlist." : mode === "reset" ? "We'll email you a link to set a new password." : "Your people missed you. Probably."}
       </p>
 
@@ -104,7 +104,7 @@ export function AuthForm() {
         {googleLoading ? "Opening Google…" : "Continue with Google"}
       </button>
 
-      <div className="my-5 flex items-center gap-3 font-mono text-[11px] uppercase text-ink-muted">
+      <div className="my-5 flex items-center gap-3 text-[13px] text-ink-muted">
         <div className="rule-dashed flex-1" /> or <div className="rule-dashed flex-1" />
       </div>
       </>
@@ -124,7 +124,7 @@ export function AuthForm() {
             Email
           </label>
           <input id="email" name="email" type="email" required autoComplete="email" className="input" />
-          {mode === "signup" && <p className="mt-1 text-xs text-ink-muted">Never shown to other users.</p>}
+          {mode === "signup" && <p className="mt-1 text-[13px] text-ink-muted">Never shown to other users.</p>}
         </div>
         {mode !== "reset" && (
         <div>
@@ -133,7 +133,7 @@ export function AuthForm() {
             Password
           </label>
           {mode === "signin" && (
-            <button type="button" className="py-1 text-xs font-semibold text-riso-red underline underline-offset-4 hover:text-ink" onClick={() => { setMode("reset"); setError(null); setNotice(null); }}>
+            <button type="button" className="py-1 text-[13px] font-semibold text-riso-red underline underline-offset-4 hover:text-ink" onClick={() => { setMode("reset"); setError(null); setNotice(null); }}>
               Forgot it?
             </button>
           )}
@@ -147,11 +147,11 @@ export function AuthForm() {
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             className="input"
           />
-          {mode === "signup" && <p className="mt-1 text-xs text-ink-muted">At least 8 characters.</p>}
+          {mode === "signup" && <p className="mt-1 text-[13px] text-ink-muted">At least 8 characters.</p>}
         </div>
         )}
         {mode === "signup" && (
-          <p className="text-xs text-ink-muted">
+          <p className="text-[13px] text-ink-muted">
             By creating an account you confirm you&apos;re 18 or over and agree to the{" "}
             <Link href="/terms" className="underline underline-offset-2 hover:text-ink">Terms</Link>,{" "}
             <Link href="/privacy" className="underline underline-offset-2 hover:text-ink">Privacy Policy</Link> and{" "}

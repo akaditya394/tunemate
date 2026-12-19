@@ -59,7 +59,7 @@ export default function Profile() {
               <View style={styles.row}>
                 <Avatar name={me!.display_name} url={me!.avatar_url} seed={me!.id} size={64} />
                 <View style={styles.flex}>
-                  <Text variant="headline" size={30} numberOfLines={2}>
+                  <Text variant="headline" size={24} numberOfLines={2}>
                     {me!.display_name}
                   </Text>
                   <Text variant="small" tone="muted">
@@ -112,7 +112,7 @@ export default function Profile() {
       <DeleteAccount />
       <PolicyLinks />
 
-      <Text variant="label" size={9} tone="faint" style={styles.version}>
+      <Text variant="label" size={13} tone="faint" style={styles.version}>
         TuneMate {Constants.expoConfig?.version} · {Updates.channel || "dev"} · {Updates.updateId ? Updates.updateId.slice(0, 8) : "embedded"}
       </Text>
     </Screen>

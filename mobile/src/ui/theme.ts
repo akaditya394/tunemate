@@ -6,22 +6,17 @@ import { useColorScheme } from "react-native";
 import { fixed, glass, motion, palettes, radii, rgba, space, type Palette, type ThemeName } from "@tunemate/core/tokens";
 import { useSettings } from "@/state/settings";
 
-/** Font files loaded at startup (see app/_layout.tsx), by family and weight. */
+/** Font files loaded at startup (see app/_layout.tsx). */
 export const fontFiles = {
-  display: { 400: "Anton_400Regular" },
-  sans: { 400: "IBMPlexSans_400Regular", 500: "IBMPlexSans_500Medium", 600: "IBMPlexSans_600SemiBold", 700: "IBMPlexSans_700Bold" },
-  mono: { 400: "IBMPlexMono_400Regular", 500: "IBMPlexMono_500Medium", 600: "IBMPlexMono_600SemiBold" },
-  serif: { 400: "Newsreader_400Regular_Italic" },
-  hand: { 500: "Caveat_500Medium", 700: "Caveat_700Bold" },
+  400: "FamiljenGrotesk_400Regular",
+  500: "FamiljenGrotesk_500Medium",
+  600: "FamiljenGrotesk_600SemiBold",
+  700: "FamiljenGrotesk_700Bold",
 } as const;
 
-export type FontRole = keyof typeof fontFiles;
 /** Android ignores fontWeight on custom fonts, so each weight is its own family. */
-export function font(role: FontRole, weight = 400): string {
-  const files = fontFiles[role] as Record<number, string>;
-  const ws = Object.keys(files).map(Number);
-  const best = ws.reduce((a, b) => (Math.abs(b - weight) < Math.abs(a - weight) ? b : a), ws[0]);
-  return files[best];
+export function font(weight = 400): string {
+  return fontFiles[weight >= 650 ? 700 : weight >= 550 ? 600 : weight >= 450 ? 500 : 400];
 }
 
 function colors(p: Palette) {
@@ -34,6 +29,8 @@ function colors(p: Palette) {
     inkSoft: rgba(p.inkSoft),
     inkMuted: rgba(p.inkMuted),
     inkFaint: rgba(p.inkFaint),
+    /** Quiet button fill that shows on any surface. */
+    wash: rgba(p.ink, 0.1),
     rule: rgba(p.rule),
     line: rgba(p.line, p.lineAlpha),
     red: rgba(p.risoRed),

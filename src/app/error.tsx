@@ -14,7 +14,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center px-5 text-center">
       <p className="kicker">Error</p>
       <h1 className="headline mt-1 text-5xl">The record skipped</h1>
-      <p className="mt-2 font-serif text-lg italic text-ink-soft">Something broke on this page. Your data is safe, and we&apos;ve been told.</p>
+      <p className="mt-2 text-lg text-ink-soft">Something broke on this page. Your data is safe, and we&apos;ve been told.</p>
       <div className="mt-7 flex flex-wrap justify-center gap-3">
         <button type="button" onClick={reset} className="btn-primary">
           Try again

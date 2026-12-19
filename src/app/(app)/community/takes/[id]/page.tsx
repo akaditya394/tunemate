@@ -32,9 +32,9 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
     const isOp = c.user_id === opId;
     return (
       <div className="flex gap-2.5">
-        <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className={isReply ? "h-7 w-7 text-[9px]" : "h-9 w-9 text-[11px]"} />
+        <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className={isReply ? "h-7 w-7 text-[13px]" : "h-9 w-9 text-[13px]"} />
         <div className="min-w-0 flex-1">
-          <div className={`inline-block max-w-full rounded-[14px] rounded-tl-[3px] border-[1.5px] border-ink px-3.5 py-2 ${isOp ? "bg-riso-yellow/50" : "bg-paper-light"}`}>
+          <div className={`inline-block max-w-full rounded-[14px] rounded-tl-[3px] border border-ink px-3.5 py-2 ${isOp ? "bg-riso-yellow/50" : "bg-paper-light"}`}>
             <p className="text-[13px] font-semibold">
               {a.linkable ? (
                 <Link href={`/u/${a.id}`} className="hover:text-riso-red">
@@ -43,13 +43,13 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
               ) : (
                 a.display_name
               )}
-              {isOp && <span className="ml-1.5 rounded-full bg-ink px-1.5 py-px font-mono text-[9px] uppercase tracking-wider text-paper-light">OP</span>}
+              {isOp && <span className="ml-1.5 rounded-full bg-ink px-1.5 py-px text-[13px] text-paper-light">OP</span>}
             </p>
-            {c.hidden && <p className="font-mono text-[10px] uppercase text-riso-red">Hidden by a moderator</p>}
+            {c.hidden && <p className="text-[13px] text-riso-red">Hidden by a moderator</p>}
             <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">{c.body}</p>
           </div>
           <div className="mt-1 flex flex-wrap items-center gap-3 pl-1">
-            <span className="font-mono text-[10px] text-ink-muted">{timeAgo(c.created_at)}</span>
+            <span className="text-[13px] text-ink-muted">{timeAgo(c.created_at)}</span>
             <ReplyToggle takeId={id} parentId={c.id} name={a.display_name} />
             {c.user_id === user.id ? (
               <ConfirmAction label="Delete" confirm="Delete?" action={deleteTakeComment.bind(null, c.id, id)} />
@@ -64,10 +64,10 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="mx-auto max-w-3xl space-y-8 animate-fade-up">
-      <Link href="/community/takes" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-riso-red">
+      <Link href="/community/takes" className="text-[13px] text-ink-muted hover:text-riso-red">
         ← All hot takes
       </Link>
-      <article className="sheet p-6 shadow-[5px_5px_0_rgb(var(--rule))]">
+      <article className="sheet p-6">
         <div className="flex items-center justify-between gap-2">
           <Byline author={author(take.user_id)} when={timeAgo(take.created_at)} />
           {take.user_id === user.id ? (
@@ -77,8 +77,8 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
           )}
         </div>
         {take.hidden && <p className="note-err mt-3">Hidden by a moderator. Only you can see it.</p>}
-        <h1 className="relative mt-4 pl-8 font-serif text-[28px] font-medium leading-snug sm:text-[34px]">
-          <span className="absolute left-0 top-0 font-display text-[48px] leading-none text-riso-red" aria-hidden>
+        <h1 className="relative mt-4 pl-8 text-[28px] font-medium leading-snug sm:text-[34px]">
+          <span className="absolute left-0 top-0 text-[48px] leading-none text-riso-red" aria-hidden>
             “
           </span>
           {take.body}
@@ -92,14 +92,14 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
         <h2 className="label">The argument · {list.length}</h2>
         <CommentForm kind="take" targetId={id} placeholder="Agree? Disagree? Say why…" />
         {top.length === 0 ? (
-          <p className="text-center font-serif text-[17px] italic text-ink-muted">No one&apos;s weighed in yet. Start the debate.</p>
+          <p className="text-center text-[17px] text-ink-muted">No one&apos;s weighed in yet. Start the debate.</p>
         ) : (
           <ul className="space-y-5">
             {top.map((c) => (
               <li key={c.id} className="animate-fade-in space-y-3">
                 {bubble(c, false)}
                 {replies(c.id).length > 0 && (
-                  <ul className="ml-5 space-y-3 border-l-[1.5px] border-dashed border-ink/40 pl-4">
+                  <ul className="ml-5 space-y-3 border-l border-ink/40 pl-4">
                     {replies(c.id).map((r) => (
                       <li key={r.id}>{bubble(r, true)}</li>
                     ))}

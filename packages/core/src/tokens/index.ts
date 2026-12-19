@@ -33,19 +33,19 @@ export interface Palette {
   risoPink: Rgb;
 }
 
-/** Day: warm paper and soot ink. */
+/** Day: the radio in a sunny room, cream with near-black ink. */
 export const day: Palette = {
-  paper: [242, 236, 224],
-  paperLight: [250, 246, 238],
-  paperDark: [228, 220, 203],
+  paper: [250, 244, 230],
+  paperLight: [255, 251, 241],
+  paperDark: [238, 229, 208],
   paperBright: [255, 255, 255],
-  ink: [27, 25, 21],
-  inkSoft: [58, 54, 47],
-  inkMuted: [111, 103, 91],
-  inkFaint: [163, 154, 139],
+  ink: [18, 17, 14],
+  inkSoft: [63, 58, 47],
+  inkMuted: [102, 94, 77],
+  inkFaint: [138, 129, 110],
   rule: [27, 25, 21],
-  line: [27, 25, 21],
-  lineAlpha: 1,
+  line: [18, 17, 14],
+  lineAlpha: 0.14,
   risoRed: [229, 67, 45],
   risoRedDark: [194, 50, 31],
   risoBlue: [43, 68, 201],
@@ -54,19 +54,19 @@ export const day: Palette = {
   risoPink: [240, 143, 176],
 };
 
-/** Night: the same zine printed on pitch-black stock. */
+/** Night (the main look): a warm near-black set with a lit coral needle. */
 export const night: Palette = {
-  paper: [0, 0, 0],
-  paperLight: [17, 17, 17],
-  paperDark: [10, 10, 10],
-  paperBright: [28, 28, 28],
-  ink: [255, 255, 255],
-  inkSoft: [212, 212, 212],
-  inkMuted: [150, 150, 150],
-  inkFaint: [118, 118, 118],
-  rule: [38, 38, 38],
-  line: [255, 255, 255],
-  lineAlpha: 0.12,
+  paper: [18, 17, 14],
+  paperLight: [31, 29, 23],
+  paperDark: [12, 11, 9],
+  paperBright: [42, 40, 32],
+  ink: [255, 248, 231],
+  inkSoft: [216, 207, 186],
+  inkMuted: [181, 172, 151],
+  inkFaint: [140, 132, 112],
+  rule: [42, 40, 32],
+  line: [255, 248, 231],
+  lineAlpha: 0.1,
   risoRed: [242, 92, 70],
   risoRedDark: [255, 140, 118],
   risoBlue: [128, 146, 255],
@@ -86,27 +86,22 @@ export const fixed = {
   selection: "#f5d547",
 } as const;
 
-/** Font families (Google Fonts) and the weights each app loads. */
+/** One family (Google Fonts) at four weights; size and weight carry the hierarchy. */
 export const fonts = {
-  display: { family: "Anton", weights: [400], italic: false },
-  sans: { family: "IBM Plex Sans", weights: [400, 500, 600, 700], italic: false },
-  mono: { family: "IBM Plex Mono", weights: [400, 500, 600], italic: false },
-  serif: { family: "Newsreader", weights: [400], italic: true },
-  hand: { family: "Caveat", weights: [500, 700], italic: false },
+  sans: { family: "Familjen Grotesk", weights: [400, 500, 600, 700], italic: false },
 } as const;
 
-/** Editorial type roles shared by both apps (px, letter-spacing in em). */
+/** Type roles shared by both apps (px, letter-spacing in em). */
 export const type = {
-  kicker: { font: "mono", size: 11, weight: 600, tracking: 0.22, upper: true },
-  label: { font: "mono", size: 11, weight: 600, tracking: 0.14, upper: true },
-  button: { font: "mono", size: 12, weight: 600, tracking: 0.08, upper: true },
-  headline: { font: "display", lineHeight: 0.92, tracking: 0.01, upper: true },
-  standfirst: { font: "serif", size: 18, italic: true },
-  body: { font: "sans", size: 15 },
+  label: { size: 14, weight: 600 },
+  button: { size: 16, weight: 700 },
+  headline: { weight: 700, lineHeight: 1, tracking: -0.03 },
+  standfirst: { size: 17 },
+  body: { size: 16 },
 } as const;
 
 /** Corner radii (px). */
-export const radii = { card: 6, control: 4, art: 3, sheet: 4, pill: 999 } as const;
+export const radii = { card: 20, control: 999, field: 16, art: 6, sheet: 20, pill: 999 } as const;
 
 /** Spacing scale (px), matching Tailwind's 4px grid. */
 export const space = { 0: 0, 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 12: 48 } as const;
@@ -156,32 +151,25 @@ export interface GlassTier {
 }
 
 /**
- * Night-mode frosted glass in depths. Panels are the main surfaces, raised are interactive cards,
- * float is menus/dialogs, nav is the sidebar, bar is pinned mobile bars.
+ * Night surfaces, in depths. Solid on purpose (no blur): quick to draw on cheap phones and always readable.
+ * Panels are the main surfaces, raised are interactive cards, float is menus/dialogs, nav is the sidebar,
+ * bar is pinned mobile bars.
  */
 export const glass = {
-  panel: { fill: 0.06, border: 0.17, blur: 28, saturate: 160, highlight: 0.12, sheen: 0.075 },
-  raised: { fill: 0.07, border: 0.15, blur: 20, saturate: 160, highlight: 0.1, sheen: 0.06, hover: { fill: 0.1, border: 0.26, highlight: 0.16 } },
-  float: { base: [26, 26, 26], fill: 0.55, border: 0.2, blur: 30, saturate: 180, highlight: 0.14, sheen: 0.1 },
-  nav: { fill: 0.04, border: 0.14, blur: 30, saturate: 160, highlight: 0.05, sheen: 0.06 },
-  bar: { base: [12, 12, 12], fill: 0.5, border: 0.14, blur: 28, saturate: 180, highlight: 0.08, sheen: 0.05 },
+  panel: { base: night.paperLight, fill: 1, border: 0, blur: 0, saturate: 100, highlight: 0, sheen: 0 },
+  raised: { base: night.paperLight, fill: 1, border: 0, blur: 0, saturate: 100, highlight: 0, sheen: 0, hover: { fill: 0.11, border: 0, highlight: 0 } },
+  float: { base: night.paperBright, fill: 1, border: 0.08, blur: 0, saturate: 100, highlight: 0, sheen: 0 },
+  nav: { base: night.paper, fill: 1, border: 0.08, blur: 0, saturate: 100, highlight: 0, sheen: 0 },
+  bar: { base: night.paper, fill: 1, border: 0.1, blur: 0, saturate: 100, highlight: 0, sheen: 0 },
 } as const satisfies Record<string, GlassTier>;
-
-/** Ambient light behind night glass: soft pools of riso ink (alpha), placed as % of the screen. */
-export const ambient = [
-  { color: night.risoRed, alpha: 0.13, x: 4, y: -8 },
-  { color: night.risoBlue, alpha: 0.11, x: 104, y: 34 },
-  { color: night.risoYellow, alpha: 0.07, x: 28, y: 112 },
-  { color: night.risoGreen, alpha: 0.06, x: 78, y: 92 },
-] as const;
 
 /** Motion: one easing for every hover, press and entrance; durations in ms. */
 export const motion = {
   easing: [0.22, 1, 0.36, 1] as const,
-  fast: 200,
-  base: 250,
-  entrance: 450,
-  reveal: 700,
+  fast: 120,
+  base: 180,
+  entrance: 240,
+  reveal: 400,
 } as const;
 
 /** "r g b" for CSS variables. */

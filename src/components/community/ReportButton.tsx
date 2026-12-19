@@ -13,7 +13,7 @@ export function ReportButton({ type, targetId }: { type: ReportTarget; targetId:
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  if (done) return <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">Reported · thanks</span>;
+  if (done) return <span className="text-[13px] text-ink-muted">Reported · thanks</span>;
 
   return (
     <span className="relative inline-block">
@@ -21,7 +21,7 @@ export function ReportButton({ type, targetId }: { type: ReportTarget; targetId:
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="font-mono text-[10px] uppercase tracking-wider text-ink-muted transition-colors hover:text-riso-red"
+        className="text-[13px] text-ink-muted transition-colors hover:text-riso-red"
       >
         ⚑ Report
       </button>
@@ -35,7 +35,7 @@ export function ReportButton({ type, targetId }: { type: ReportTarget; targetId:
               setDone(true);
             });
           }}
-          className="glass-float absolute right-0 z-30 mt-2 w-64 animate-fade-in space-y-2 rounded-[4px] border-[1.5px] border-ink bg-paper-light p-3 shadow-[4px_4px_0_rgb(var(--rule))]"
+          className="glass-float absolute right-0 z-30 mt-2 w-64 animate-fade-in space-y-2 rounded-2xl border border-ink bg-paper-light p-3"
         >
           <p className="label mb-0">What&apos;s wrong?</p>
           {REPORT_REASONS.map((r) => (

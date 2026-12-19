@@ -14,13 +14,15 @@ const contrast = (a: Rgb, b: Rgb) => {
 };
 
 describe("design tokens", () => {
-  it("keeps night pitch black", () => {
-    expect(night.paper).toEqual([0, 0, 0]);
+  it("keeps night near-black, with dark text readable on the coral buttons", () => {
+    expect(lum(night.paper)).toBeLessThan(0.01);
+    expect(contrast([27, 25, 21], night.risoRed)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps body text readable (WCAG AA 4.5:1) in both themes", () => {
     expect(contrast(night.ink, night.paper)).toBeGreaterThanOrEqual(7);
     expect(contrast(night.inkMuted, night.paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(night.inkMuted, night.paperLight)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(night.inkFaint, night.paper)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(day.ink, day.paper)).toBeGreaterThanOrEqual(7);
     expect(contrast(day.inkMuted, day.paper)).toBeGreaterThanOrEqual(4.5);
@@ -28,7 +30,7 @@ describe("design tokens", () => {
 
   it("emits the same variable names for both palettes", () => {
     expect(Object.keys(paletteVars(day))).toEqual(Object.keys(paletteVars(night)));
-    expect(paletteVars(night)["--line-a"]).toBe("0.12");
+    expect(paletteVars(night)["--line-a"]).toBe(String(night.lineAlpha));
   });
 
   it("emits every glass variable the stylesheet reads", () => {
@@ -36,8 +38,9 @@ describe("design tokens", () => {
     for (const tier of Object.keys(glass)) {
       for (const part of ["bg", "border", "blur", "sat", "hi", "sheen"]) expect(vars[`--g-${tier}-${part}`]).toBeTruthy();
     }
-    expect(vars["--g-raised-hover-bg"]).toBe("rgb(255 255 255 / 0.1)");
-    expect(vars["--g-float-bg"]).toBe("rgb(26 26 26 / 0.55)");
+    // Panels are solid, so text never sits on whatever scrolls behind.
+    for (const tier of Object.values(glass)) expect(tier.fill).toBe(1);
+    expect(vars["--g-raised-hover-bg"]).toBe("rgb(255 255 255 / 0.11)");
   });
 
   it("formats shadows as CSS", () => {

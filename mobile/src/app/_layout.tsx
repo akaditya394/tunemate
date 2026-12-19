@@ -1,8 +1,4 @@
-import { Anton_400Regular } from "@expo-google-fonts/anton";
-import { Caveat_500Medium, Caveat_700Bold } from "@expo-google-fonts/caveat";
-import { IBMPlexMono_400Regular, IBMPlexMono_500Medium, IBMPlexMono_600SemiBold } from "@expo-google-fonts/ibm-plex-mono";
-import { IBMPlexSans_400Regular, IBMPlexSans_500Medium, IBMPlexSans_600SemiBold, IBMPlexSans_700Bold } from "@expo-google-fonts/ibm-plex-sans";
-import { Newsreader_400Regular_Italic } from "@expo-google-fonts/newsreader";
+import { FamiljenGrotesk_400Regular, FamiljenGrotesk_500Medium, FamiljenGrotesk_600SemiBold, FamiljenGrotesk_700Bold } from "@expo-google-fonts/familjen-grotesk";
 import NetInfo from "@react-native-community/netinfo";
 import { focusManager, onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
@@ -46,19 +42,7 @@ export default function RootLayout() {
   const [queryClient] = useState(makeClient);
   const { ready, session } = useAuth();
   const t = useTheme();
-  const [fontsLoaded, fontError] = useFonts({
-    Anton_400Regular,
-    IBMPlexSans_400Regular,
-    IBMPlexSans_500Medium,
-    IBMPlexSans_600SemiBold,
-    IBMPlexSans_700Bold,
-    IBMPlexMono_400Regular,
-    IBMPlexMono_500Medium,
-    IBMPlexMono_600SemiBold,
-    Newsreader_400Regular_Italic,
-    Caveat_500Medium,
-    Caveat_700Bold,
-  });
+  const [fontsLoaded, fontError] = useFonts({ FamiljenGrotesk_400Regular, FamiljenGrotesk_500Medium, FamiljenGrotesk_600SemiBold, FamiljenGrotesk_700Bold });
 
   // Signing out wipes every cached answer, so the next member never sees the last one's data.
   useEffect(() => startAuth(() => queryClient.clear()), [queryClient]);
@@ -78,7 +62,7 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <QueryClientProvider client={queryClient}>
           <StatusBar style={t.night ? "light" : "dark"} />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.c.paper }, animation: "fade_from_bottom" }}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.c.paper }, animation: "fade_from_bottom", animationDuration: 180 }}>
             <Stack.Protected guard={signedIn}>
               <Stack.Screen name="(app)" />
             </Stack.Protected>
@@ -102,7 +86,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
     <View style={[styles.fill, styles.center, { backgroundColor: t.c.paper }]}>
       <Text variant="kicker">Error</Text>
-      <Text variant="headline" size={40} style={styles.gap}>
+      <Text variant="headline" size={32} style={styles.gap}>
         The record skipped
       </Text>
       <Text variant="standfirst" style={styles.gap}>

@@ -54,7 +54,7 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
 
   return (
     <div className="space-y-10">
-      <Link href={isOwner ? "/playlists" : `/u/${playlist.user_id}`} className="-my-2 inline-block py-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-muted hover:text-riso-red">
+      <Link href={isOwner ? "/playlists" : `/u/${playlist.user_id}`} className="-my-2 inline-block py-2 text-[13px] font-semibold text-ink-muted hover:text-riso-red">
         ← Back to the {isOwner ? "crate" : "profile"}
       </Link>
 
@@ -73,17 +73,17 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
             label={playlist.cover_url ? undefined : playlist.title}
             alt={`${playlist.title} cover`}
             caption={playlist.title}
-            className="relative aspect-square w-full -rotate-2 rounded-art border-[1.5px] border-ink text-3xl shadow-art transition-transform duration-500 ease-out group-hover:rotate-0"
+            className="relative aspect-square w-full rounded-art border border-ink text-3xl shadow-art transition-transform duration-500 ease-out group-hover:rotate-0"
           />
         </div>
         <div className="relative min-w-0 space-y-3 sm:pl-10">
           <PlatformBadge platform={playlist.platform} />
-          <h1 className="headline text-[44px] sm:text-[64px]">{playlist.title}</h1>
-          {playlist.description && <p className="line-clamp-2 font-serif text-[17px] italic text-ink-soft">{playlist.description}</p>}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[12px] uppercase tracking-[0.08em] text-ink-soft">
+          <h1 className="headline text-[31px] sm:text-[45px]">{playlist.title}</h1>
+          {playlist.description && <p className="line-clamp-2 text-[17px] text-ink-soft">{playlist.description}</p>}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
             {!isOwner && owner && (
               <Link href={`/u/${playlist.user_id}`} className="flex items-center gap-2 font-semibold normal-case tracking-normal text-ink hover:text-riso-red">
-                <Avatar url={owner.avatar_url} name={owner.display_name} seed={playlist.user_id} className="h-6 w-6 text-[10px]" />
+                <Avatar url={owner.avatar_url} name={owner.display_name} seed={playlist.user_id} className="h-6 w-6 text-[13px]" />
                 {owner.display_name}
               </Link>
             )}
@@ -103,7 +103,7 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
       </section>
 
       {embed && (
-        <section aria-label="Player" className="overflow-hidden rounded-card border-[1.5px] border-ink bg-ink shadow-art dark:border-white/10 dark:bg-white/[0.04] dark:backdrop-blur-xl">
+        <section aria-label="Player" className="overflow-hidden rounded-card border border-ink bg-ink shadow-art dark:border-white/10 dark:bg-white/[0.04]">
           <iframe
             src={embed}
             title={`${playlist.title} player`}
@@ -116,9 +116,9 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
       )}
 
       <section className="sheet overflow-hidden">
-        <div className="flex items-baseline justify-between border-b-[1.5px] border-ink px-5 py-3">
+        <div className="flex items-baseline justify-between border-b border-ink px-5 py-3">
           <h2 className="headline text-3xl">Tracklist</h2>
-          <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">Side A / Side B</span>
+          <span className="text-[13px] text-ink-muted">Side A / Side B</span>
         </div>
         <ol className="scroll-thin sm:max-h-[70vh] sm:overflow-y-auto">
           {tracks.map((r, i) => {
@@ -133,13 +133,13 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
             return (
               <li key={`${r.position}-${t.id}`}>
                 {i === half && tracks.length > 1 && (
-                  <div className="flex items-center gap-3 bg-paper px-5 py-2 font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-riso-red">
+                  <div className="flex items-center gap-3 bg-paper px-5 py-2 text-[13px] font-semibold text-riso-red">
                     <span>Flip it over</span>
                     <span className="rule-dashed flex-1 opacity-40" />
                   </div>
                 )}
                 <div className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b border-ink/10 px-5 py-2.5 transition hover:bg-riso-yellow/40 dark:hover:bg-white/[0.04] sm:grid-cols-[2.5rem_1fr_1fr_auto]">
-                  <span className="font-mono text-[12px] font-semibold tabular-nums text-ink-muted">
+                  <span className="text-[13px] font-semibold tabular-nums text-ink-muted">
                     {side}
                     {num}
                   </span>
@@ -153,11 +153,11 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
                       ) : (
                         <div className="truncate font-semibold">{t.name}</div>
                       )}
-                      <div className="truncate font-serif text-[14px] italic text-ink-muted">{artists}</div>
+                      <div className="truncate text-[14px] text-ink-muted">{artists}</div>
                     </div>
                   </div>
                   <span className="hidden truncate text-sm text-ink-muted sm:block">{t.album ?? ""}</span>
-                  <span className="font-mono text-[12px] tabular-nums text-ink-muted">{formatDuration(t.duration_ms)}</span>
+                  <span className="text-[13px] tabular-nums text-ink-muted">{formatDuration(t.duration_ms)}</span>
                 </div>
               </li>
             );

@@ -48,10 +48,10 @@ export function Radar({ axes, size = 260 }: { axes: { label: string; value: numb
         const [x, y] = pt(i, 128);
         return (
           <g key={ax.label}>
-            <text x={x} y={y - 6} textAnchor="middle" className="fill-current font-mono text-[9px] font-semibold uppercase tracking-[0.16em]" opacity="0.7">
+            <text x={x} y={y - 6} textAnchor="middle" className="fill-current text-[13px] font-semibold" opacity="0.7">
               {ax.label}
             </text>
-            <text x={x} y={y + 10} textAnchor="middle" className="fill-current font-display text-[17px]">
+            <text x={x} y={y + 10} textAnchor="middle" className="fill-current text-[17px]">
               {ax.value ?? "—"}
             </text>
           </g>

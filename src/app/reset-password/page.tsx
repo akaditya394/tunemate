@@ -21,12 +21,12 @@ export default async function ResetPasswordPage() {
         <Logo className="text-xl" />
       </Link>
       <div className="sheet p-6">
-        <h1 className="headline text-[40px]">New password</h1>
+        <h1 className="headline text-[28px]">New password</h1>
         {user ? (
           <NewPasswordForm />
         ) : (
           <>
-            <p className="mt-2 font-serif text-[17px] italic text-ink-soft">This reset link has expired or was already used.</p>
+            <p className="mt-2 text-[17px] text-ink-soft">This reset link has expired or was already used.</p>
             <Link href="/login?mode=reset" className="btn-primary mt-6 w-full py-3 text-[13px]">
               Send a new link →
             </Link>

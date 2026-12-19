@@ -1,7 +1,7 @@
 export default function Loading() {
   return (
     <div className="flex h-[calc(100dvh-12rem)] animate-fade-in flex-col md:h-[calc(100dvh-5.5rem)]" role="status" aria-label="Loading conversation">
-      <div className="flex items-center gap-3 border-b-[1.5px] border-ink pb-3">
+      <div className="flex items-center gap-3 border-b border-ink pb-3">
         <div className="skeleton h-11 w-11 rounded-full" />
         <div className="space-y-2">
           <div className="skeleton h-6 w-40" />

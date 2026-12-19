@@ -31,7 +31,7 @@ function Divider({ href, active, children }: { href: string; active: boolean; ch
       href={href}
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`relative flex shrink-0 items-center gap-1.5 rounded-t-[10px] border-[1.5px] border-b-0 border-ink px-3.5 pb-2.5 pt-2 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] transition-[transform,background-color,color] duration-300 ease-out ${
+      className={`relative flex shrink-0 items-center gap-1.5 rounded-t-[10px] border border-b-0 border-ink px-3.5 pb-2.5 pt-2 text-[13px] font-semibold transition-[transform,background-color,color] duration-300 ease-out ${
         active ? "translate-y-0 bg-riso-yellow text-vinyl" : "translate-y-1.5 bg-paper-light text-ink-soft hover:translate-y-0.5 hover:text-ink dark:bg-white/[0.04]"
       }`}
     >
@@ -46,7 +46,7 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       href={href}
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`chip shrink-0 gap-1 py-1 text-[11px] font-semibold transition-colors duration-200 ${active ? "border-ink bg-ink text-paper-light" : "hover:bg-riso-yellow/50 dark:hover:bg-white/10"}`}
+      className={`chip shrink-0 gap-1 py-1 text-[13px] font-semibold transition-colors duration-200 ${active ? "border-ink bg-ink text-paper-light" : "hover:bg-riso-yellow/50 dark:hover:bg-white/10"}`}
     >
       {children}
     </Link>
@@ -83,7 +83,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
           href={href}
           role="tab"
           aria-selected={view === id}
-          className={`-my-2 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] ${view === id ? "text-riso-red underline decoration-2 underline-offset-4" : "text-ink-muted hover:text-ink"}`}
+          className={`-my-2 py-2.5 text-[13px] font-semibold ${view === id ? "text-riso-red underline decoration-2 underline-offset-4" : "text-ink-muted hover:text-ink"}`}
         >
           {label}
         </Link>
@@ -103,7 +103,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
             {kept.map((k) => (
               <li key={k.track_key} className="py-3 first:pt-0 last:pb-0">
                 <SongRow song={{ track_id: null, title: k.title, artist: k.artist, art_url: k.art_url, url: k.url }}>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-muted">
                     {k.saved && <span className="text-riso-red">★ Saved</span>}
                     {k.interesting && <span className="text-riso-blue">✦ Interesting</span>}
                     {k.saved && <UnkeepButton trackKey={k.track_key} mark="saved" label="Unsave" />}
@@ -132,7 +132,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
       {tabs}
 
       <section aria-label="Filters" className="space-y-3">
-        <nav aria-label="Bins" className="scroll-thin -mx-1 flex gap-1 overflow-x-auto border-b-[1.5px] border-ink px-1 pt-2">
+        <nav aria-label="Bins" className="scroll-thin -mx-1 flex gap-1 overflow-x-auto border-b border-ink px-1 pt-2">
           <Divider href={hrefWith(f, { category: null })} active={!f.category}>
             Every bin
           </Divider>
@@ -143,7 +143,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
           ))}
         </nav>
         <details className="sheet group p-4" open={filtered && !f.category ? true : undefined}>
-          <summary className="cursor-pointer list-none font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-soft">
+          <summary className="cursor-pointer list-none text-[13px] font-semibold text-ink-soft">
             <span className="group-open:hidden">＋</span>
             <span className="hidden group-open:inline">－</span> Narrow it down
           </summary>
@@ -210,7 +210,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
 
       {tracks.length ? (
         <>
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted">
+          <p className="text-[13px] text-ink-muted">
             {tracks.length} of {total} {f.category ? binCategory(f.category).label.toLowerCase() : "rare songs"} · from {status.pool_users} listeners&apos; crates
           </p>
           <ul className="grid gap-5 sm:grid-cols-2">
@@ -220,7 +220,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
               </li>
             ))}
           </ul>
-          <p className="text-center font-serif italic text-ink-muted">
+          <p className="text-center text-ink-muted">
             Dug through these? Skip the ones that aren&apos;t for you and <Link href={hrefWith(f, {})} className="underline decoration-dotted underline-offset-4 hover:text-riso-red">reload</Link> for more.
           </p>
         </>

@@ -75,6 +75,6 @@ export function Reactions({ counts, mine, compact, ...target }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 2 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 3, minHeight: 32, minWidth: 32, paddingHorizontal: 7, justifyContent: "center", borderWidth: 1.5 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 3, minHeight: 32, minWidth: 32, paddingHorizontal: 7, justifyContent: "center", borderWidth: 1 },
   quiet: { opacity: 0.4 },
 });

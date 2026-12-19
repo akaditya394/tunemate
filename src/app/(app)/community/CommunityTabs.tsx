@@ -21,7 +21,7 @@ export function CommunityTabs() {
       <Link
         href="/community"
         aria-current={path === "/community" ? "page" : undefined}
-        className={`chip shrink-0 gap-1 py-1 text-[11px] font-semibold transition-colors duration-200 ${path === "/community" ? "border-ink bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
+        className={`chip shrink-0 gap-1 py-1 text-[13px] font-semibold transition-colors duration-200 ${path === "/community" ? "border-ink bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
       >
         All
       </Link>
@@ -32,7 +32,7 @@ export function CommunityTabs() {
             key={s.href}
             href={s.href}
             aria-current={active ? "page" : undefined}
-            className={`chip shrink-0 gap-1 py-1 text-[11px] font-semibold transition-colors duration-200 ${active ? "border-ink bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
+            className={`chip shrink-0 gap-1 py-1 text-[13px] font-semibold transition-colors duration-200 ${active ? "border-ink bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
           >
             <span aria-hidden>{s.emoji}</span> {s.label}
           </Link>

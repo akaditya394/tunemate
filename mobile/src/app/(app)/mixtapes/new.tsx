@@ -45,7 +45,7 @@ function TrackPicker({ value, onChange }: { value: LibrarySong[]; onChange: (s: 
   return (
     <View style={styles.gap}>
       {value.map((s, i) => (
-        <View key={s.track_id} style={[styles.picked, { borderColor: t.c.inkFaint, borderRadius: t.radii.control }]}>
+        <View key={s.track_id} style={[styles.picked, { borderColor: t.c.inkFaint, borderRadius: t.radii.field }]}>
           <Text variant="mono" weight={700} size={11} tone="red" style={styles.no}>
             {String(i + 1).padStart(2, "0")}
           </Text>
@@ -202,7 +202,7 @@ export default function NewMixtape() {
                 accessibilityLabel={th.label}
                 accessibilityState={{ checked: on }}
                 onPress={() => setTheme(th.id)}
-                style={[styles.theme, { borderRadius: t.radii.control, borderColor: on ? ink.bg : t.c.inkFaint, backgroundColor: on ? ink.bg : "transparent" }]}
+                style={[styles.theme, { borderRadius: t.radii.field, borderColor: on ? ink.bg : t.c.inkFaint, backgroundColor: on ? ink.bg : "transparent" }]}
               >
                 <Text weight={600} size={13} style={on ? { color: ink.fg } : undefined}>
                   {th.emoji} {th.label}
@@ -245,7 +245,7 @@ export default function NewMixtape() {
               accessibilityLabel={`${p.display_name}${meta ? `, ${meta}` : ""}`}
               accessibilityState={{ checked: on }}
               onPress={() => toggle(p.id)}
-              style={[styles.person, { borderRadius: t.radii.control, backgroundColor: on ? "rgba(240,196,25,0.22)" : "transparent" }]}
+              style={[styles.person, { borderRadius: t.radii.field, backgroundColor: on ? "rgba(242,92,70,0.18)" : "transparent" }]}
             >
               <View style={[styles.box, { borderColor: t.c.ink, backgroundColor: on ? t.c.ink : "transparent" }]}>
                 {on && (
@@ -258,7 +258,7 @@ export default function NewMixtape() {
               <Text weight={600} numberOfLines={1} style={styles.flex}>
                 {p.display_name}
               </Text>
-              <Text variant="label" size={9}>
+              <Text variant="label" size={13}>
                 {meta}
               </Text>
             </Pressable>
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   gap: { gap: 10 },
   card: { padding: 16, gap: 14 },
   themes: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  theme: { width: "48%", flexGrow: 1, borderWidth: 1.5, paddingHorizontal: 10, paddingVertical: 10 },
+  theme: { width: "48%", flexGrow: 1, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 10 },
   area: { minHeight: 100, paddingTop: 12, textAlignVertical: "top" },
   picked: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, padding: 6 },
   no: { width: 22, textAlign: "center" },
@@ -296,6 +296,6 @@ const styles = StyleSheet.create({
   result: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
   dim: { opacity: 0.5 },
   person: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
-  box: { width: 20, height: 20, borderRadius: 4, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  box: { width: 20, height: 20, borderRadius: 4, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   center: { textAlign: "center" },
 });

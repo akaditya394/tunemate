@@ -58,8 +58,8 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
                 type="button"
                 onClick={() => setTheme(t.id)}
                 aria-pressed={theme === t.id}
-                className={`rounded-[4px] border-[1.5px] border-ink px-2.5 py-2 text-left text-[13px] font-semibold leading-tight transition duration-200 ease-out hover:-translate-y-px ${
-                  theme === t.id ? `${t.bg} ${t.fg} shadow-[3px_3px_0_rgb(var(--rule))]` : "bg-paper"
+                className={`rounded-2xl border border-ink px-2.5 py-2 text-left text-[13px] font-semibold leading-tight transition duration-200 ease-out hover:-translate-y-px ${
+                  theme === t.id ? `${t.bg} ${t.fg} ` : "bg-paper"
                 }`}
               >
                 <span className="mr-1" aria-hidden>
@@ -77,7 +77,7 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
             <label className="label" htmlFor="mt-title">
               Title
             </label>
-            <input id="mt-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="e.g. For the drive to Goa" className="input font-hand text-2xl" />
+            <input id="mt-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="e.g. For the drive to Goa" className="input text-2xl" />
           </div>
           <div>
             <label className="label" htmlFor="mt-desc">
@@ -90,9 +90,9 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
               maxLength={500}
               rows={4}
               placeholder="Why these songs, why this order, why you…"
-              className="input font-serif text-[16px]"
+              className="input text-[16px]"
             />
-            <p className="mt-1 text-right font-mono text-[10px] text-ink-muted">{description.length}/500</p>
+            <p className="mt-1 text-right text-[13px] text-ink-muted">{description.length}/500</p>
           </div>
         </div>
 
@@ -103,11 +103,11 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
               const on = to.includes(r.id);
               return (
                 <li key={r.id}>
-                  <label className={`flex cursor-pointer items-center gap-3 rounded-[3px] px-2 py-1.5 transition-colors duration-200 ${on ? "bg-riso-yellow/40" : "hover:bg-paper"}`}>
+                  <label className={`flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 transition-colors duration-200 ${on ? "bg-riso-yellow/40" : "hover:bg-paper"}`}>
                     <input type="checkbox" checked={on} onChange={() => toggle(r.id)} className="h-4 w-4 accent-ink" />
-                    <Avatar url={r.avatar_url} name={r.display_name} seed={r.id} className="h-8 w-8 text-[10px]" />
+                    <Avatar url={r.avatar_url} name={r.display_name} seed={r.id} className="h-8 w-8 text-[13px]" />
                     <span className="min-w-0 flex-1 truncate font-semibold">{r.display_name}</span>
-                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    <span className="shrink-0 text-[13px] text-ink-muted">
                       {r.connected ? "Connected" : ""}
                       {r.connected && r.score !== null ? " · " : ""}
                       {r.score !== null ? `${r.score}%` : ""}
@@ -129,7 +129,7 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
         <button type="submit" disabled={pending} className="btn-primary w-full justify-center py-3 text-sm">
           {pending ? "Recording…" : `Send the tape${to.length > 1 ? ` to ${to.length} people` : ""} →`}
         </button>
-        {missing.length > 0 && !error && <p aria-live="polite" className={`text-center font-serif text-[14px] italic ${tried ? "text-riso-red" : "text-ink-muted"}`}>Still needs {missing.join(", ")}.</p>}
+        {missing.length > 0 && !error && <p aria-live="polite" className={`text-center text-[14px] ${tried ? "text-riso-red" : "text-ink-muted"}`}>Still needs {missing.join(", ")}.</p>}
       </div>
     </form>
   );

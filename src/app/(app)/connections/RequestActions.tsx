@@ -26,7 +26,7 @@ export function RequestActions({ connectionId }: { connectionId: string }) {
           Accept
         </button>
       </div>
-      {error && <span className="text-xs text-riso-redDark">{error}</span>}
+      {error && <span className="text-[13px] text-riso-redDark">{error}</span>}
     </div>
   );
 }

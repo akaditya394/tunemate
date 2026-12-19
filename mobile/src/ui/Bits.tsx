@@ -44,7 +44,7 @@ export function SongRow({ index, title, artist, art, url, children }: { index?: 
         </Text>
       </View>
       {url ? (
-        <Text variant="label" size={9} tone="red">
+        <Text variant="label" size={13} tone="red">
           ▶
         </Text>
       ) : null}

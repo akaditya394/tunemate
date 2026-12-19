@@ -44,7 +44,7 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
               {art(p).length > 0 && (
                 <div className="relative">
                   <ArtMosaic variant="strip" items={art(p)} className="h-16 opacity-90 transition-opacity duration-300 group-hover:opacity-100" />
-                  <span className="absolute bottom-1.5 left-2 rounded-[2px] bg-black/60 px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase tracking-wider text-white backdrop-blur">
+                  <span className="absolute bottom-1.5 left-2 rounded-art bg-black/60 px-1.5 py-0.5 text-[13px] font-semibold text-white">
                     You both play
                   </span>
                 </div>
@@ -54,11 +54,11 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
                 <Avatar url={p.avatarUrl} name={p.displayName} seed={p.userId} className="h-12 w-12 shrink-0 text-base" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.displayName}</p>
-                  <p className="truncate font-mono text-[11px] text-ink-muted">{[p.age, p.city].filter(Boolean).join(" · ") || " "}</p>
+                  <p className="truncate text-[13px] text-ink-muted">{[p.age, p.city].filter(Boolean).join(" · ") ||" "}</p>
                 </div>
                 <ScoreRing score={p.score} size={52} />
               </div>
-              <p className="mt-3 line-clamp-2 flex-1 font-serif text-[15px] italic leading-snug text-ink-soft">{top}</p>
+              <p className="mt-3 line-clamp-2 flex-1 text-[15px] leading-snug text-ink-soft">{top}</p>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {s === "shown" && (
                   <>
@@ -70,14 +70,14 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
                     </button>
                   </>
                 )}
-                {s === "interested" && <span className="font-hand text-lg font-bold text-riso-blue">interest sent ✓</span>}
+                {s === "interested" && <span className="text-lg font-bold text-riso-blue">interest sent ✓</span>}
                 {s === "mutual" && (
                   <Link href="/connections" className="btn-ink btn-sm">
                     It&apos;s mutual! Say hi →
                   </Link>
                 )}
-                {s === "skipped" && <span className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">skipped</span>}
-                <Link href={`/u/${p.userId}`} className="ml-auto font-mono text-[11px] uppercase tracking-wider underline decoration-riso-red decoration-2 underline-offset-4">
+                {s === "skipped" && <span className="text-[13px] text-ink-muted">skipped</span>}
+                <Link href={`/u/${p.userId}`} className="ml-auto text-[13px] underline decoration-riso-red decoration-2 underline-offset-4">
                   View profile
                 </Link>
               </div>
@@ -86,7 +86,7 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
           );
         })}
       </ul>
-      <p className="mt-3 text-[12px] text-ink-muted">
+      <p className="mt-3 text-[13px] text-ink-muted">
         Interest is private until it&apos;s mutual. When you both say yes, chat opens. Skipped people won&apos;t come back for 30 days.
       </p>
     </section>

@@ -88,10 +88,10 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
         {messages.length === 0 && (
           <div className="mx-auto mt-10 max-w-xs text-center">
             <p className="headline text-3xl">You&apos;re connected!</p>
-            <p className="mt-2 font-serif text-[17px] italic text-ink-soft">
+            <p className="mt-2 text-[17px] text-ink-soft">
               Say hi to {otherName}, or open with a song. Paste a YouTube or Spotify link and it becomes a playable card.
             </p>
-            <p className="mt-3 rotate-[-3deg] font-hand text-xl text-riso-blue">pro tip: lead with a deep cut</p>
+            <p className="mt-3 text-xl text-riso-blue">pro tip: lead with a deep cut</p>
           </div>
         )}
         {messages.map((m, i) => {
@@ -105,7 +105,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
           return (
             <div key={m.id} className={showTime ? "" : joinsPrev ? "mt-1" : "mt-4"}>
               {showTime && (
-                <div className="my-6 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted first:mt-2">
+                <div className="my-6 flex items-center gap-3 text-[13px] text-ink-muted first:mt-2">
                   <span className="rule-dashed flex-1 opacity-30" />
                   <LocalTime iso={m.created_at} options={{ month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }} />
                   <span className="rule-dashed flex-1 opacity-30" />
@@ -116,7 +116,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
                   {/* A message that is only a song link shows just the song card. */}
                   {!(m.preview && m.body.trim() === m.preview.url) && (
                     <div
-                      className={`rounded-[18px] border-[1.5px] px-3.5 py-2 text-[15px] leading-relaxed ${
+                      className={`rounded-[18px] border px-3.5 py-2 text-[15px] leading-relaxed ${
                         mine
                           ? `border-ink bg-ink text-paper-light ${joinsNext ? "" : "rounded-br-[4px]"}`
                           : `border-ink bg-paper-light text-ink dark:border-white/[0.08] dark:bg-white/[0.06] ${joinsNext ? "" : "rounded-bl-[4px]"}`
@@ -128,7 +128,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
                     </div>
                   )}
                   {m.preview && <LinkPreviewCard preview={m.preview} mine={mine} />}
-                  {m.id.startsWith(PENDING) && <span className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">Sending…</span>}
+                  {m.id.startsWith(PENDING) && <span className="mt-1 text-[13px] text-ink-muted">Sending…</span>}
                 </div>
               </div>
             </div>
@@ -140,7 +140,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
       <Icebreakers otherId={otherId} otherName={otherName} variant="chat" defaultOpen={messages.length === 0} onSent={add} />
       <form onSubmit={submit} className="pt-3">
         {error && <p className="note-err mb-2">{error}</p>}
-        <div className="flex items-end gap-2 rounded-[24px] border-[1.5px] border-ink bg-paper-light p-1.5 pl-2 transition-colors duration-200 focus-within:border-ink-muted focus-within:shadow-[0_0_0_3px_rgb(var(--riso-yellow)/0.55)] dark:border-white/10 dark:bg-white/[0.04] dark:focus-within:border-white/25">
+        <div className="flex items-end gap-2 rounded-[24px] border border-ink bg-paper-light p-1.5 pl-2 transition-colors duration-200 focus-within:border-ink-muted focus-within:shadow-[0_0_0_3px_rgb(var(--riso-yellow)/0.55)] dark:border-white/10 dark:bg-white/[0.04] dark:focus-within:border-white/25">
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

@@ -66,10 +66,10 @@ export function YouTubeAccount({ account }: { account: AccountStatus }) {
       <View style={styles.head}>
         <View style={[styles.dot, { backgroundColor: expired ? t.c.yellow : account.connected ? t.c.green : "transparent", borderColor: t.c.ink }]} />
         <View style={styles.flex}>
-          <Text variant="headline" size={22}>
+          <Text variant="headline" size={18}>
             YouTube Music
           </Text>
-          <Text variant="label" size={10} tone="soft">
+          <Text variant="label" size={13} tone="soft">
             {status}
           </Text>
         </View>
@@ -176,7 +176,7 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
   return (
     <View style={styles.pick}>
       <View style={styles.pickHead}>
-        <Text variant="label" size={10}>
+        <Text variant="label" size={13}>
           {limit ? `Room for ${limit} more` : `Crate full (${MAX_PLAYLISTS})`}
         </Text>
         <Text variant="mono" size={11} tone="muted">
@@ -202,7 +202,7 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
             accessibilityState={{ checked: on, disabled: off }}
             disabled={off}
             onPress={() => toggle(p.id)}
-            style={[styles.row, { borderRadius: t.radii.control, backgroundColor: chosen.has(p.id) ? "rgba(240,196,25,0.22)" : "transparent", opacity: p.imported ? 0.55 : 1 }]}
+            style={[styles.row, { borderRadius: t.radii.field, backgroundColor: chosen.has(p.id) ? "rgba(242,92,70,0.18)" : "transparent", opacity: p.imported ? 0.55 : 1 }]}
           >
             <View style={[styles.box, { borderColor: t.c.ink, backgroundColor: on ? t.c.ink : "transparent" }]}>
               {on && (
@@ -252,11 +252,11 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
 const styles = StyleSheet.create({
   card: { padding: 16, gap: 12 },
   head: { flexDirection: "row", alignItems: "center", gap: 10 },
-  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1.5 },
+  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1 },
   flex: { flex: 1, gap: 2 },
   pick: { gap: 8 },
   pickHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
   row: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
-  box: { width: 22, height: 22, borderRadius: 4, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  box: { width: 22, height: 22, borderRadius: 4, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   cover: { width: 40, height: 40 },
 });

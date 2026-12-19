@@ -52,13 +52,13 @@ export function Avatar({
   className?: string;
 }) {
   if (url) {
-    return <img src={url} alt="" className={`shrink-0 rounded-full border-[1.5px] border-ink object-cover ${className}`} referrerPolicy="no-referrer" />;
+    return <img src={url} alt="" className={`shrink-0 rounded-full border border-ink object-cover ${className}`} referrerPolicy="no-referrer" />;
   }
   const { bg, fg } = risoFor(seed);
   return (
     <div
       aria-hidden
-      className={`grid shrink-0 place-items-center rounded-full border-[1.5px] border-ink font-display text-sm tracking-wide ${className}`}
+      className={`grid shrink-0 place-items-center rounded-full border border-ink text-sm ${className}`}
       style={{ background: bg, color: fg }}
     >
       {initials(name)}

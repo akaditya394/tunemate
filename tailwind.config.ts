@@ -11,7 +11,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Printed-zine palette: warm paper, soot ink, and riso inks. Values come from the shared tokens
+        // Warm near-black, cream and five record-label colours. Values come from the shared tokens
         // (packages/core/src/tokens) as CSS variables so dark mode can swap them; `cream` stays light.
         paper: {
           DEFAULT: "rgb(var(--paper) / <alpha-value>)",
@@ -55,10 +55,6 @@ export default {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "Impact", "sans-serif"],
-        serif: ["var(--font-serif)", "Georgia", "serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
-        hand: ["var(--font-hand)", "cursive"],
       },
       keyframes: {
         "fade-up": {
@@ -80,14 +76,9 @@ export default {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
         },
-        stamp: {
-          "0%": { opacity: "0", transform: "scale(1.6) rotate(-14deg)" },
-          "60%": { opacity: "1", transform: "scale(0.94) rotate(-6deg)" },
-          "100%": { opacity: "1", transform: "scale(1) rotate(-6deg)" },
-        },
         // Page entrance: a short rise with a soft focus pull.
         "page-in": {
-          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "0%": { opacity: "0", transform: "translateY(6px)" },
           "100%": { opacity: "1", transform: "none" },
         },
         // Save / like feedback.
@@ -115,19 +106,19 @@ export default {
       // Entrances fill "backwards" only: each ends at the element's resting state, and a retained transform
       // (even an identity one) would make the element a containing block that traps fixed-position dialogs.
       animation: {
-        "fade-up": "fade-up 0.6s cubic-bezier(.22,1,.36,1) backwards",
+        "fade-up": "fade-up 0.28s cubic-bezier(.22,1,.36,1) backwards",
         "fade-in": "fade-in 0.3s cubic-bezier(.22,1,.36,1) both",
         shimmer: "shimmer 1.6s linear infinite",
         marquee: "marquee 38s linear infinite",
         "spin-slow": "spin 3.2s linear infinite",
-        stamp: "stamp 0.5s cubic-bezier(.2,.7,.2,1) both",
-        "page-in": "page-in 0.45s cubic-bezier(.22,1,.36,1) backwards",
-        pop: "pop 0.45s cubic-bezier(.22,1,.36,1)",
-        "grow-x": "grow-x 0.9s cubic-bezier(.22,1,.36,1) backwards",
-        "grow-y": "grow-y 0.9s cubic-bezier(.22,1,.36,1) backwards",
-        draw: "draw 1.1s cubic-bezier(.22,1,.36,1) both",
-        reveal: "reveal 0.7s cubic-bezier(.22,1,.36,1) backwards",
-        "zoom-in": "zoom-in 0.35s cubic-bezier(.22,1,.36,1) backwards",
+        stamp: "fade-in 0.3s cubic-bezier(.2,.7,.2,1) both",
+        "page-in": "page-in 0.22s cubic-bezier(.22,1,.36,1) backwards",
+        pop: "pop 0.3s cubic-bezier(.22,1,.36,1)",
+        "grow-x": "grow-x 0.5s cubic-bezier(.22,1,.36,1) backwards",
+        "grow-y": "grow-y 0.5s cubic-bezier(.22,1,.36,1) backwards",
+        draw: "draw 0.6s cubic-bezier(.22,1,.36,1) both",
+        reveal: "reveal 0.4s cubic-bezier(.22,1,.36,1) backwards",
+        "zoom-in": "zoom-in 0.2s cubic-bezier(.22,1,.36,1) backwards",
         "spin-record": "spin 6s linear infinite",
       },
       boxShadow: {
@@ -146,7 +137,7 @@ export default {
   plugins: [
     // Theme colours as CSS variables, generated from the shared tokens (day on :root, night on .dark).
     plugin(({ addBase }) => {
-      addBase({ [`:root, ${PRINTED_INSERTS}`]: paletteVars(day) });
+      addBase({ [`:root, ${PRINTED_INSERTS}`]: paletteVars({ ...day, risoRed: night.risoRed }) });
       addBase({ ".dark": { ...paletteVars(night), ...glassVars() } });
     }),
   ],

@@ -43,8 +43,8 @@ export default async function ChallengesPage() {
           { n: data.entriesAllTime, l: "Entries, all time" },
         ].map((s) => (
           <div key={s.l} className="sheet p-3 text-center">
-            <p className="headline text-[36px] leading-none">{s.n}</p>
-            <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-muted">{s.l}</p>
+            <p className="headline text-[25px] leading-none">{s.n}</p>
+            <p className="mt-1 text-[13px] text-ink-muted">{s.l}</p>
           </div>
         ))}
       </div>
@@ -57,24 +57,24 @@ export default async function ChallengesPage() {
               <li key={c.id} className="animate-fade-up" style={{ animationDelay: `${i * 60}ms` }}>
                 <Link
                   href={`/community/challenges/${c.id}`}
-                  className={`group relative block overflow-hidden rounded-[6px] border-[1.5px] border-ink p-5 shadow-[4px_4px_0_rgb(var(--rule))] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[7px_7px_0_rgb(var(--rule))] ${i % 2 ? "bg-riso-blue text-cream" : "bg-riso-yellow"}`}
+                  className={`group relative block overflow-hidden rounded-[6px] border border-ink p-5 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 ${i % 2 ? "bg-riso-blue text-cream" : "bg-riso-yellow"}`}
                 >
                   <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden />
                   <div className="relative flex items-start justify-between gap-3">
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">{left(c.ends_at)}</span>
-                    {entered.has(c.id) && <span className="-rotate-6 rounded-full border-[1.5px] border-current px-2 font-mono text-[10px] font-bold uppercase">You&apos;re in ✓</span>}
+                    <span className="text-[13px] font-bold">{left(c.ends_at)}</span>
+                    {entered.has(c.id) && <span className=" rounded-full border border-current px-2 text-[13px] font-bold">You&apos;re in ✓</span>}
                   </div>
-                  <h3 className="headline relative mt-3 text-[34px] leading-[0.95]">{c.title}</h3>
-                  {c.description && <p className="relative mt-2 font-serif text-[16px] italic leading-snug opacity-90">{c.description}</p>}
+                  <h3 className="headline relative mt-3 text-[24px] leading-none">{c.title}</h3>
+                  {c.description && <p className="relative mt-2 text-[16px] leading-snug opacity-90">{c.description}</p>}
                   <div className="relative mt-5 flex items-center justify-between">
                     <div className="flex gap-1" aria-hidden>
                       {[0, 1, 2, 3, 4].map((n) => (
-                        <span key={n} className="grid h-7 w-7 place-items-center rounded-full border-[1.5px] border-current font-mono text-[11px] font-bold transition-transform duration-300 group-hover:-translate-y-0.5" style={{ transitionDelay: `${n * 40}ms` }}>
+                        <span key={n} className="grid h-7 w-7 place-items-center rounded-full border border-current text-[13px] font-bold transition-transform duration-300 group-hover:-translate-y-0.5" style={{ transitionDelay: `${n * 40}ms` }}>
                           {n + 1}
                         </span>
                       ))}
                     </div>
-                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider">
+                    <span className="text-[13px] font-semibold">
                       {count(c)} {count(c) === 1 ? "entry" : "entries"} →
                     </span>
                   </div>
@@ -92,7 +92,7 @@ export default async function ChallengesPage() {
           <h2 className="label">Coming up</h2>
           <ul className="flex flex-wrap gap-2">
             {upcoming.slice(0, 50).map((c) => (
-              <li key={c.id} className="chip gap-2 border-dashed py-1">
+              <li key={c.id} className="chip gap-2 py-1">
                 <span className="font-semibold">{c.title ?? "Next prompt is a surprise"}</span> · opens {fmt(c.starts_at)}
                 {admin && <ConfirmAction label="×" confirm="Delete?" action={deleteChallenge.bind(null, c.id)} />}
               </li>
@@ -110,7 +110,7 @@ export default async function ChallengesPage() {
                 <Link href={`/community/challenges/${c.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-riso-yellow/30">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{c.title}</span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    <span className="text-[13px] text-ink-muted">
                       {fmt(c.starts_at)} – {fmt(c.ends_at)} · {count(c)} {count(c) === 1 ? "entry" : "entries"}
                     </span>
                   </span>
@@ -125,7 +125,7 @@ export default async function ChallengesPage() {
       {admin && (
         <section className="sheet p-5">
           <h2 className="headline text-2xl">New challenge</h2>
-          <p className="mb-4 font-serif text-[15px] italic text-ink-muted">Only admins see this. It appears for everyone when its start date arrives.</p>
+          <p className="mb-4 text-[15px] text-ink-muted">Only admins see this. It appears for everyone when its start date arrives.</p>
           <CreateChallengeForm />
         </section>
       )}

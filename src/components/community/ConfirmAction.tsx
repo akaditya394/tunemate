@@ -9,7 +9,7 @@ export function ConfirmAction({
   confirm,
   action,
   redirectTo,
-  className = "font-mono text-[10px] uppercase tracking-wider text-ink-muted hover:text-riso-red",
+  className = "text-[13px] text-ink-muted hover:text-riso-red",
 }: {
   label: string;
   confirm: string;
@@ -30,7 +30,7 @@ export function ConfirmAction({
     );
   }
   return (
-    <span className="inline-flex animate-fade-in items-center gap-2 font-mono text-[10px] uppercase tracking-wider">
+    <span className="inline-flex animate-fade-in items-center gap-2 text-[13px]">
       <span className="text-ink-soft">{confirm}</span>
       <button
         type="button"

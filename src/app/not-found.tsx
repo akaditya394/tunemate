@@ -14,7 +14,7 @@ export default function NotFound() {
       </svg>
       <p className="kicker mt-6">Error 404</p>
       <h1 className="headline mt-1 text-5xl">The record skipped</h1>
-      <p className="mt-2 font-serif text-lg italic text-ink-soft">This page doesn&apos;t exist, or it isn&apos;t yours to hear.</p>
+      <p className="mt-2 text-lg text-ink-soft">This page doesn&apos;t exist, or it isn&apos;t yours to hear.</p>
       <Link href="/matches" className="btn-primary mt-7">
         Drop the needle back
       </Link>

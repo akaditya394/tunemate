@@ -89,7 +89,7 @@ export default function Chats() {
                 subtitle={c.last ? `${c.last.mine ? "You: " : ""}${c.last.body}` : "Nothing yet. Break the silence with a banger."}
                 trail={
                   c.last ? (
-                    <Text variant="label" size={9}>
+                    <Text variant="label" size={13}>
                       {ago(c.last.created_at)}
                     </Text>
                   ) : undefined

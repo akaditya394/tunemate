@@ -45,7 +45,7 @@ export default async function MixtapesPage() {
                     trackCount={m.covers.length}
                     covers={m.covers}
                     badge={!m.seen_at ? "New" : m.saved ? "On shelf" : null}
-                    footer={<span className="font-serif text-[13px] italic">{m.replied ? "You replied" : `Arrived ${ago(m.sent_at)}`}</span>}
+                    footer={<span className="text-[13px]">{m.replied ? "You replied" : `Arrived ${ago(m.sent_at)}`}</span>}
                   />
                 </li>
               );
@@ -74,7 +74,7 @@ export default async function MixtapesPage() {
                     covers={m.covers}
                     badge={replies ? `${replies} repl${replies === 1 ? "y" : "ies"}` : null}
                     footer={
-                      <span className="font-serif text-[13px] italic">
+                      <span className="text-[13px]">
                         To {m.recipients.map((r) => name(r.recipient_id)).join(", ")} · {seen}/{m.recipients.length} played
                       </span>
                     }

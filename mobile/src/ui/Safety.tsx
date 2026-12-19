@@ -46,7 +46,7 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
           </>
         ) : step === "block" ? (
           <>
-            <Text variant="headline" size={30}>
+            <Text variant="headline" size={24}>
               Block {otherName}?
             </Text>
             <Text variant="small" tone="soft">
@@ -80,7 +80,7 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
             </>
           ) : (
             <>
-              <Text variant="headline" size={30}>
+              <Text variant="headline" size={24}>
                 Report {otherName}
               </Text>
               <Text variant="small" tone="soft">
@@ -127,7 +127,7 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  dots: { width: 36, height: 36, borderRadius: 18, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  dots: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   pair: { flexDirection: "row", gap: 10 },
   reasons: { gap: 2 },
   reason: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },

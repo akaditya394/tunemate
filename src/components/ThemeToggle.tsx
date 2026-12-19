@@ -17,7 +17,7 @@ export function ThemeToggle({ withLabel = false, className = "" }: { withLabel?:
     }
     const apply = () => {
       root.classList.toggle("dark", next === "dark");
-      document.querySelector('meta[name="theme-color"]:not([media])')?.setAttribute("content", next === "dark" ? "#000000" : "#f2ece0");
+      document.querySelector('meta[name="theme-color"]:not([media])')?.setAttribute("content", next === "dark" ? "#12110e" : "#faf4e6");
     };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
@@ -36,9 +36,9 @@ export function ThemeToggle({ withLabel = false, className = "" }: { withLabel?:
     <button
       type="button"
       onClick={toggle}
-      className={`group inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-muted hover:text-ink ${className}`}
+      className={`group inline-flex items-center gap-2 text-[13px] font-semibold text-ink-muted hover:text-ink ${className}`}
     >
-      <span className="relative grid h-8 w-8 place-items-center rounded-full border-[1.5px] border-ink bg-paper-light text-ink transition-transform duration-300 ease-out group-hover:-rotate-12 group-active:scale-90">
+      <span className="relative grid h-8 w-8 place-items-center rounded-full border border-ink bg-paper-light text-ink transition-transform duration-300 ease-out group-hover:-rotate-12 group-active:scale-90">
         {/* Sun (shown in dark mode: "go to day") */}
         <svg viewBox="0 0 24 24" className="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <circle cx="12" cy="12" r="4" />

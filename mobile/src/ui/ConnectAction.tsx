@@ -13,7 +13,7 @@ export function ConnectAction({ otherId, state }: { otherId: string; state: Conn
   const respond = useRespond();
   const [error, setError] = useState<string | null>(null);
   if (state.kind === "unavailable") return null;
-  if (state.kind === "connected") return <Button label="Message →" onPress={() => router.push({ pathname: "/chat/[id]", params: { id: state.connectionId } })} />;
+  if (state.kind === "connected") return <Button label="Message" onPress={() => router.push({ pathname: "/chat/[id]", params: { id: state.connectionId } })} />;
   if (state.kind === "outgoing") return <Button kind="ghost" label="Request sent" disabled onPress={() => {}} />;
   const run = async () => {
     setError(null);
@@ -26,7 +26,7 @@ export function ConnectAction({ otherId, state }: { otherId: string; state: Conn
   };
   return (
     <View style={{ gap: 6 }}>
-      <Button label={state.kind === "incoming" ? "Accept" : "Connect +"} loading={connect.isPending || respond.isPending} onPress={run} />
+      <Button label={state.kind === "incoming" ? "Accept" : "Connect"} loading={connect.isPending || respond.isPending} onPress={run} />
       {error && (
         <Text variant="small" tone="red" accessibilityLiveRegion="polite">
           {error}

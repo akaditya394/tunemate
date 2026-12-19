@@ -137,18 +137,18 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
         : { dot: "bg-paper", text: "Not connected" };
 
   return (
-    <article className="relative min-w-0 border-[1.5px] border-ink bg-paper-light">
-      <div className={`h-2 ${meta.stripe}`} aria-hidden />
+    <article className="sheet relative min-w-0 overflow-hidden">
+      <div className={`h-1.5 ${meta.stripe}`} aria-hidden />
       <div className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-display text-2xl uppercase leading-none tracking-wide">{meta.name}</h3>
-            <p className="mt-2 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-soft">
-              <span aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full border-[1.5px] border-ink ${status.dot}`} />
+            <h3 className="headline text-2xl">{meta.name}</h3>
+            <p className="mt-2 flex items-center gap-2 text-[13px] text-ink-soft">
+              <span aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-ink ${status.dot}`} />
               <span className="truncate">{status.text}</span>
             </p>
           </div>
-          <p className="shrink-0 text-right font-mono text-[11px] text-ink-muted">
+          <p className="shrink-0 text-right text-[13px] text-ink-muted">
             {count} in crate
             {account.connected && (
               <>
@@ -189,7 +189,7 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
           )}
         </div>
 
-        {pending && <p className="font-hand text-lg text-riso-blue">working on it…</p>}
+        {pending && <p className="text-lg text-riso-blue">working on it…</p>}
         {note && <p className={note.tone === "ok" ? "note-ok" : "note-err"}>{note.text}</p>}
         {picker && (
           <Picker
@@ -266,10 +266,10 @@ function Picker({
   }
 
   return (
-    <div className="border-t-[1.5px] border-dashed border-ink pt-3">
+    <div className="border-t border-ink pt-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
         <p className="label">{limit ? `Room for ${limit} more in your crate` : `Your crate is full (${MAX_PLAYLISTS} playlists)`}</p>
-        <p className="font-mono text-[11px] text-ink-muted">
+        <p className="text-[13px] text-ink-muted">
           {chosen.size} chosen · {fresh.length} new
         </p>
       </div>
@@ -282,7 +282,7 @@ function Picker({
         {items.map((p) => (
           <li key={p.id}>
             <label
-              className={`flex items-center gap-3 border-[1.5px] px-2 py-1.5 ${p.imported ? "border-transparent opacity-60" : "cursor-pointer border-transparent hover:border-ink"} ${chosen.has(p.id) ? "!border-ink bg-riso-yellow/40" : ""}`}
+              className={`flex items-center gap-3 border px-2 py-1.5 ${p.imported ? "border-transparent opacity-60" : "cursor-pointer border-transparent hover:border-ink"} ${chosen.has(p.id) ? "!border-ink bg-riso-yellow/40" : ""}`}
             >
               <input
                 type="checkbox"
@@ -299,7 +299,7 @@ function Picker({
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-semibold">{p.title}</span>
-                <span className="block truncate font-mono text-[11px] text-ink-muted">
+                <span className="block truncate text-[13px] text-ink-muted">
                   {p.imported ? "already in your crate" : [p.trackCount != null ? `${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : null, p.note].filter(Boolean).join(" · ")}
                 </span>
               </span>
@@ -316,7 +316,7 @@ function Picker({
           Cancel
         </button>
         {progress && (
-          <span className="font-hand text-lg text-riso-blue" aria-live="polite">
+          <span className="text-lg text-riso-blue" aria-live="polite">
             {progress.done} of {progress.total} done, keep this page open…
           </span>
         )}

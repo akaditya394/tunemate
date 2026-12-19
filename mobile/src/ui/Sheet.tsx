@@ -28,5 +28,5 @@ const styles = StyleSheet.create({
   scrim: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "rgba(0,0,0,0.6)" },
   wrap: { paddingHorizontal: 12 },
   sheet: { padding: 20, gap: 14 },
-  solid: { backgroundColor: "rgba(14,14,14,0.97)" },
+  solid: { backgroundColor: "rgba(42,40,32,1)" },
 });

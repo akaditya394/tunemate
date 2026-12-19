@@ -2,7 +2,7 @@
 
 export function SkeletonMasthead({ art = false }: { art?: boolean }) {
   return (
-    <div className="flex items-end justify-between gap-8 border-b-[1.5px] border-ink pb-6">
+    <div className="flex items-end justify-between gap-8 border-b border-ink pb-6">
       <div className="flex-1 space-y-3">
         <div className="skeleton h-3 w-32" />
         <div className="skeleton h-16 w-3/4 max-w-lg" />

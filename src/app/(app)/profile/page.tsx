@@ -85,20 +85,20 @@ export default async function ProfilePage() {
           <ul className="mt-3 space-y-2">
             {blockedProfiles.map((b) => (
               <li key={b.id} className="flex items-center gap-3">
-                <Avatar url={b.avatar_url} name={b.display_name} seed={b.id} className="h-8 w-8 text-xs" />
+                <Avatar url={b.avatar_url} name={b.display_name} seed={b.id} className="h-8 w-8 text-[13px]" />
                 <span className="flex-1 text-sm">{b.display_name}</span>
                 <UnblockButton otherId={b.id} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 font-serif text-[16px] italic text-ink-soft">Nobody. Use the ⋯ menu on any profile or chat to block or report someone.</p>
+          <p className="mt-2 text-[16px] text-ink-soft">Nobody. Use the ⋯ menu on any profile or chat to block or report someone.</p>
         )}
       </section>
 
       <form action="/auth/signout" method="post" className="text-center">
         <button className="btn-ghost w-full">Log out</button>
-        <p className="mt-3 font-hand text-xl text-ink-muted">come back soon ♪</p>
+        <p className="mt-3 text-xl text-ink-muted">come back soon ♪</p>
       </form>
       <DeleteAccount />
       <Credits className="text-center md:hidden [&>p:last-child]:justify-center" />

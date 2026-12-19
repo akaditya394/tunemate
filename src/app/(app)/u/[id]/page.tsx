@@ -31,7 +31,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
 
   return (
     <div className="space-y-12">
-      <section className="relative grid gap-8 overflow-hidden border-b-[1.5px] border-ink pb-8 md:grid-cols-[1fr_auto] md:items-end">
+      <section className="relative grid gap-8 overflow-hidden border-b border-ink pb-8 md:grid-cols-[1fr_auto] md:items-end">
         <ArtGlow url={shelfArt[0]?.url ?? profile.avatar_url} x="90%" y="20%" />
         <div className="relative min-w-0">
         <div className="flex items-start justify-between gap-4">
@@ -39,9 +39,9 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             <Avatar url={profile.avatar_url} name={profile.display_name} seed={profile.id} className="h-24 w-24 shrink-0 text-2xl" />
             <div className="min-w-0">
               <p className="kicker">Listener profile{meta ? ` · ${meta}` : ""}</p>
-              <h1 className="headline mt-1 break-words text-[48px] sm:text-[64px]">{profile.display_name}</h1>
+              <h1 className="headline mt-1 break-words text-[34px] sm:text-[45px]">{profile.display_name}</h1>
               {dna && (
-                <p className="mt-1 inline-block -rotate-1 border-[1.5px] border-ink bg-riso-yellow px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider">
+                <p className="mt-1 inline-block  border border-ink bg-riso-yellow px-2 py-0.5 text-[13px] font-semibold">
                   {dna.personality.emoji} {dna.personality.name}
                 </p>
               )}
@@ -50,10 +50,10 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
           <SafetyMenu otherId={profile.id} otherName={profile.display_name} />
         </div>
         {profile.bio && (
-          <p className="mt-5 max-w-xl font-serif text-xl italic leading-snug text-ink-soft">
-            <span className="font-display not-italic text-riso-red">“</span>
+          <p className="mt-5 max-w-xl text-xl leading-snug text-ink-soft">
+            <span className="text-riso-red">“</span>
             {profile.bio}
-            <span className="font-display not-italic text-riso-red">”</span>
+            <span className="text-riso-red">”</span>
           </p>
         )}
         <div className="mt-5 flex flex-wrap gap-2">
@@ -62,8 +62,8 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
         </div>
         {shelfArt.length >= 4 && (
           <div className="relative w-full max-w-[260px] justify-self-center md:w-56 lg:w-64">
-            <ArtMosaic items={shelfArt} className="rotate-[-1.5deg] rounded-art shadow-art" />
-            <p className="mt-2 text-right font-hand text-lg text-riso-blue">from their crate</p>
+            <ArtMosaic items={shelfArt} className="rounded-art shadow-art" />
+            <p className="mt-2 text-right text-lg text-riso-blue">from their crate</p>
           </div>
         )}
       </section>
@@ -74,27 +74,27 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             <ScoreRing score={details.score} size={116} />
             <div className="min-w-0 flex-1">
               <p className="kicker">{scoreLabel(details.score)}</p>
-              <p className="mt-2 font-serif text-2xl italic leading-snug">{details.explanation}</p>
+              <p className="mt-2 text-2xl leading-snug">{details.explanation}</p>
               <div className="mt-3">
                 <ShareMatchButton score={details.score} name={profile.display_name} explanation={details.explanation} />
               </div>
             </div>
           </div>
-          <div className="border-t-[1.5px] border-ink px-6 pb-5">
+          <div className="border-t border-ink px-6 pb-5">
             <ScoreBreakdown details={details} open />
           </div>
           {details.sharedArtists.length > 0 && (
-            <div className="border-t-[1.5px] border-dashed border-ink px-6 py-5">
+            <div className="border-t border-ink px-6 py-5">
               <p className="eyebrow">You both play · {details.sharedArtistCount} artist{details.sharedArtistCount === 1 ? "" : "s"}</p>
               <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-4">
                 {details.sharedArtists.map((a, i) => (
                   <li key={a.name} className="flex w-16 animate-fade-up flex-col items-center gap-1.5 text-center" style={{ animationDelay: `${i * 45}ms` }}>
                     <Avatar url={a.imageUrl} name={a.name} seed={a.name} className="h-14 w-14 text-sm shadow-lift" />
-                    <span className="line-clamp-2 text-[12px] font-semibold leading-tight">{a.name}</span>
+                    <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{a.name}</span>
                   </li>
                 ))}
                 {details.sharedArtistCount > details.sharedArtists.length && (
-                  <li className="grid h-14 w-14 place-items-center self-start rounded-full border border-dashed border-ink font-mono text-[11px] text-ink-muted">
+                  <li className="grid h-14 w-14 place-items-center self-start rounded-full border border-ink text-[13px] text-ink-muted">
                     +{details.sharedArtistCount - details.sharedArtists.length}
                   </li>
                 )}
@@ -102,7 +102,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             </div>
           )}
           {sharedArt.length >= 3 && (
-            <div className="border-t-[1.5px] border-ink">
+            <div className="border-t border-ink">
               <p className="eyebrow px-6 pt-4">The same songs in both your crates</p>
               <ArtMosaic variant="strip" items={sharedArt} className="mt-3 h-20 sm:h-24" />
             </div>
@@ -117,7 +117,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             <ol className="mt-3">
               {dna.topArtists.map((a, i) => (
                 <li key={a.key} className="flex items-center gap-3 border-b border-ink/15 py-1.5">
-                  <span className="w-5 font-mono text-[11px] text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="w-5 text-[13px] text-ink-muted">{String(i + 1).padStart(2, "0")}</span>
                   <span className="truncate font-semibold">{a.name}</span>
                 </li>
               ))}
@@ -141,9 +141,9 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
                   ["Nostalgia", dna.scores.nostalgia],
                 ] as const
               ).map(([label, v]) => (
-                <div key={label} className="border-[1.5px] border-ink bg-paper-light py-2">
+                <div key={label} className="border border-ink bg-paper-light py-2">
                   <dd className="headline text-2xl tabular-nums">{v ?? "—"}</dd>
-                  <dt className="font-mono text-[9px] uppercase tracking-wider text-ink-muted">{label}</dt>
+                  <dt className="text-[13px] text-ink-muted">{label}</dt>
                 </div>
               ))}
             </dl>
@@ -155,23 +155,23 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
                 <li key={t.key} className="flex items-center gap-2 text-sm">
                   <CoverArt url={t.art} seed={t.name + t.artist} className="h-10 w-10 shrink-0 rounded-art shadow-lift" />
                   <span className="min-w-0 truncate">
-                    <span className="font-semibold">{t.name}</span> <span className="font-serif italic text-ink-muted">by {t.artist}</span>
+                    <span className="font-semibold">{t.name}</span> <span className="text-ink-muted">by {t.artist}</span>
                   </span>
                 </li>
               ))}
             </ol>
-            {dna.favouritesAreRepeats && <p className="mt-2 text-[12px] text-ink-muted">Songs they put in more than one playlist.</p>}
+            {dna.favouritesAreRepeats && <p className="mt-2 text-[13px] text-ink-muted">Songs they put in more than one playlist.</p>}
           </div>
         </section>
       )}
 
       {todaySong && (
-        <section className="flex items-center gap-4 rounded-[4px] border-[1.5px] border-ink bg-riso-yellow p-4 text-vinyl">
-          <CoverArt url={todaySong.art_url} seed={todaySong.title + todaySong.artist} className="h-16 w-16 shrink-0 rounded-[2px] border-[1.5px] border-ink" />
+        <section className="flex items-center gap-4 rounded-2xl border border-ink bg-riso-yellow p-4 text-vinyl">
+          <CoverArt url={todaySong.art_url} seed={todaySong.title + todaySong.artist} className="h-16 w-16 shrink-0 rounded-art border border-ink" />
           <div className="min-w-0 flex-1">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em]">☀️ Their song of the day</p>
+            <p className="text-[13px] font-bold">☀️ Their song of the day</p>
             <p className="headline truncate text-2xl">{todaySong.title}</p>
-            <p className="truncate font-serif italic">
+            <p className="truncate">
               by {todaySong.artist}
               {todaySong.note ? ` · “${todaySong.note}”` : ""}
             </p>
@@ -206,7 +206,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             })}
           </ul>
         ) : (
-          <p className="font-hand text-2xl text-ink-muted">no tapes on the shelf yet.</p>
+          <p className="text-2xl text-ink-muted">no tapes on the shelf yet.</p>
         )}
       </section>
 
@@ -217,14 +217,14 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             {playlists.map((p, i) => (
               <li key={p.id} className="relative">
                 {i === 0 && Date.now() - new Date(p.created_at).getTime() < 14 * 86400_000 && (
-                  <span className="absolute -top-3 right-[14%] z-10 rotate-3 font-hand text-lg font-bold text-riso-blue">new in!</span>
+                  <span className="absolute -top-3 right-[14%] z-10  text-lg font-bold text-riso-blue">new in!</span>
                 )}
                 <RecordSleeve href={`/playlists/${p.id}`} id={p.id} title={p.title} coverUrl={p.cover_url} platform={p.platform} trackCount={p.track_count} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="font-hand text-2xl text-ink-muted">keeping their records private.</p>
+          <p className="text-2xl text-ink-muted">keeping their records private.</p>
         )}
       </section>
     </div>

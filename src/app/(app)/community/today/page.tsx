@@ -55,10 +55,10 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
             key={d}
             href={d === today ? "/community/today" : `/community/today?day=${d}`}
             aria-current={d === day ? "page" : undefined}
-            className={`shrink-0 rounded-[4px] border-[1.5px] border-ink px-3 py-1.5 text-center transition duration-200 ease-out hover:-translate-y-px ${d === day ? "bg-ink text-paper-light" : "bg-paper-light"}`}
+            className={`shrink-0 rounded-2xl border border-ink px-3 py-1.5 text-center transition duration-200 ease-out hover:-translate-y-px ${d === day ? "bg-ink text-paper-light" : "bg-paper-light"}`}
           >
-            <span className="block font-mono text-[10px] font-semibold uppercase tracking-wider">{prettyDay(d, today)}</span>
-            <span className="block font-serif text-[12px] italic opacity-75">
+            <span className="block text-[13px] font-semibold">{prettyDay(d, today)}</span>
+            <span className="block text-[13px] opacity-75">
               {n} song{n === 1 ? "" : "s"}
             </span>
           </Link>
@@ -81,23 +81,23 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
                 <article className="sheet overflow-hidden">
                   <div className="flex gap-4 p-4">
                     <div className="group relative shrink-0">
-                      <CoverArt url={p.art_url} seed={p.title + p.artist} className="h-28 w-28 rounded-[3px] border-[1.5px] border-ink sm:h-32 sm:w-32" />
+                      <CoverArt url={p.art_url} seed={p.title + p.artist} className="h-28 w-28 rounded-2xl border border-ink sm:h-32 sm:w-32" />
                       <div className="absolute -bottom-2 -right-2">
                         <PlayLink song={p} big />
                       </div>
                     </div>
                     <div className="min-w-0 flex-1">
                       <Byline author={author(p.user_id)} when={timeAgo(p.created_at)} />
-                      <h3 className="headline mt-2 line-clamp-2 text-[26px] leading-[0.95]">{p.title}</h3>
-                      <p className="truncate font-serif text-[15px] italic text-ink-muted">by {p.artist}</p>
+                      <h3 className="headline mt-2 line-clamp-2 text-[18px] leading-none">{p.title}</h3>
+                      <p className="truncate text-[15px] text-ink-muted">by {p.artist}</p>
                     </div>
                   </div>
                   {p.note && (
-                    <p className="relative mx-4 mb-3 rounded-[10px] rounded-tl-[2px] bg-riso-yellow/35 px-3 py-2 font-serif text-[16px] leading-snug">
+                    <p className="relative mx-4 mb-3 rounded-[10px] rounded-tl-[2px] bg-riso-yellow/35 px-3 py-2 text-[16px] leading-snug">
                       {p.note}
                     </p>
                   )}
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-dashed border-ink/30 px-4 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/30 px-4 py-2.5">
                     <ReactionBar kind="sotd" targetId={p.id} counts={countBy(p.sotd_reactions)} mine={p.sotd_reactions.find((r) => r.user_id === user.id)?.emoji ?? null} />
                     {mine ? (
                       <ConfirmAction label="Delete" confirm="Delete today's song?" action={deleteSongOfDay.bind(null, p.id)} />
@@ -106,7 +106,7 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
                     )}
                   </div>
                   {(p.sotd_replies.length > 0 || (!mine && !myReply)) && (
-                    <div className="space-y-2.5 border-t-[1.5px] border-ink bg-paper px-4 py-3">
+                    <div className="space-y-2.5 border-t border-ink bg-paper px-4 py-3">
                       {p.sotd_replies.length > 0 && (
                         <>
                           <p className="label mb-0">Songs sent back · {p.sotd_replies.length}</p>
@@ -115,7 +115,7 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
                               .map((r) => (
                                 <li key={r.id}>
                                   <SongRow song={r} size="sm">
-                                    <p className="truncate font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                                    <p className="truncate text-[13px] text-ink-muted">
                                       from {author(r.user_id).display_name}
                                       {r.user_id === user.id && (
                                         <>
@@ -124,7 +124,7 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
                                         </>
                                       )}
                                     </p>
-                                    {r.note && <p className="mt-0.5 font-serif text-[14px] italic leading-snug text-ink-soft">“{r.note}”</p>}
+                                    {r.note && <p className="mt-0.5 text-[14px] leading-snug text-ink-soft">“{r.note}”</p>}
                                   </SongRow>
                                 </li>
                               ))}

@@ -66,19 +66,19 @@ export function TrackPicker({
       {max > 1 && value.length > 0 && (
         <ol className="space-y-1.5">
           {value.map((s, i) => (
-            <li key={s.track_id} className="flex animate-fade-in items-center gap-2 rounded-[3px] border-[1.5px] border-ink bg-paper-light p-1.5 pr-2">
-              <span className="w-6 text-center font-mono text-[11px] font-bold text-riso-red">{String(i + 1).padStart(2, "0")}</span>
-              <CoverArt url={s.art_url} seed={s.title + s.artist} className="h-9 w-9 shrink-0 rounded-[2px] border border-ink" />
+            <li key={s.track_id} className="flex animate-fade-in items-center gap-2 rounded-2xl border border-ink bg-paper-light p-1.5 pr-2">
+              <span className="w-6 text-center text-[13px] font-bold text-riso-red">{String(i + 1).padStart(2, "0")}</span>
+              <CoverArt url={s.art_url} seed={s.title + s.artist} className="h-9 w-9 shrink-0 rounded-art border border-ink" />
               <span className="min-w-0 flex-1 truncate text-sm">
-                <span className="font-semibold">{s.title}</span> <span className="font-serif italic text-ink-muted">by {s.artist}</span>
+                <span className="font-semibold">{s.title}</span> <span className="text-ink-muted">by {s.artist}</span>
               </span>
-              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="px-1 font-mono text-xs text-ink-muted hover:text-ink disabled:opacity-30" aria-label={`Move ${s.title} up`}>
+              <button type="button" onClick={() => move(i, -1)} disabled={i === 0} className="px-1 text-[13px] text-ink-muted hover:text-ink disabled:opacity-30" aria-label={`Move ${s.title} up`}>
                 ↑
               </button>
-              <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="px-1 font-mono text-xs text-ink-muted hover:text-ink disabled:opacity-30" aria-label={`Move ${s.title} down`}>
+              <button type="button" onClick={() => move(i, 1)} disabled={i === value.length - 1} className="px-1 text-[13px] text-ink-muted hover:text-ink disabled:opacity-30" aria-label={`Move ${s.title} down`}>
                 ↓
               </button>
-              <button type="button" onClick={() => remove(s.track_id)} className="px-1 font-mono text-sm text-ink-muted hover:text-riso-red" aria-label={`Remove ${s.title}`}>
+              <button type="button" onClick={() => remove(s.track_id)} className="px-1 text-sm text-ink-muted hover:text-riso-red" aria-label={`Remove ${s.title}`}>
                 ×
               </button>
             </li>
@@ -101,7 +101,7 @@ export function TrackPicker({
       </div>
 
       {error && <p className="note-err">{error}</p>}
-      <div className={`scroll-thin max-h-72 overflow-y-auto rounded-[3px] border-[1.5px] border-ink bg-paper-light transition-opacity duration-200 ${pending ? "opacity-60" : ""}`}>
+      <div className={`scroll-thin max-h-72 overflow-y-auto rounded-2xl border border-ink bg-paper-light transition-opacity duration-200 ${pending ? "opacity-60" : ""}`}>
         {results === null ? (
           <div className="space-y-1 p-2" role="status" aria-label="Loading your songs">
             {[0, 1, 2, 3].map((i) => (
@@ -109,13 +109,13 @@ export function TrackPicker({
             ))}
           </div>
         ) : results.length === 0 ? (
-          <p className="p-4 text-center font-serif text-[15px] italic text-ink-muted">
+          <p className="p-4 text-center text-[15px] text-ink-muted">
             {query ? (
               "Nothing in your playlists matches that."
             ) : (
               <>
                 Your crate is empty.{" "}
-                <Link href="/playlists" className="font-semibold not-italic underline decoration-riso-red decoration-2 underline-offset-4">
+                <Link href="/playlists" className="font-semibold underline decoration-riso-red decoration-2 underline-offset-4">
                   Add a playlist
                 </Link>{" "}
                 to pick songs.
@@ -134,11 +134,11 @@ export function TrackPicker({
                     disabled={!picked && full && max > 1}
                     className={`flex w-full items-center gap-2.5 px-2 py-1.5 text-left transition-colors duration-200 hover:bg-riso-yellow/40 disabled:cursor-not-allowed disabled:opacity-40 ${picked ? "bg-riso-yellow/30" : ""}`}
                   >
-                    <CoverArt url={s.art_url} seed={s.title + s.artist} className="h-9 w-9 shrink-0 rounded-[2px] border border-ink" />
+                    <CoverArt url={s.art_url} seed={s.title + s.artist} className="h-9 w-9 shrink-0 rounded-art border border-ink" />
                     <span className="min-w-0 flex-1 truncate text-sm">
-                      <span className="font-semibold">{s.title}</span> <span className="font-serif italic text-ink-muted">by {s.artist}</span>
+                      <span className="font-semibold">{s.title}</span> <span className="text-ink-muted">by {s.artist}</span>
                     </span>
-                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-[1.5px] border-ink font-mono text-xs ${picked ? "bg-ink text-paper-light" : ""}`} aria-hidden>
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border border-ink text-[13px] ${picked ? "bg-ink text-paper-light" : ""}`} aria-hidden>
                       {picked ? "✓" : "+"}
                     </span>
                     <span className="sr-only">{picked ? "Selected" : "Select"}</span>

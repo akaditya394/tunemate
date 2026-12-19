@@ -58,16 +58,16 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
                 onClick={() => setMode(m.id)}
                 aria-pressed={mode === m.id}
                 disabled={m.id !== "open" && !people.length}
-                className={`rounded-[4px] border-[1.5px] border-ink px-3 py-2 text-left transition duration-200 ease-out enabled:hover:-translate-y-px disabled:opacity-40 ${
-                  mode === m.id ? "bg-riso-blue text-cream shadow-[3px_3px_0_rgb(var(--rule))]" : "bg-paper"
+                className={`rounded-2xl border border-ink px-3 py-2 text-left transition duration-200 ease-out enabled:hover:-translate-y-px disabled:opacity-40 ${
+                  mode === m.id ? "bg-riso-blue text-cream " : "bg-paper"
                 }`}
               >
                 <span className="block text-[13px] font-semibold">{m.label}</span>
-                <span className={`block font-serif text-[12px] italic leading-snug ${mode === m.id ? "text-cream/80" : "text-ink-muted"}`}>{m.hint}</span>
+                <span className={`block text-[13px] leading-snug ${mode === m.id ? "text-cream/80" : "text-ink-muted"}`}>{m.hint}</span>
               </button>
             ))}
           </div>
-          {!people.length && <p className="mt-3 font-serif text-sm italic text-ink-muted">Match or connect with people to invite them. Open games work for everyone.</p>}
+          {!people.length && <p className="mt-3 text-sm text-ink-muted">Match or connect with people to invite them. Open games work for everyone.</p>}
         </fieldset>
 
         {mode !== "open" && (
@@ -81,11 +81,11 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
                 const order = chosen.indexOf(p.id);
                 return (
                   <li key={p.id}>
-                    <label className={`flex cursor-pointer items-center gap-3 rounded-[3px] px-2 py-1.5 transition-colors duration-200 ${on ? "bg-riso-yellow/40" : "hover:bg-paper"}`}>
+                    <label className={`flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 transition-colors duration-200 ${on ? "bg-riso-yellow/40" : "hover:bg-paper"}`}>
                       <input type={mode === "duo" ? "radio" : "checkbox"} name="invite" checked={on} onChange={() => toggle(p.id)} className="h-4 w-4 accent-ink" />
-                      <Avatar url={p.avatar_url} name={p.display_name} seed={p.id} className="h-8 w-8 text-[10px]" />
+                      <Avatar url={p.avatar_url} name={p.display_name} seed={p.id} className="h-8 w-8 text-[13px]" />
                       <span className="min-w-0 flex-1 truncate font-semibold">{p.display_name}</span>
-                      <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                      <span className="shrink-0 text-[13px] text-ink-muted">
                         {on && mode === "friends" ? `Plays ${order + 2}${["nd", "rd", "th", "th", "th"][order]}` : p.connected ? "Connected" : p.score !== null ? `${p.score}%` : ""}
                       </span>
                     </label>
@@ -102,7 +102,7 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
             <label className="label" htmlFor="ec-theme">
               Theme <span className="normal-case tracking-normal">(optional)</span>
             </label>
-            <input id="ec-theme" value={theme} onChange={(e) => setTheme(e.target.value)} maxLength={80} placeholder="e.g. Songs for a night drive" className="input font-hand text-2xl" />
+            <input id="ec-theme" value={theme} onChange={(e) => setTheme(e.target.value)} maxLength={80} placeholder="e.g. Songs for a night drive" className="input text-2xl" />
           </div>
           <div>
             <label className="label" htmlFor="ec-hours">
@@ -115,7 +115,7 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 font-serif text-[13px] italic text-ink-muted">
+            <p className="mt-1.5 text-[13px] text-ink-muted">
               {mode === "open" ? "If someone takes a turn and runs out of time, it opens up again." : "Miss your turn and it passes to the next player."}
             </p>
           </div>
@@ -125,7 +125,7 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
       <div className="space-y-4">
         <div className="sheet p-5">
           <p className="label">{mode === "open" ? "3" : "4"} · The opening song</p>
-          <p className="mb-3 font-serif text-[14px] italic text-ink-muted">
+          <p className="mb-3 text-[14px] text-ink-muted">
             The next player sees only this song. Each player sees only the song before theirs, until all {CORPSE_LENGTH} are revealed.
           </p>
           <TrackPicker value={song} onChange={setSong} max={1} label="Pick the first song" />
@@ -138,7 +138,7 @@ export function NewCorpseForm({ people, preselect }: { people: Sendable[]; prese
         <button type="submit" disabled={pending} className="btn-primary w-full justify-center py-3 text-sm">
           {pending ? "Starting…" : "Start the chain →"}
         </button>
-        {missing.length > 0 && !error && <p aria-live="polite" className={`text-center font-serif text-[14px] italic ${tried ? "text-riso-red" : "text-ink-muted"}`}>Still needs {missing.join(", ")}.</p>}
+        {missing.length > 0 && !error && <p aria-live="polite" className={`text-center text-[14px] ${tried ? "text-riso-red" : "text-ink-muted"}`}>Still needs {missing.join(", ")}.</p>}
       </div>
     </form>
   );

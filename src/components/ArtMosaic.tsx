@@ -31,7 +31,7 @@ export function ArtMosaic({
             key={a.seed + i}
             url={a.url}
             seed={a.seed}
-            className="h-10 w-10 rounded-art border-[1.5px] border-paper shadow-lift transition-transform duration-300 ease-out first:rotate-[-4deg] hover:-translate-y-1"
+            className="h-10 w-10 rounded-art border border-paper shadow-lift transition-transform duration-300 ease-out hover:-translate-y-1"
           />
         ))}
       </div>

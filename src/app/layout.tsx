@@ -1,13 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Anton, Caveat, IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { Familjen_Grotesk } from "next/font/google";
 import "./globals.css";
 import { siteUrl } from "@/lib/site";
 
-const display = Anton({ weight: "400", subsets: ["latin"], variable: "--font-display", display: "swap" });
-const sans = IBM_Plex_Sans({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-sans", display: "swap" });
-const mono = IBM_Plex_Mono({ weight: ["400", "500", "600"], subsets: ["latin"], variable: "--font-mono", display: "swap" });
-const serif = Newsreader({ style: ["normal", "italic"], subsets: ["latin"], variable: "--font-serif", display: "swap" });
-const hand = Caveat({ weight: ["500", "700"], subsets: ["latin"], variable: "--font-hand", display: "swap" });
+const sans = Familjen_Grotesk({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 const DESCRIPTION = "Share your playlists, see your taste profile and meet people who listen like you.";
 
@@ -22,8 +18,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2ece0" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#faf4e6" },
+    { media: "(prefers-color-scheme: dark)", color: "#12110e" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -38,7 +34,7 @@ const THEME_SCRIPT = `(function(){try{var m=window.matchMedia('(prefers-color-sc
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // suppressHydrationWarning: the theme script adds the "dark" class before React hydrates.
-    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable} ${mono.variable} ${serif.variable} ${hand.variable}`}>
+    <html lang="en" suppressHydrationWarning className={sans.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

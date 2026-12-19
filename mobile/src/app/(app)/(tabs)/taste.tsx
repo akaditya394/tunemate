@@ -50,7 +50,7 @@ export default function Taste() {
         <>
           <Glass tier="float" style={styles.card}>
             <Text variant="kicker">Listening personality</Text>
-            <Text variant="headline" size={40} style={styles.mt8}>
+            <Text variant="headline" size={32} style={styles.mt8}>
               {p.personality.emoji} {p.personality.name}
             </Text>
             <Text variant="standfirst" style={styles.mt8}>

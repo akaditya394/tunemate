@@ -27,20 +27,20 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
   return (
     <div className="space-y-14">
       {/* Report cover */}
-      <header className="relative grid gap-8 overflow-hidden border-b-[1.5px] border-ink pb-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
+      <header className="relative grid gap-8 overflow-hidden border-b border-ink pb-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
         <ArtGlow url={cover[0]?.url} x="85%" y="30%" />
         <div className="relative min-w-0">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <p className="kicker">Liner notes</p>
             <span className="eyebrow">A listening report · {updated}</span>
           </div>
-          <h1 className="headline mt-3 text-[54px] leading-[0.86] sm:text-[84px]">
+          <h1 className="headline mt-3 text-[38px] leading-none sm:text-[59px]">
             Your taste,
             <br />
             <span className="text-riso-red">unwrapped</span>
           </h1>
-          <p className="mt-4 max-w-md font-serif text-lg italic leading-snug text-ink-soft">Everything your playlists say about you, whether you like it or not.</p>
-          <dl className="mt-7 grid max-w-md grid-cols-3 divide-x-[1.5px] divide-ink border-y-[1.5px] border-ink">
+          <p className="mt-4 max-w-md text-lg leading-snug text-ink-soft">Everything your playlists say about you, whether you like it or not.</p>
+          <dl className="mt-7 grid max-w-md grid-cols-3 divide-x-[1.5px] divide-ink border-y border-ink">
             {(
               [
                 ["Playlists", p.playlistCount],
@@ -49,7 +49,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
               ] as const
             ).map(([label, value]) => (
               <div key={label} className="px-3 py-3 first:pl-0">
-                <dd className="headline text-[38px] leading-none tabular-nums sm:text-5xl">{value}</dd>
+                <dd className="headline text-[27px] leading-none tabular-nums sm:text-5xl">{value}</dd>
                 <dt className="eyebrow mt-1">{label}</dt>
               </div>
             ))}
@@ -58,7 +58,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
         {cover.length >= 4 && (
           <div className="relative mx-auto w-full max-w-[340px] lg:mr-0">
             <ArtMosaic items={cover} className="rounded-art shadow-art" />
-            <p className="mt-2 text-right font-hand text-lg text-riso-blue">the sound of you, roughly</p>
+            <p className="mt-2 text-right text-lg text-riso-blue">the sound of you, roughly</p>
           </div>
         )}
       </header>
@@ -66,23 +66,23 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
       {p.version === 2 && <DnaSection p={p} shareable={shareable} no={next()} />}
 
       {/* Vibe poster: a printed insert */}
-      <section aria-label="Your vibe" className="relative overflow-hidden rounded-card border-[1.5px] border-ink bg-riso-blue text-paper-light">
+      <section aria-label="Your vibe" className="relative overflow-hidden rounded-card border border-ink bg-riso-blue text-paper-light">
         <div className="halftone absolute inset-0 opacity-30" aria-hidden />
         <div className="relative p-6 sm:p-10">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.25em] text-riso-yellow">{next()} · Your vibe, as diagnosed</p>
-          <h2 className="headline mt-3 text-[56px] text-riso-yellow sm:text-[92px]">
-            <span aria-hidden className="mr-2 inline-block -rotate-6 not-italic">
+          <p className="text-[13px] font-semibold text-riso-yellow">{next()} · Your vibe, as diagnosed</p>
+          <h2 className="headline mt-3 text-[39px] text-riso-yellow sm:text-[64px]">
+            <span aria-hidden className="mr-2 inline-block ">
               {p.vibe.emoji}
             </span>
             {p.vibe.label}
           </h2>
-          <p className="mt-3 max-w-lg font-serif text-xl italic leading-snug">{p.vibe.description}</p>
+          <p className="mt-3 max-w-lg text-xl leading-snug">{p.vibe.description}</p>
           {p.vibe.tags.length > 0 && (
             <div className="mt-5 flex flex-wrap gap-2">
               {p.vibe.tags.map((t, i) => (
                 <span
                   key={t}
-                  className="border-[1.5px] border-ink bg-paper-light px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-ink"
+                  className="border border-ink bg-paper-light px-2.5 py-1 text-[13px] font-semibold text-ink"
                   style={{ transform: `rotate(${[-3, 2, -1, 3, -2][i % 5]}deg)` }}
                 >
                   {t}
@@ -102,20 +102,20 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
               <Avatar url={topArtist.imageUrl} name={topArtist.name} seed={topArtist.key} className="h-24 w-24 text-2xl shadow-art sm:h-28 sm:w-28" />
               <div className="min-w-0">
                 <div className="kicker">No. 1 on repeat</div>
-                <div className="headline mt-1 break-words text-[34px] leading-[0.95] sm:text-[44px]">{topArtist.name}</div>
-                <div className="font-serif italic text-ink-soft">{Math.round(topArtist.count)} songs across your playlists</div>
+                <div className="headline mt-1 break-words text-[24px] leading-none sm:text-[31px]">{topArtist.name}</div>
+                <div className="text-ink-soft">{Math.round(topArtist.count)} songs across your playlists</div>
               </div>
-              <span className="absolute -top-3 right-0 rotate-6 font-hand text-xl font-bold text-riso-blue">obsessed much?</span>
+              <span className="absolute -top-3 right-0  text-xl font-bold text-riso-blue">obsessed much?</span>
             </div>
           )}
           <ol className="mt-5">
             {p.topArtists.slice(1, 8).map((a, i) => (
               <li key={a.key} className="flex items-center gap-3 border-b border-ink/15 py-2 transition-colors duration-200 hover:bg-ink/[0.03]">
-                <span className="w-6 font-mono text-[12px] font-semibold tabular-nums text-ink-muted">{String(i + 2).padStart(2, "0")}</span>
-                <Avatar url={a.imageUrl} name={a.name} seed={a.key} className="h-9 w-9 text-xs" />
+                <span className="w-6 text-[13px] font-semibold tabular-nums text-ink-muted">{String(i + 2).padStart(2, "0")}</span>
+                <Avatar url={a.imageUrl} name={a.name} seed={a.key} className="h-9 w-9 text-[13px]" />
                 <span className="truncate font-semibold">{a.name}</span>
                 <span className="rule-dashed mx-1 flex-1 opacity-30" aria-hidden />
-                <span className="font-mono text-[12px] tabular-nums text-ink-muted">{Math.round(a.count)}</span>
+                <span className="text-[13px] tabular-nums text-ink-muted">{Math.round(a.count)}</span>
               </li>
             ))}
           </ol>
@@ -141,7 +141,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: sliceColor(i) }} aria-hidden />
                     <span className="truncate font-semibold capitalize">{f.name}</span>
                     <span className="rule-dashed mx-1 flex-1 opacity-30" aria-hidden />
-                    <span className="font-mono text-[12px] tabular-nums text-ink-muted">{Math.round(f.share * 100)}%</span>
+                    <span className="text-[13px] tabular-nums text-ink-muted">{Math.round(f.share * 100)}%</span>
                   </li>
                 ))}
               </ul>
@@ -153,7 +153,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
                 <li key={g.name}>
                   <div className="mb-1 flex items-baseline justify-between">
                     <span className="text-[15px] font-semibold capitalize">{g.name}</span>
-                    <span className="font-mono text-[12px] tabular-nums text-ink-muted">{Math.round(g.share * 100)}%</span>
+                    <span className="text-[13px] tabular-nums text-ink-muted">{Math.round(g.share * 100)}%</span>
                   </div>
                   <div className="h-3 overflow-hidden rounded-full bg-ink/[0.07]">
                     <div
@@ -165,7 +165,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
               ))}
             </ul>
           ) : (
-            <p className="mt-4 font-serif text-[17px] italic text-ink-soft">No genre tags yet. YouTube only tags some songs, so try adding another playlist.</p>
+            <p className="mt-4 text-[17px] text-ink-soft">No genre tags yet. YouTube only tags some songs, so try adding another playlist.</p>
           )}
         </section>
       </div>
@@ -179,20 +179,20 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
               const top = d.share === maxDecade;
               return (
                 <div key={d.decade} className="group flex h-full flex-1 flex-col items-center justify-end">
-                  <span className={`mb-1 font-mono text-[11px] font-semibold tabular-nums ${top ? "text-riso-red" : "text-ink-soft"}`}>{Math.round(d.share * 100)}%</span>
+                  <span className={`mb-1 text-[13px] font-semibold tabular-nums ${top ? "text-riso-red" : "text-ink-soft"}`}>{Math.round(d.share * 100)}%</span>
                   <div
-                    className={`relative w-full max-w-20 origin-bottom animate-grow-y rounded-t-[10px] border-[1.5px] border-b-0 border-ink transition-[filter] duration-300 group-hover:brightness-110 ${top ? "bg-riso-red" : "bg-riso-yellow"}`}
+                    className={`relative w-full max-w-20 origin-bottom animate-grow-y rounded-t-[10px] border border-b-0 border-ink transition-[filter] duration-300 group-hover:brightness-110 ${top ? "bg-riso-red" : "bg-riso-yellow"}`}
                     style={{ height: `${Math.max((d.share / maxDecade) * 80, 4)}%`, animationDelay: `${150 + i * 80}ms` }}
                   >
                     <div className="halftone absolute inset-0 rounded-t-[10px] opacity-50" />
                   </div>
-                  <span className="w-full max-w-20 border-t-[1.5px] border-ink pt-1.5 text-center font-display text-lg">{d.decade}</span>
+                  <span className="w-full max-w-20 border-t border-ink pt-1.5 text-center text-lg">{d.decade}</span>
                 </div>
               );
             })}
           </div>
         ) : (
-          <p className="mt-4 font-serif text-[17px] italic text-ink-soft">We couldn&apos;t find release years for your songs yet.</p>
+          <p className="mt-4 text-[17px] text-ink-soft">We couldn&apos;t find release years for your songs yet.</p>
         )}
       </section>
     </div>

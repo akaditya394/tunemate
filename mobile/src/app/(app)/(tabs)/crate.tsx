@@ -42,10 +42,10 @@ function AddForm() {
   return (
     <Glass tier="raised" style={styles.add}>
       <View style={[styles.addHead, { backgroundColor: t.c.yellow }]}>
-        <Text variant="headline" size={24} style={{ color: t.c.vinyl }}>
+        <Text variant="headline" size={19} style={{ color: t.c.vinyl }}>
           Add to the crate
         </Text>
-        <Text variant="label" size={10} style={{ color: t.c.vinyl }}>
+        <Text variant="label" size={13} style={{ color: t.c.vinyl }}>
           Up to 5 at once
         </Text>
       </View>
@@ -135,7 +135,7 @@ function PlaylistRow({ p }: { p: PlaylistSummary }) {
             {[PLATFORM[p.platform], `${p.track_count} tracks`, p.owner_name ? `by ${p.owner_name}` : null].filter(Boolean).join(" · ")}
           </Text>
           {p.hidden && (
-            <Text variant="label" size={9} tone="red">
+            <Text variant="label" size={13} tone="red">
               Hidden from others
             </Text>
           )}

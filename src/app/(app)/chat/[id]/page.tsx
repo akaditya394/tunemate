@@ -16,15 +16,15 @@ export default async function ChatPage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="flex h-[calc(100dvh-12rem)] flex-col md:h-[calc(100dvh-5.5rem)]">
-      <header className="flex items-center gap-3 border-b-[1.5px] border-ink pb-3">
-        <Link href="/connections" className="font-mono text-lg text-ink-muted hover:text-riso-red" aria-label="Back to chats">
+      <header className="flex items-center gap-3 border-b border-ink pb-3">
+        <Link href="/connections" className="text-lg text-ink-muted hover:text-riso-red" aria-label="Back to chats">
           ←
         </Link>
         <Link href={`/u/${other.id}`} className="group flex min-w-0 flex-1 items-center gap-3">
           <Avatar url={other.avatar_url} name={other.display_name} seed={other.id} className="h-11 w-11" />
           <div className="min-w-0">
-            <h1 className="headline truncate text-[28px] group-hover:text-riso-red">{other.display_name}</h1>
-            {score !== null && <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-riso-red">{score}% in tune</div>}
+            <h1 className="headline truncate text-[20px] group-hover:text-riso-red">{other.display_name}</h1>
+            {score !== null && <div className="text-[13px] font-semibold text-riso-red">{score}% in tune</div>}
           </div>
         </Link>
         <SafetyMenu otherId={other.id} otherName={other.display_name} connectionId={id} />

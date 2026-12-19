@@ -52,7 +52,7 @@ export function TurnForm({
           {CONNECTIONS.map((c) => (
             <label
               key={c.id}
-              className={`flex cursor-pointer items-center gap-2 rounded-[4px] border-[1.5px] border-ink px-3 py-2 text-[13px] font-semibold transition duration-200 ${
+              className={`flex cursor-pointer items-center gap-2 rounded-2xl border border-ink px-3 py-2 text-[13px] font-semibold transition duration-200 ${
                 !possible[c.id] ? "cursor-not-allowed opacity-40" : connection === c.id ? "bg-riso-blue text-cream" : "bg-paper hover:-translate-y-px"
               }`}
               title={possible[c.id] ? undefined : "We don't have this information for the previous song"}
@@ -62,14 +62,14 @@ export function TurnForm({
             </label>
           ))}
         </div>
-        <p className="mt-1.5 font-serif text-[13px] italic text-ink-muted">We check it against the music data, so the link has to be real.</p>
+        <p className="mt-1.5 text-[13px] text-ink-muted">We check it against the music data, so the link has to be real.</p>
       </fieldset>
       <div>
         <label className="label" htmlFor="why">
           3 · Say why, in a line
         </label>
-        <input id="why" value={why} onChange={(e) => setWhy(e.target.value)} maxLength={EXPLANATION_MAX} placeholder="e.g. Same 80s synth shimmer, slower heart" className="input font-hand text-xl" />
-        <p className="mt-1 text-right font-mono text-[10px] text-ink-muted">
+        <input id="why" value={why} onChange={(e) => setWhy(e.target.value)} maxLength={EXPLANATION_MAX} placeholder="e.g. Same 80s synth shimmer, slower heart" className="input text-xl" />
+        <p className="mt-1 text-right text-[13px] text-ink-muted">
           {why.length}/{EXPLANATION_MAX}
         </p>
       </div>

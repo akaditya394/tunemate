@@ -3,7 +3,7 @@ import { type as roles } from "@tunemate/core/tokens";
 import { font, useTheme } from "./theme";
 
 type Variant = "kicker" | "label" | "button" | "headline" | "standfirst" | "body" | "small" | "mono" | "hand";
-type Tone = "ink" | "soft" | "muted" | "faint" | "red" | "cream" | "paper";
+type Tone = "ink" | "soft" | "muted" | "faint" | "red" | "cream" | "paper" | "dark";
 
 interface Props extends TextProps {
   variant?: Variant;
@@ -23,31 +23,32 @@ export function Text({ variant = "body", tone, size, weight, style, children, ..
     red: t.c.red,
     cream: t.c.cream,
     paper: t.c.paper,
-  }[tone ?? (variant === "kicker" ? "red" : variant === "standfirst" ? "soft" : variant === "label" ? "muted" : "ink")];
+    dark: t.c.vinyl,
+  }[tone ?? (variant === "standfirst" ? "soft" : variant === "label" || variant === "kicker" ? "muted" : "ink")];
 
   const base: TextStyle = (() => {
     switch (variant) {
       case "kicker":
       case "label":
       case "button": {
-        const r = roles[variant];
+        const r = variant === "button" ? roles.button : roles.label;
         const s = size ?? r.size;
-        return { fontFamily: font("mono", weight ?? r.weight), fontSize: s, letterSpacing: r.tracking * s, textTransform: "uppercase" };
+        return { fontFamily: font(weight ?? r.weight), fontSize: s, lineHeight: Math.round(s * 1.3) };
       }
       case "headline": {
-        const s = size ?? 44;
-        return { fontFamily: font("display"), fontSize: s, lineHeight: Math.round(s * 1.02), letterSpacing: roles.headline.tracking * s, textTransform: "uppercase" };
+        const s = size ?? 36;
+        return { fontFamily: font(roles.headline.weight), fontSize: s, lineHeight: Math.round(s * 1.1), letterSpacing: roles.headline.tracking * s };
       }
       case "standfirst":
-        return { fontFamily: font("serif"), fontSize: size ?? roles.standfirst.size, lineHeight: Math.round((size ?? roles.standfirst.size) * 1.3) };
+        return { fontFamily: font(weight), fontSize: size ?? roles.standfirst.size, lineHeight: Math.round((size ?? roles.standfirst.size) * 1.35) };
       case "mono":
-        return { fontFamily: font("mono", weight ?? 500), fontSize: size ?? 12 };
+        return { fontFamily: font(weight ?? 500), fontSize: size ?? 14, fontVariant: ["tabular-nums"] };
       case "hand":
-        return { fontFamily: font("hand", weight ?? 700), fontSize: size ?? 22 };
+        return { fontFamily: font(weight ?? 600), fontSize: size ?? 16 };
       case "small":
-        return { fontFamily: font("sans", weight ?? 400), fontSize: size ?? 13, lineHeight: Math.round((size ?? 13) * 1.4) };
+        return { fontFamily: font(weight), fontSize: size ?? 14, lineHeight: Math.round((size ?? 14) * 1.4) };
       default:
-        return { fontFamily: font("sans", weight ?? 400), fontSize: size ?? roles.body.size, lineHeight: Math.round((size ?? roles.body.size) * 1.45) };
+        return { fontFamily: font(weight), fontSize: size ?? roles.body.size, lineHeight: Math.round((size ?? roles.body.size) * 1.4) };
     }
   })();
 

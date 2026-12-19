@@ -26,33 +26,33 @@ export function MixtapeCard({
   return (
     <Link
       href={`/community/mixtapes/${id}`}
-      className="group block transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:rotate-[-0.6deg]"
+      className="group block transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1"
     >
-      <article className={`relative overflow-hidden rounded-[10px] border-[1.5px] border-ink p-3 shadow-[3px_3px_0_rgb(var(--rule))] transition-shadow duration-300 group-hover:shadow-[6px_6px_0_rgb(var(--rule))] ${t.bg}`}>
+      <article className={`relative overflow-hidden rounded-[10px] border border-ink p-3 transition-shadow duration-300 ${t.bg}`}>
         <div className="halftone pointer-events-none absolute inset-0 opacity-25" aria-hidden />
         {badge && (
-          <span className="absolute right-3 top-3 z-10 -rotate-6 rounded-full border-[1.5px] border-ink bg-paper-light px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-ink">
+          <span className="absolute right-3 top-3 z-10  rounded-full border border-ink bg-paper-light px-2 py-0.5 text-[13px] font-bold text-ink">
             {badge}
           </span>
         )}
         {/* Label */}
-        <div className="relative rounded-[4px] border-[1.5px] border-ink bg-cream px-3 pb-2 pt-2.5 text-vinyl">
-          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.2em] text-vinyl/60">
+        <div className="relative rounded-2xl border border-ink bg-cream px-3 pb-2 pt-2.5 text-vinyl">
+          <p className="text-[13px] font-bold text-vinyl/60">
             {t.emoji} {t.label}
           </p>
-          <h3 className="mt-0.5 line-clamp-2 font-hand text-[26px] font-bold leading-[1.05]">{title}</h3>
+          <h3 className="mt-0.5 line-clamp-2 text-[26px] font-bold leading-[1.05]">{title}</h3>
           {/* Window with reels and covers */}
-          <div className="mt-2 flex items-center gap-2 rounded-full border-[1.5px] border-vinyl bg-vinyl/90 px-2 py-1.5">
+          <div className="mt-2 flex items-center gap-2 rounded-full border border-vinyl bg-vinyl/90 px-2 py-1.5">
             <Reel />
             <div className="flex flex-1 justify-center -space-x-2">
               {covers.slice(0, 4).map((c, i) => (
-                <CoverArt key={i} url={c.art_url} seed={c.title + c.artist} className="h-7 w-7 rounded-[2px] border border-cream" />
+                <CoverArt key={i} url={c.art_url} seed={c.title + c.artist} className="h-7 w-7 rounded-art border border-cream" />
               ))}
             </div>
             <Reel />
           </div>
         </div>
-        <div className={`relative mt-2 flex items-center justify-between font-mono text-[10px] font-semibold uppercase tracking-[0.14em] ${t.fg}`}>
+        <div className={`relative mt-2 flex items-center justify-between text-[13px] font-semibold ${t.fg}`}>
           <span className="truncate">from {creatorName}</span>
           <span className="shrink-0">{trackCount} tracks · side A</span>
         </div>

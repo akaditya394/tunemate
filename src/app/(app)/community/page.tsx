@@ -54,23 +54,23 @@ export default async function CommunityPage() {
               <div className="flex items-center gap-3">
                 <div className="flex -space-x-3">
                   {songs.slice(0, 5).map((s) => (
-                    <CoverArt key={s.id} url={s.art_url} seed={s.title + s.artist} className="h-11 w-11 rounded-[2px] border-[1.5px] border-ink" />
+                    <CoverArt key={s.id} url={s.art_url} seed={s.title + s.artist} className="h-11 w-11 rounded-art border border-ink" />
                   ))}
                 </div>
-                <span className="font-serif text-[16px] italic">{t.note}</span>
+                <span className="text-[16px]">{t.note}</span>
               </div>
             ) : (
-              <p className="font-serif text-[16px] italic">{t.note}</p>
+              <p className="text-[16px]">{t.note}</p>
             )}
             {t.badge && (
-              <span className={`absolute right-4 top-4 -rotate-6 rounded-full border-[1.5px] border-ink px-2 font-mono text-[11px] font-bold text-vinyl ${t.id === "corpse" ? "bg-riso-yellow" : "bg-cream"}`}>{t.badge}</span>
+              <span className={`absolute right-4 top-4  rounded-full border border-ink px-2 text-[13px] font-bold text-vinyl ${t.id === "corpse" ? "bg-riso-yellow" : "bg-cream"}`}>{t.badge}</span>
             )}
           </Tile>
         ))}
       </div>
 
       {admin && (
-        <Link href="/community/admin" className="block rounded-[4px] border-[1.5px] border-dashed border-ink p-4 text-center font-mono text-[12px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 hover:bg-riso-yellow/40">
+        <Link href="/community/admin" className="block rounded-2xl border border-ink p-4 text-center text-[13px] font-semibold transition-colors duration-200 hover:bg-riso-yellow/40">
           Moderation · {openReports ?? 0} open report{openReports === 1 ? "" : "s"} →
         </Link>
       )}
@@ -103,13 +103,13 @@ function Tile({
     <Link
       href={href}
       style={{ animationDelay: `${delay}ms` }}
-      className={`group relative block animate-fade-up overflow-hidden rounded-[6px] ${wide ? "md:col-span-2" : ""} border-[1.5px] border-ink p-5 shadow-[4px_4px_0_rgb(var(--rule))] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-[7px_7px_0_rgb(var(--rule))] ${bg} ${dark ? "text-cream" : "text-vinyl"}`}
+      className={`group relative block animate-fade-up overflow-hidden rounded-[6px] ${wide ? "md:col-span-2" : ""} border border-ink p-5 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 ${bg} ${dark ? "text-cream" : "text-vinyl"}`}
     >
       <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden />
-      <p className="relative font-mono text-[11px] font-bold uppercase tracking-[0.2em]">{kicker}</p>
-      <h2 className={`headline relative mt-2 line-clamp-3 leading-[0.95] ${small ? "font-serif text-[24px] normal-case tracking-normal" : "text-[36px]"}`}>{title}</h2>
+      <p className="relative text-[13px] font-bold">{kicker}</p>
+      <h2 className={`headline relative mt-2 line-clamp-3 leading-none ${small ? "text-[17px] normal-case tracking-normal" : "text-[25px]"}`}>{title}</h2>
       <div className="relative mt-3">{children}</div>
-      <span className="relative mt-4 inline-block font-mono text-[11px] font-bold uppercase tracking-wider transition-transform duration-300 group-hover:translate-x-1">Open →</span>
+      <span className="relative mt-4 inline-block text-[13px] font-bold transition-transform duration-300 group-hover:translate-x-1">Open →</span>
     </Link>
   );
 }

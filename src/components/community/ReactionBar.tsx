@@ -67,7 +67,7 @@ export function ReactionBar({
             title={r.label}
             aria-label={`${r.label}${n ? `, ${n}` : ""}`}
             aria-pressed={active}
-            className={`flex h-7 items-center gap-1 rounded-full border-[1.5px] px-2 font-mono text-[11px] font-semibold transition duration-200 ease-out hover:-translate-y-px active:scale-95 ${
+            className={`flex h-7 items-center gap-1 rounded-full border px-2 text-[13px] font-semibold transition duration-200 ease-out hover:-translate-y-px active:scale-95 ${
               active ? "border-ink bg-riso-yellow text-vinyl" : "border-ink/30 hover:border-ink"
             }`}
           >
@@ -76,7 +76,7 @@ export function ReactionBar({
           </button>
         );
       })}
-      {error && <span className="ml-1 font-mono text-[11px] text-riso-redDark">{error}</span>}
+      {error && <span className="ml-1 text-[13px] text-riso-redDark">{error}</span>}
     </div>
   );
 }

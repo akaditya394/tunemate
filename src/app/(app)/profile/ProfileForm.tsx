@@ -56,12 +56,12 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
             {uploading ? "Uploading…" : avatarUrl ? "Change photo" : "Add photo"}
           </button>
           {avatarUrl && (
-            <button type="button" onClick={() => setAvatarUrl("")} className="ml-2 font-mono text-[11px] uppercase tracking-wider text-ink-muted hover:text-riso-red">
+            <button type="button" onClick={() => setAvatarUrl("")} className="ml-2 text-[13px] text-ink-muted hover:text-riso-red">
               Remove
             </button>
           )}
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={onFile} />
-          {uploadError && <p className="text-xs text-riso-redDark">{uploadError}</p>}
+          {uploadError && <p className="text-[13px] text-riso-redDark">{uploadError}</p>}
         </div>
         <input type="hidden" name="avatar_url" value={avatarUrl} />
       </div>
@@ -78,7 +78,7 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
       <div>
         <label htmlFor="city" className="label">City (optional)</label>
         <input id="city" name="city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} placeholder="e.g. Mumbai" className="input" />
-        <p className="mt-1 text-xs text-ink-muted">Only the city name is shown. We never ask for or show your exact location.</p>
+        <p className="mt-1 text-[13px] text-ink-muted">Only the city name is shown. We never ask for or show your exact location.</p>
       </div>
       <div>
         <label htmlFor="age" className="label">Age (optional)</label>
@@ -100,7 +100,7 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
       {/* A switch button + hidden field rather than a checkbox: React resets a form's fields after a form
           action, which would flip a controlled checkbox back to its initial state while the label kept the
           new one (and the next save would silently undo the change). */}
-      <div className="flex items-start justify-between gap-4 rounded-[3px] border-[1.5px] border-dashed border-ink p-4">
+      <div className="flex items-start justify-between gap-4 rounded-2xl border border-ink p-4">
         <span>
           <span id="discoverable-label" className="block font-semibold">{discoverable ? "On the air" : "Off the air"}</span>
           <span id="discoverable-hint" className="block text-[13px] text-ink-muted">
@@ -117,10 +117,10 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
           aria-labelledby="discoverable-label"
           aria-describedby="discoverable-hint"
           onClick={() => setDiscoverable((d) => !d)}
-          className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full border-[1.5px] border-ink transition focus-visible:shadow-[0_0_0_4px_#f5d547] focus-visible:outline-none ${discoverable ? "bg-riso-red" : "bg-paper-dark"}`}
+          className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full border border-ink transition focus-visible:shadow-[0_0_0_4px_#f5d547] focus-visible:outline-none ${discoverable ? "bg-riso-red" : "bg-paper-dark"}`}
         >
           <span
-            className={`absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full border-[1.5px] border-ink bg-paper-light transition ${discoverable ? "translate-x-5" : ""}`}
+            className={`absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full border border-ink bg-paper-light transition ${discoverable ? "translate-x-5" : ""}`}
           />
         </button>
       </div>
@@ -128,7 +128,7 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
       <div className="flex items-center justify-between gap-3">
         <div aria-live="polite" className="text-sm">
           {state?.error && <span className="text-riso-redDark">{state.error}</span>}
-          {state?.ok && <span className="-rotate-2 inline-block font-hand text-xl font-bold text-riso-green">saved ✓</span>}
+          {state?.ok && <span className=" inline-block text-xl font-bold text-riso-green">saved ✓</span>}
         </div>
         <SubmitButton pendingText="Saving…">Save changes</SubmitButton>
       </div>

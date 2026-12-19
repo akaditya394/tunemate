@@ -28,7 +28,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
   const renderSubmission = (s: Submission, i: number) => (
     <li key={s.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
       <article className={`sheet overflow-hidden ${s.user_id === user.id ? "border-riso-red shadow-[4px_4px_0_rgb(var(--riso-red))]" : ""}`}>
-        <header className="flex items-center justify-between gap-2 border-b-[1.5px] border-ink px-4 py-2.5">
+        <header className="flex items-center justify-between gap-2 border-b border-ink px-4 py-2.5">
           <Byline author={author(s.user_id)} when={timeAgo(s.created_at)} />
           {s.user_id === user.id ? (
             open && <ConfirmAction label="Withdraw" confirm="Withdraw your entry?" action={withdrawSubmission.bind(null, s.id, id)} />
@@ -41,20 +41,20 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
             .map((t) => (
               <li key={t.position}>
                 <SongRow song={t} index={t.position} size="sm">
-                  {t.note && <p className="mt-0.5 font-serif text-[14px] italic leading-snug text-ink-soft">{t.note}</p>}
+                  {t.note && <p className="mt-0.5 text-[14px] leading-snug text-ink-soft">{t.note}</p>}
                 </SongRow>
               </li>
             ))}
         </ol>
-        <div className="border-t-[1.5px] border-dashed border-ink/30 px-4 py-2.5">
+        <div className="border-t border-ink/30 px-4 py-2.5">
           <ReactionBar kind="submission" targetId={s.id} counts={countBy(s.submission_reactions)} mine={s.submission_reactions.find((r) => r.user_id === user.id)?.emoji ?? null} />
         </div>
-        <div className="space-y-2 border-t-[1.5px] border-ink bg-paper px-4 py-3">
+        <div className="space-y-2 border-t border-ink bg-paper px-4 py-3">
           {s.submission_comments
             .map((cm) => (
               <div key={cm.id} className="text-[14px] leading-snug">
                 <span className="font-semibold">{author(cm.user_id).display_name}</span> <span className="whitespace-pre-wrap break-words">{cm.body}</span>
-                <span className="ml-2 font-mono text-[10px] text-ink-muted">{timeAgo(cm.created_at)}</span>
+                <span className="ml-2 text-[13px] text-ink-muted">{timeAgo(cm.created_at)}</span>
                 {cm.user_id === user.id ? (
                   <span className="ml-2">
                     <ConfirmAction label="delete" confirm="Delete?" action={deleteSubmissionComment.bind(null, cm.id, id)} />
@@ -74,15 +74,15 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-8 animate-fade-up">
-      <Link href="/community/challenges" className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted hover:text-riso-red">
+      <Link href="/community/challenges" className="text-[13px] text-ink-muted hover:text-riso-red">
         ← All challenges
       </Link>
-      <header className="relative overflow-hidden rounded-[6px] border-[1.5px] border-ink bg-riso-yellow p-6 shadow-[5px_5px_0_rgb(var(--rule))]">
+      <header className="relative overflow-hidden rounded-[6px] border border-ink bg-riso-yellow p-6">
         <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden />
         <p className="kicker relative">{open ? "Open now" : "Closed"} · 5-song challenge</p>
-        <h1 className="headline relative mt-2 text-[44px] leading-[0.95] sm:text-[58px]">{c.title}</h1>
-        {c.description && <p className="relative mt-2 max-w-xl font-serif text-lg italic leading-snug">{c.description}</p>}
-        <p className="relative mt-3 font-mono text-[11px] uppercase tracking-[0.14em]">
+        <h1 className="headline relative mt-2 text-[31px] leading-none sm:text-[41px]">{c.title}</h1>
+        {c.description && <p className="relative mt-2 max-w-xl text-lg leading-snug">{c.description}</p>}
+        <p className="relative mt-3 text-[13px]">
           {new Date(c.starts_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })} – {new Date(c.ends_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
         </p>
       </header>
@@ -118,10 +118,10 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 function Stat({ n, label, small = false }: { n: string; label: string; small?: boolean }) {
   return (
     <div className="sheet p-3">
-      <p className={`headline truncate leading-none ${small ? "text-[22px]" : "text-[36px]"}`} title={n}>
+      <p className={`headline truncate leading-none ${small ? "text-[22px]" : "text-[25px]"}`} title={n}>
         {n}
       </p>
-      <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-muted">{label}</p>
+      <p className="mt-1 text-[13px] text-ink-muted">{label}</p>
     </div>
   );
 }

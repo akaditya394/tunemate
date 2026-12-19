@@ -1,7 +1,6 @@
 import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { surface } from "./Glass";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
 
@@ -33,15 +32,15 @@ export function Button({ label, onPress, kind = "primary", loading, loadingLabel
       style={({ pressed }) => [
         styles.base,
         { borderRadius: t.radii.control },
-        primary ? { backgroundColor: t.c.red, borderColor: t.night ? t.c.red : t.c.ink, borderWidth: 1.5 } : surface("raised", t),
-        pressed && { opacity: 0.85, transform: [{ scale: 0.985 }] },
+        primary ? { backgroundColor: t.c.red } : { backgroundColor: t.c.wash },
+        pressed && { transform: [{ scale: 0.96 }] },
         off && { opacity: 0.6 },
         style,
       ]}
     >
       <View style={styles.row}>
-        {loading ? <ActivityIndicator size="small" color={primary ? t.c.cream : t.c.ink} /> : icon}
-        <Text variant="button" tone={primary ? "cream" : "ink"}>
+        {loading ? <ActivityIndicator size="small" color={primary ? t.c.vinyl : t.c.ink} /> : icon}
+        <Text variant="button" tone={primary ? "dark" : "ink"}>
           {loading && loadingLabel ? loadingLabel : label}
         </Text>
       </View>
@@ -50,6 +49,6 @@ export function Button({ label, onPress, kind = "primary", loading, loadingLabel
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 48, paddingHorizontal: 18, justifyContent: "center" },
+  base: { minHeight: 52, paddingHorizontal: 20, justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
 });

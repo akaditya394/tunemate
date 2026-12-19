@@ -75,7 +75,7 @@ export default function Community() {
                     {tile.title}
                   </Text>
                 ) : (
-                  <Text variant="headline" size={32} style={{ color: c.fg }} numberOfLines={3}>
+                  <Text variant="headline" size={26} style={{ color: c.fg }} numberOfLines={3}>
                     {tile.title}
                   </Text>
                 )}
@@ -107,8 +107,8 @@ export default function Community() {
 }
 
 const styles = StyleSheet.create({
-  tile: { padding: 18, gap: 8, borderWidth: 1.5 },
-  badge: { position: "absolute", right: 14, top: 14, transform: [{ rotate: "-6deg" }], borderWidth: 1.5, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  tile: { padding: 18, gap: 8, borderWidth: 1 },
+  badge: { position: "absolute", right: 14, top: 14, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
   mod: { textAlign: "center", paddingVertical: 10 },
   pressed: { opacity: 0.85 },
 });

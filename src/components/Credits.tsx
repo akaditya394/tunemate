@@ -11,7 +11,7 @@ const link = "inline-block py-1 underline decoration-riso-red decoration-[1.5px]
 /** Liner-note style credit line: who made it, where to find them, and the fine print. */
 export function Credits({ className = "" }: { className?: string }) {
   return (
-    <div className={`font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted ${className}`}>
+    <div className={`text-[13px] text-ink-muted ${className}`}>
       <p>
         Made by <span className="font-semibold text-ink">Aditya Kumar</span>
       </p>

@@ -42,7 +42,7 @@ export default async function PlaylistsPage({ searchParams }: { searchParams: Pr
         standfirst="Everything in here shapes your liner notes and who you match with."
       >
         {!!playlists?.length && (
-          <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
+          <p className="mt-3 text-[13px] text-ink-muted">
             {playlists.length} {playlists.length === 1 ? "record" : "records"} · {total} tracks
           </p>
         )}
@@ -76,7 +76,7 @@ export default async function PlaylistsPage({ searchParams }: { searchParams: Pr
           ))}
         </ul>
       ) : (
-        <p className="text-center font-hand text-2xl text-ink-muted">nothing in the crate yet. drop a link up there ↑</p>
+        <p className="text-center text-2xl text-ink-muted">nothing in the crate yet. drop a link up there ↑</p>
       )}
     </div>
   );

@@ -15,46 +15,12 @@
   color-scheme: dark;
   /* Web-only helpers for night controls (palette values come from the tokens). */
   --glass-fill: 255 255 255;
-  --glass-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.06);
+  --glass-highlight: inset 0 1px 0 0 transparent;
 }
 
 html,
 body {
   @apply bg-paper text-ink antialiased;
-}
-
-/* Paper grain: a faint fractal-noise tile so the background reads as printed stock, not a flat fill. */
-body {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 0 0.07 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-/* No grain at night: the page is pure black, with restrained light behind it for the glass to frost.
-   The html element keeps the #000 fill; body goes clear so its fixed light layers sit above that fill. */
-.dark body {
-  background-color: transparent;
-  background-image: none;
-}
-.dark body::before,
-.dark body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-/* Ambient light: soft pools of the riso inks, far from the text. */
-.dark body::before {
-  background:
-    radial-gradient(42rem 34rem at 4% -8%, rgb(242 92 70 / 0.13), transparent 70%),
-    radial-gradient(38rem 32rem at 104% 34%, rgb(128 146 255 / 0.11), transparent 70%),
-    radial-gradient(34rem 26rem at 28% 112%, rgb(245 213 71 / 0.07), transparent 70%),
-    radial-gradient(26rem 22rem at 78% 92%, rgb(92 196 138 / 0.06), transparent 70%);
-}
-/* A faint halftone screen: crisp on the black, melted into haze behind frosted glass. */
-.dark body::after {
-  background-image: radial-gradient(rgb(255 255 255 / 0.1) 1px, transparent 1.5px);
-  background-size: 22px 22px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, #000 0%, rgb(0 0 0 / 0.45) 65%, transparent 100%);
-  mask-image: radial-gradient(ellipse 90% 80% at 50% 30%, #000 0%, rgb(0 0 0 / 0.45) 65%, transparent 100%);
 }
 
 ::selection {
@@ -129,45 +95,45 @@ details[open]::details-content {
 }
 
 @layer components {
-  /* A sheet of slightly brighter paper with an ink rule. */
+  /* A panel: solid, rounded, no outline at night. */
   .sheet {
-    @apply rounded-[4px] border-[1.5px] border-ink bg-paper-light;
+    @apply rounded-card border border-ink bg-paper-light;
   }
   .btn {
-    @apply inline-flex select-none items-center justify-center gap-2 rounded-[3px] border-[1.5px] border-ink px-4 py-2 font-mono text-[12px] font-semibold uppercase tracking-[0.08em]
-      transition-[background-color,border-color,color,transform,box-shadow] duration-200 ease-out hover:-translate-y-px active:translate-y-px active:duration-75
-      disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full border border-transparent px-5 py-2 text-[16px] font-bold leading-tight
+      transition-[background-color,border-color,color,transform] duration-100 ease-out active:scale-[0.96]
+      disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply btn bg-riso-red text-cream hover:bg-ink hover:text-paper-light;
+    @apply btn bg-riso-red text-vinyl hover:bg-riso-yellow;
   }
   .btn-ink {
-    @apply btn bg-ink text-paper-light hover:border-riso-blue hover:bg-riso-blue hover:text-cream;
+    @apply btn bg-ink text-paper hover:bg-riso-yellow hover:text-vinyl;
   }
   .btn-ghost {
-    @apply btn bg-transparent text-ink hover:bg-ink hover:text-paper-light;
+    @apply btn bg-ink/10 text-ink hover:bg-ink/20;
   }
   .btn-danger {
-    @apply btn border-riso-red bg-transparent text-riso-red hover:bg-riso-red hover:text-cream;
+    @apply btn bg-riso-red/15 text-riso-redDark hover:bg-riso-red hover:text-vinyl;
   }
   .btn-sm {
-    @apply px-2.5 py-1 text-[11px];
+    @apply min-h-[38px] px-4 py-1 text-[14px];
   }
   .input {
-    @apply w-full rounded-[3px] border-[1.5px] border-ink bg-paper-light px-3 py-2.5 text-[15px] text-ink placeholder:text-ink-faint
-      outline-none transition-[background-color,box-shadow] duration-200 ease-out focus:bg-paper-bright focus:shadow-[0_0_0_4px_rgb(var(--riso-yellow))];
+    @apply w-full rounded-2xl border border-ink-faint bg-paper-light px-4 py-3 text-[16px] text-ink placeholder:text-ink-muted
+      outline-none transition-[border-color,box-shadow] duration-100 ease-out focus:border-riso-red focus:shadow-[0_0_0_3px_rgb(var(--riso-red)/0.3)];
   }
   .label {
-    @apply mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted;
+    @apply mb-1.5 block text-[14px] font-semibold text-ink-muted;
   }
   .chip {
-    @apply inline-flex items-center rounded-full border border-ink/70 px-2.5 py-0.5 font-mono text-[11px] text-ink-soft;
+    @apply inline-flex items-center rounded-full bg-ink/10 px-3 py-1 text-[14px] font-medium text-ink-soft;
   }
   .kicker {
-    @apply font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-riso-red;
+    @apply text-[15px] font-semibold text-ink-muted;
   }
   .headline {
-    @apply font-display uppercase leading-[0.92] tracking-[0.01em];
+    @apply font-bold leading-none tracking-[-0.03em];
   }
   /* Yellow highlighter swipe behind text. */
   .highlight {
@@ -190,7 +156,7 @@ details[open]::details-content {
     height: 1.5px;
   }
   .note {
-    @apply rounded-[3px] border-[1.5px] px-3 py-2 text-sm;
+    @apply rounded-2xl border px-3 py-2 text-sm;
   }
   .note-err {
     @apply note border-riso-red bg-riso-red/10 text-riso-redDark;
@@ -211,75 +177,35 @@ details[open]::details-content {
   }
   /* Loading placeholder: a soft sheen moving across a paper block. */
   .skeleton {
-    @apply animate-shimmer rounded-[3px];
+    @apply animate-shimmer rounded-2xl;
     background-image: linear-gradient(90deg, rgb(var(--paper-dark)) 0%, rgb(var(--paper-light)) 50%, rgb(var(--paper-dark)) 100%);
     background-size: 200% 100%;
   }
 
   /*
-   * Night glass: real frosted glass in three depths, over the ambient light behind the page.
-   *   .sheet / .glass-panel   primary panel: strongest blur, most visible edge.
-   *   .glass-raised           interactive card: moderate blur, brightens and lifts on hover.
-   *   .glass-float            menus, popovers, dialogs, bars: densest frost and the deepest shadow.
-   *   .glass-nav              the sidebar: a tall pane of glass.
-   * Panels blur through a ::before layer instead of on themselves: backdrop-filter on an element turns
-   * it into the containing block for position:fixed children, which would trap dialogs inside cards.
-   * :where(.dark) keeps these at single-class weight, so utilities on an element (a riso fill, an offset
-   * shadow, absolute positioning) still win. Day mode is untouched.
+   * Night surfaces, solid in three depths (values from the tokens): .sheet / .glass-panel for panels,
+   * .glass-raised for cards you can press, .glass-float for menus and dialogs, .glass-nav for the sidebar.
    */
-  /* No isolation on purpose: a new stacking context would cap the z-index of fixed overlays inside a
-     card. The z-index:-1 layer paints just under the panel's own translucent fill, which tints it. */
   :where(.dark) :is(.sheet, .glass-panel, .glass-raised, .glass-nav) {
     position: relative;
   }
-  :where(.dark) :is(.sheet, .glass-panel, .glass-raised, .glass-nav)::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(var(--glass-blur, 24px)) saturate(var(--glass-sat, 160%));
-    backdrop-filter: blur(var(--glass-blur, 24px)) saturate(var(--glass-sat, 160%));
-  }
   :where(.dark) .sheet,
   :where(.dark) .glass-panel {
-    --glass-blur: var(--g-panel-blur);
-    --glass-sat: var(--g-panel-sat);
     background-color: var(--g-panel-bg);
-    background-image: linear-gradient(135deg, var(--g-panel-sheen) 0%, rgb(255 255 255 / 0) 42%);
     border-color: var(--g-panel-border);
-    box-shadow:
-      inset 0 1px 0 var(--g-panel-hi),
-      0 8px 32px rgb(0 0 0 / 0.35);
   }
   :where(.dark) .glass-raised {
-    --glass-blur: var(--g-raised-blur);
-    --glass-sat: var(--g-raised-sat);
     background-color: var(--g-raised-bg);
-    background-image: linear-gradient(150deg, var(--g-raised-sheen) 0%, rgb(255 255 255 / 0) 45%);
     border-color: var(--g-raised-border);
-    box-shadow:
-      inset 0 1px 0 var(--g-raised-hi),
-      0 10px 30px -10px rgb(0 0 0 / 0.55);
   }
   :where(.dark) .sheet:where(a):where(:hover),
   :where(.dark) .glass-raised:where(:hover) {
     background-color: var(--g-raised-hover-bg);
     border-color: var(--g-raised-hover-border);
-    box-shadow:
-      inset 0 1px 0 var(--g-raised-hover-hi),
-      0 18px 44px -14px rgb(0 0 0 / 0.7);
   }
   :where(.dark) .glass-nav {
-    --glass-blur: var(--g-nav-blur);
-    --glass-sat: var(--g-nav-sat);
     background-color: var(--g-nav-bg);
-    background-image: linear-gradient(180deg, var(--g-nav-sheen) 0%, rgb(255 255 255 / 0) 30%);
     border-color: var(--g-nav-border);
-    box-shadow:
-      inset -1px 0 0 var(--g-nav-hi),
-      12px 0 40px -20px rgb(0 0 0 / 0.8);
   }
   .sheet,
   .glass-raised {
@@ -291,86 +217,27 @@ details[open]::details-content {
   /* Floating layers sit over content, so they blur on themselves (none of them holds a fixed child).
      Stronger weight than the panels so a popover that is also a .sheet still becomes float glass. */
   .dark .glass-float {
-    background-color: rgb(22 22 22 / 0.95);
+    background-color: var(--g-float-bg);
     border-color: var(--g-float-border);
     box-shadow:
-      inset 0 1px 0 var(--g-float-hi),
       0 24px 64px -12px rgb(0 0 0 / 0.75);
-  }
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .dark .glass-float {
-      background-color: var(--g-float-bg);
-      background-image: linear-gradient(135deg, var(--g-float-sheen) 0%, rgb(255 255 255 / 0.02) 45%);
-      -webkit-backdrop-filter: blur(var(--g-float-blur)) saturate(var(--g-float-sat));
-      backdrop-filter: blur(var(--g-float-blur)) saturate(var(--g-float-sat));
-    }
-    /* Without backdrop-filter the ::before layer does nothing, so panels just keep their tint. */
   }
 
   /* Bars pinned over scrolling content (mobile header and tab bar). */
   .dark .glass-bar {
-    background-color: rgb(0 0 0 / 0.9);
+    background-color: var(--g-bar-bg);
     border-color: var(--g-bar-border);
   }
-  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .dark .glass-bar {
-      background-color: var(--g-bar-bg);
-      background-image: linear-gradient(180deg, var(--g-bar-sheen), rgb(255 255 255 / 0.01));
-      -webkit-backdrop-filter: blur(var(--g-bar-blur)) saturate(var(--g-bar-sat));
-      backdrop-filter: blur(var(--g-bar-blur)) saturate(var(--g-bar-sat));
-    }
-  }
-  /* Controls at night: restrained glass, with clearer edges than panels so they read as controls. */
-  :where(.dark) .input {
-    background-color: rgb(var(--glass-fill) / 0.04);
-    border-color: rgb(255 255 255 / 0.24);
-    box-shadow: var(--glass-highlight);
-  }
-  :where(.dark) .input:hover {
-    border-color: rgb(255 255 255 / 0.34);
-  }
-  :where(.dark) .input:focus {
-    background-color: rgb(var(--glass-fill) / 0.07);
-    border-color: rgb(255 255 255 / 0.4);
-    box-shadow:
-      var(--glass-highlight),
-      0 0 0 3px rgb(var(--riso-yellow) / 0.85);
-  }
-  :where(.dark) .btn-ghost {
-    background-color: rgb(var(--glass-fill) / 0.03);
-    border-color: rgb(255 255 255 / 0.22);
-    box-shadow: var(--glass-highlight);
-  }
-  :where(.dark) .btn-ghost:hover {
-    background-color: rgb(var(--glass-fill) / 0.1);
-    border-color: rgb(255 255 255 / 0.32);
-    color: rgb(var(--ink));
-  }
-  :where(.dark) .btn-primary,
-  :where(.dark) .btn-ink {
-    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.22);
-  }
-  :where(.dark) .btn-danger {
-    background-color: rgb(var(--riso-red) / 0.06);
-  }
-  :where(.dark) .chip {
-    background-color: rgb(var(--glass-fill) / 0.03);
-    border-color: rgb(255 255 255 / 0.14);
-  }
-  :where(.dark) .chip:where(a, button):where(:hover) {
-    background-color: rgb(var(--glass-fill) / 0.08);
-    border-color: rgb(255 255 255 / 0.24);
-    color: rgb(var(--ink));
-  }
+
 }
 
 @layer components {
-  /* Editorial furniture: a small uppercase caption and a section number. */
+  /* Small caption beside a heading. (Section numbers are no longer shown.) */
   .eyebrow {
-    @apply font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-ink-muted;
+    @apply text-[14px] font-medium text-ink-muted;
   }
   .section-no {
-    @apply font-mono text-[11px] font-semibold tabular-nums tracking-[0.18em] text-riso-red;
+    display: none;
   }
 
   /* Tooltip for icon-only controls: <button data-tip="Send">. Shown on hover and keyboard focus. */
@@ -387,9 +254,7 @@ details[open]::details-content {
     border-radius: 4px;
     background: rgb(var(--ink));
     color: rgb(var(--paper-light));
-    font: 600 10px/1.2 var(--font-mono), ui-monospace, monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font: 600 13px/1.2 var(--font-sans), sans-serif;
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
@@ -404,7 +269,7 @@ details[open]::details-content {
     translate: -50% 0;
   }
   .dark [data-tip]::after {
-    background: rgb(28 28 28 / 0.92);
+    background: rgb(var(--paper-bright));
     color: rgb(255 255 255);
     box-shadow:
       inset 0 0 0 1px rgb(255 255 255 / 0.1),
@@ -433,6 +298,23 @@ details[open]::details-content {
   scrollbar-color: rgb(var(--ink-faint)) transparent;
 }
 
+/* The tuner dial: ticks every 10px, taller every 50px, drawn at the bottom of the strip. */
+.dial-ticks {
+  background-image:
+    linear-gradient(90deg, rgb(var(--ink-muted)) 2px, transparent 2px), linear-gradient(90deg, rgb(var(--ink-faint) / 0.55) 2px, transparent 2px);
+  background-size:
+    50px 26px,
+    10px 13px;
+  background-repeat: repeat-x;
+  background-position: var(--tick-x, 0) 100%;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -452,7 +334,7 @@ details[open]::details-content {
 /* Long-form policy pages: editorial headings, comfortable measure, visible links. */
 @layer components {
   .legal h1 {
-    @apply headline text-[44px] leading-none sm:text-[56px];
+    @apply headline text-[34px] leading-none sm:text-[44px];
   }
   .legal h2 {
     @apply headline mt-10 text-2xl;

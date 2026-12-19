@@ -18,15 +18,15 @@ export function ScoreBreakdown({ details, open = false }: { details: MatchDetail
   if (!signals.length && !details.reasons?.length) return null;
 
   return (
-    <details className="group mt-4 border-t-[1.5px] border-dashed border-ink pt-3" open={open}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-soft hover:text-riso-red">
+    <details className="group mt-4 border-t border-ink pt-3" open={open}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-semibold text-ink-soft hover:text-riso-red">
         <span aria-hidden className="inline-block transition-transform group-open:rotate-90">
           ▸
         </span>
         Why {details.score}%
       </summary>
 
-      {details.highlight && <p className="mt-3 font-serif text-[16px] italic">{details.highlight}</p>}
+      {details.highlight && <p className="mt-3 text-[16px]">{details.highlight}</p>}
 
       {!!details.reasons?.length && (
         <ul className="mt-2 space-y-1 text-[14px]">
@@ -48,11 +48,11 @@ export function ScoreBreakdown({ details, open = false }: { details: MatchDetail
             const pct = v == null ? null : Math.round(v * 100);
             return (
               <div key={s} className="contents">
-                <dt className="font-mono text-[11px] uppercase tracking-wider text-ink-soft">{LABELS[s]}</dt>
-                <dd className="h-2.5 border-[1.5px] border-ink bg-paper-light">
+                <dt className="text-[13px] text-ink-soft">{LABELS[s]}</dt>
+                <dd className="h-2.5 border border-ink bg-paper-light">
                   {pct !== null && <div className="h-full bg-riso-blue" style={{ width: `${Math.max(pct, 2)}%` }} />}
                 </dd>
-                <dd className="w-16 text-right font-mono text-[11px] tabular-nums text-ink-muted">
+                <dd className="w-16 text-right text-[13px] tabular-nums text-ink-muted">
                   {pct === null ? "skipped" : `${pct}`}
                   <span className="text-ink-muted/70"> ×{Math.round(WEIGHTS[s] * 100)}</span>
                 </dd>
@@ -61,7 +61,7 @@ export function ScoreBreakdown({ details, open = false }: { details: MatchDetail
           })}
         </dl>
       )}
-      <p className="mt-2 text-[12px] text-ink-muted">
+      <p className="mt-2 text-[13px] text-ink-muted">
         Rare artists you share count for more than chart-toppers. Skipped signals don&apos;t pull the score down. Based on playlists, not play counts.
       </p>
     </details>

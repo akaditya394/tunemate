@@ -16,12 +16,12 @@ function GameCard({ game, line, accent, delay }: { game: CorpseGame; line: React
   return (
     <Link
       href={`/community/corpse/${game.id}`}
-      className={`sheet glass-raised group block animate-fade-up p-4 transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-[4px_4px_0_rgb(var(--rule))] ${accent ? "ring-2 ring-riso-red ring-offset-2 ring-offset-paper" : ""}`}
+      className={`sheet glass-raised group block animate-fade-up p-4 transition duration-200 ease-out hover:-translate-y-0.5 ${accent ? "ring-2 ring-riso-red ring-offset-2 ring-offset-paper" : ""}`}
       style={{ animationDelay: `${delay}ms` }}
     >
       <div className="flex items-start justify-between gap-3">
         <p className="headline line-clamp-2 text-[22px] leading-[1.05] group-hover:text-riso-red">{game.theme ? `“${game.theme}”` : "A blind chain"}</p>
-        <span className="chip shrink-0 py-0.5 text-[10px]">{mode.label}</span>
+        <span className="chip shrink-0 py-0.5 text-[13px]">{mode.label}</span>
       </div>
       <div className="mt-3 flex gap-1" aria-label={`${game.turns_taken} of ${CORPSE_LENGTH} songs`}>
         {Array.from({ length: CORPSE_LENGTH }, (_, i) => (
@@ -31,7 +31,7 @@ function GameCard({ game, line, accent, delay }: { game: CorpseGame; line: React
           />
         ))}
       </div>
-      <p className="mt-2 font-mono text-[10px] uppercase tracking-wider text-ink-muted">{line}</p>
+      <p className="mt-2 text-[13px] text-ink-muted">{line}</p>
     </Link>
   );
 }

@@ -43,7 +43,7 @@ export default async function HotTakesPage({ searchParams }: { searchParams: Pro
             href={s === "latest" ? "/community/takes" : "/community/takes?sort=popular"}
             role="tab"
             aria-selected={sort === s}
-            className={`rounded-full border-[1.5px] border-ink px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider transition-colors duration-200 ${sort === s ? "bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
+            className={`rounded-full border border-ink px-3 py-1 text-[13px] font-semibold transition-colors duration-200 ${sort === s ? "bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
           >
             {s === "latest" ? "Latest" : "🔥 Most popular"}
           </Link>
@@ -69,8 +69,8 @@ export default async function HotTakesPage({ searchParams }: { searchParams: Pro
                   </div>
                   {t.hidden && <p className="note-err mt-3">Hidden by a moderator. Only you can see it.</p>}
                   <Link href={`/community/takes/${t.id}`} className="group mt-3 block">
-                    <p className="relative pl-7 font-serif text-[23px] font-medium leading-snug transition-colors duration-200 group-hover:text-riso-red sm:text-[26px]">
-                      <span className="absolute left-0 top-0 font-display text-[40px] leading-none text-riso-red" aria-hidden>
+                    <p className="relative pl-7 text-[23px] font-medium leading-snug transition-colors duration-200 group-hover:text-riso-red sm:text-[26px]">
+                      <span className="absolute left-0 top-0 text-[40px] leading-none text-riso-red" aria-hidden>
                         “
                       </span>
                       {t.body}
