@@ -24,8 +24,8 @@ function Crate() {
   return (
     <div className="relative mx-auto h-[300px] w-[300px] sm:h-[340px] sm:w-[340px]" aria-hidden>
       {sleeves.map((s) => (
-        <div key={s.label} className={`absolute ${s.pos} ${s.rot} h-52 w-52 border border-ink sm:h-60 sm:w-60`} style={{ background: s.bg }}>
-          <div className="halftone absolute inset-0 opacity-60" />
+        <div key={s.label} className={`absolute ${s.pos} ${s.rot} h-52 w-52 rounded-art sm:h-60 sm:w-60`} style={{ background: s.bg }}>
+          <div className="absolute inset-0 opacity-60" />
           <span className={`headline absolute left-3 right-3 top-3 text-xl ${s.bg === "#f5d547" ? "text-vinyl" : "text-cream"}`}>{s.label}</span>
         </div>
       ))}
@@ -36,14 +36,13 @@ function Crate() {
           <div className="absolute inset-[37%] rounded-full bg-riso-red" />
           <div className="absolute inset-[48%] rounded-full bg-paper" />
         </div>
-        <div className="relative h-52 w-52  border border-ink bg-riso-red sm:h-60 sm:w-60">
-          <div className="halftone absolute inset-0 opacity-50" />
-          <span className="headline absolute left-3 top-3 text-[31px] text-cream">
+        <div className="relative h-52 w-52 rounded-art bg-riso-red sm:h-60 sm:w-60">
+          <div className="absolute inset-0 opacity-50" />
+          <span className="headline absolute left-4 top-4 text-[40px] text-vinyl">
             your
             <br />
             crate
           </span>
-          <span className="absolute bottom-3 left-3 text-[13px] text-cream">Vol. 01 · 47 tracks</span>
         </div>
       </div>
     </div>
@@ -53,10 +52,6 @@ function Crate() {
 export default function Landing() {
   return (
     <div className="min-h-dvh overflow-x-hidden">
-      <div className="border-b border-ink bg-ink py-1.5 text-center text-[13px] text-paper">
-        Issue No. 01 <span className="hidden sm:inline">· Printed on the internet</span> · Headphones recommended
-      </div>
-
       <main className="mx-auto max-w-6xl px-5">
         <header className="flex items-center justify-between py-5">
           <Logo className="text-lg" />
@@ -71,7 +66,7 @@ export default function Landing() {
         <section className="grid items-center gap-10 pb-16 pt-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:pt-14">
           <div className="animate-fade-up">
             <p className="kicker">A matchmaker for music nerds</p>
-            <h1 className="headline mt-4 text-[17vw] sm:text-[77px] lg:text-[87px]">
+            <h1 className="headline mt-4 text-[15.5vw] leading-[0.92] sm:text-[80px] lg:text-[92px]">
               Find the
               <br />
               people who
@@ -80,49 +75,49 @@ export default function Landing() {
             </h1>
             <p className="mt-6 max-w-lg text-xl leading-snug text-ink-soft sm:text-[22px]">
               Share your playlists. TuneMate reads them track by track and shows you who&apos;s{" "}
-              <em className="highlight text-ink">actually</em> on your wavelength, down to the B-sides.
+              <strong className="font-semibold text-ink">actually</strong> on your wavelength, down to the B-sides.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/login?mode=signup" className="btn-primary px-6 py-3 text-[13px]">
-                Start your crate →
+              <Link href="/login?mode=signup" className="btn-primary px-7">
+                Start your crate
               </Link>
-              <Link href="/login" className="btn-ghost px-6 py-3 text-[13px]">
+              <Link href="/login" className="btn-ghost px-7">
                 I&apos;ve got an account
               </Link>
-              <span className="ml-2 hidden  text-2xl font-bold leading-none text-riso-blue sm:inline">
-                ← no ads, no feeds,
-                <br />
-                just taste
-              </span>
             </div>
           </div>
           <Crate />
         </section>
       </main>
 
-      {/* Genre ticker */}
-      <div className=" border-y border-ink bg-ink py-3" aria-hidden>
-        <div className="flex w-max animate-marquee gap-6 whitespace-nowrap">
-          {[...GENRES, ...GENRES].map((g, i) => (
-            <span key={i} className="headline text-3xl text-riso-yellow">
-              {g} <span className="mx-3 text-riso-red">✺</span>
-            </span>
+      {/* Genres sliding past a fixed needle, like the dial on People */}
+      <div className="relative overflow-hidden bg-paper-light pb-0 pt-8" aria-hidden>
+        <div className="flex w-max animate-marquee">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex">
+              {GENRES.map((g) => (
+                <span key={g} className="dial-ticks w-[200px] pb-11 text-center text-[19px] font-semibold text-ink-soft">
+                  {g}
+                </span>
+              ))}
+            </div>
           ))}
         </div>
+        <span className="absolute inset-y-4 left-1/2 -ml-[2px] w-1 rounded-full bg-riso-red" />
       </div>
 
       <main className="mx-auto max-w-6xl px-5">
         <section className="grid gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
           <div>
             <p className="kicker">How it plays</p>
-            <h2 className="headline mt-3 text-6xl">Side A</h2>
+            <h2 className="headline mt-3 text-[40px] sm:text-[52px]">Side A</h2>
             <p className="mt-4 max-w-sm text-lg text-ink-soft">
               Four tracks, no skips. The whole thing takes about as long as a pop song.
             </p>
           </div>
-          <ol className="border-t border-ink">
+          <ol>
             {TRACKLIST.map((t) => (
-              <li key={t.n} className="group grid grid-cols-[3rem_1fr_auto] gap-x-4 border-b border-ink py-5">
+              <li key={t.n} className="group grid grid-cols-[3rem_1fr_auto] gap-x-4 py-5">
                 <span className="text-sm font-semibold text-riso-red">{t.n}</span>
                 <div>
                   <h3 className="headline text-[20px] transition group-hover:text-riso-red">{t.title}</h3>
@@ -134,22 +129,19 @@ export default function Landing() {
           </ol>
         </section>
 
-        <section className="relative mb-20 grid gap-8 border border-ink bg-riso-yellow p-8 sm:p-12 lg:grid-cols-[auto_1fr] lg:items-center">
-          <div className="headline text-[59px] leading-none text-ink sm:text-[84px]">
+        <section className="relative mb-20 grid gap-8 rounded-card bg-riso-yellow lg:gap-16 p-8 text-vinyl sm:p-12 lg:grid-cols-[auto_1fr] lg:items-center">
+          <div className="headline text-[59px] leading-none sm:text-[84px]">
             B-sides
             <br />
-            <span className="text-riso-red">&gt;</span> hits
+            beat hits
           </div>
           <div>
-            <p className="kicker text-ink">The fine print, but fun</p>
+            <p className="text-[14px] font-semibold text-vinyl/70">Our matching, explained</p>
             <p className="mt-3 text-2xl leading-snug sm:text-[28px]">
               A shared deep cut counts for far more than a shared chart-topper. Everyone has heard the hits. The band with 400
               monthly listeners is what actually makes you two click.
             </p>
           </div>
-          <span className="absolute -top-4 right-6  border border-ink bg-paper-light px-3 py-1 text-[13px] font-semibold">
-            Our matching, explained
-          </span>
         </section>
       </main>
 

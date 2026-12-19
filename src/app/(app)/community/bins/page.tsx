@@ -99,7 +99,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
         <CommunityTabs />
         {tabs}
         {kept.length ? (
-          <ol className="sheet divide-y-[1.5px] divide-dashed divide-rule p-4 sm:p-5">
+          <ol className="sheet divide-y divide-ink p-4 sm:p-5">
             {kept.map((k) => (
               <li key={k.track_key} className="py-3 first:pt-0 last:pb-0">
                 <SongRow song={{ track_id: null, title: k.title, artist: k.artist, art_url: k.art_url, url: k.url }}>
@@ -132,13 +132,13 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
       {tabs}
 
       <section aria-label="Filters" className="space-y-3">
-        <nav aria-label="Bins" className="scroll-thin -mx-1 flex gap-1 overflow-x-auto border-b border-ink px-1 pt-2">
+        <nav aria-label="Bins" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto md:flex-wrap border-b border-ink px-1 pt-2">
           <Divider href={hrefWith(f, { category: null })} active={!f.category}>
             Every bin
           </Divider>
           {BIN_CATEGORIES.filter((c) => f.category === c.id || (facets.categories[c.id] ?? 0) > 0).map((c) => (
             <Divider key={c.id} href={hrefWith(f, { category: c.id })} active={f.category === c.id}>
-              <span aria-hidden>{c.emoji}</span> {c.label} <span className="opacity-60">{facets.categories[c.id] ?? 0}</span>
+              {c.label} <span className="opacity-60">{facets.categories[c.id] ?? 0}</span>
             </Divider>
           ))}
         </nav>

@@ -105,7 +105,7 @@ export function AuthForm() {
       </button>
 
       <div className="my-5 flex items-center gap-3 text-[13px] text-ink-muted">
-        <div className="rule-dashed flex-1" /> or <div className="rule-dashed flex-1" />
+        <div className="h-px flex-1 bg-ink/15" /> or <div className="h-px flex-1 bg-ink/15" />
       </div>
       </>
       )}
@@ -165,7 +165,7 @@ export function AuthForm() {
         </button>
       </form>
 
-      <div className="rule-dashed mt-6" />
+      <div className="mt-6 h-px bg-ink/15" />
       <p className="mt-4 text-center text-sm text-ink-soft">
         {mode === "signup" ? "Already a member?" : mode === "reset" ? "Remembered it?" : "New here?"}{" "}
         <button

@@ -135,26 +135,6 @@ details[open]::details-content {
   .headline {
     @apply font-bold leading-none tracking-[-0.03em];
   }
-  /* Yellow highlighter swipe behind text. */
-  .highlight {
-    background: linear-gradient(104deg, transparent 0.4em, rgb(var(--riso-yellow) / 0.9) 0.5em, rgb(var(--riso-yellow) / 0.9) calc(100% - 0.4em), transparent calc(100% - 0.3em));
-    background-size: 100% 62%;
-    background-position: 0 70%;
-    background-repeat: no-repeat;
-    margin: 0 -0.2em;
-    padding: 0 0.2em;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  .dark .highlight {
-    background-image: linear-gradient(104deg, transparent 0.4em, rgb(var(--riso-red) / 0.55) 0.5em, rgb(var(--riso-red) / 0.55) calc(100% - 0.4em), transparent calc(100% - 0.3em));
-  }
-  .rule-dashed {
-    background-image: linear-gradient(to right, rgb(var(--rule)) 55%, transparent 0);
-    background-size: 9px 1.5px;
-    background-repeat: repeat-x;
-    height: 1.5px;
-  }
   .note {
     @apply rounded-2xl border px-3 py-2 text-sm;
   }
@@ -169,11 +149,6 @@ details[open]::details-content {
   }
   .dark .note-info {
     @apply bg-riso-yellow/15;
-  }
-  /* Halftone dots, for covers without art. */
-  .halftone {
-    background-image: radial-gradient(rgb(var(--ink) / 0.22) 1.1px, transparent 1.3px);
-    background-size: 7px 7px;
   }
   /* Loading placeholder: a soft sheen moving across a paper block. */
   .skeleton {
@@ -276,21 +251,6 @@ details[open]::details-content {
       0 8px 20px -8px rgb(0 0 0 / 0.9);
   }
 
-  /* Colour wash sampled from artwork (see ArtGlow): sits behind content, never on top of text. */
-  .art-glow {
-    pointer-events: none;
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    transition: opacity 0.9s ease;
-    background: radial-gradient(60% 70% at var(--glow-x, 20%) var(--glow-y, 0%), rgb(var(--glow) / var(--glow-a, 0.14)), transparent 70%);
-  }
-  .art-glow[data-ready] {
-    opacity: 1;
-  }
-  .dark .art-glow {
-    --glow-a: 0.2;
-  }
 }
 
 .scroll-thin {
@@ -307,6 +267,15 @@ details[open]::details-content {
     10px 13px;
   background-repeat: repeat-x;
   background-position: var(--tick-x, 0) 100%;
+}
+/* DialStrip: a tick every 5 of 100, edge to edge. */
+.strip-ticks {
+  background: linear-gradient(90deg, rgb(var(--ink)) 2px, transparent 2px) 0 100% / calc((100% - 2px) / 20) 100% repeat-x;
+}
+@property --v {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
 }
 .no-scrollbar {
   scrollbar-width: none;

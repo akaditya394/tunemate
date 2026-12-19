@@ -26,17 +26,16 @@ export function MixtapeCard({
   return (
     <Link
       href={`/community/mixtapes/${id}`}
-      className="group block transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1"
+      className="group block transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5"
     >
-      <article className={`relative overflow-hidden rounded-[10px] border border-ink p-3 transition-shadow duration-300 ${t.bg}`}>
-        <div className="halftone pointer-events-none absolute inset-0 opacity-25" aria-hidden />
+      <article className={`relative overflow-hidden rounded-card p-3 transition-shadow duration-300 ${t.bg}`}>
         {badge && (
-          <span className="absolute right-3 top-3 z-10  rounded-full border border-ink bg-paper-light px-2 py-0.5 text-[13px] font-bold text-ink">
+          <span className="absolute right-3 top-3 z-10  rounded-full bg-riso-yellow px-2.5 py-0.5 text-[13px] font-bold text-vinyl">
             {badge}
           </span>
         )}
         {/* Label */}
-        <div className="relative rounded-2xl border border-ink bg-cream px-3 pb-2 pt-2.5 text-vinyl">
+        <div className="relative rounded-xl bg-cream px-3 pb-2 pt-2.5 text-vinyl">
           <p className="text-[13px] font-bold text-vinyl/60">
             {t.emoji} {t.label}
           </p>

@@ -189,7 +189,7 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
           )}
         </div>
 
-        {pending && <p className="text-lg text-riso-blue">working on it…</p>}
+        {pending && <p className="text-[15px] text-ink-muted">Working on it…</p>}
         {note && <p className={note.tone === "ok" ? "note-ok" : "note-err"}>{note.text}</p>}
         {picker && (
           <Picker
@@ -316,7 +316,7 @@ function Picker({
           Cancel
         </button>
         {progress && (
-          <span className="text-lg text-riso-blue" aria-live="polite">
+          <span className="text-[15px] text-ink-muted" aria-live="polite">
             {progress.done} of {progress.total} done, keep this page open…
           </span>
         )}

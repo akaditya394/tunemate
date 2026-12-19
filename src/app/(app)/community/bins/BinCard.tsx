@@ -8,7 +8,6 @@ import type { BinTrack } from "@/lib/bins/server";
 import { CoverArt } from "@/components/Art";
 import { PlayLink, Byline } from "@/components/community/SongCard";
 import { ConnectButton } from "@/components/ConnectButton";
-import { ArtGlow } from "@/components/ArtGlow";
 
 export function BinCard({ track, delay = 0 }: { track: BinTrack; delay?: number }) {
   const cat = binCategory(track.category);
@@ -54,7 +53,6 @@ export function BinCard({ track, delay = 0 }: { track: BinTrack; delay?: number 
   const meta = [track.genre && capitalise(track.genre), track.release_year, track.language].filter(Boolean);
   return (
     <article className="sheet glass-raised group/bin relative flex h-full animate-fade-up flex-col overflow-hidden hover:-translate-y-0.5" style={{ animationDelay: `${delay}ms` }}>
-      <ArtGlow url={track.art_url} x="10%" y="0%" />
       <div className="relative flex gap-4 p-4">
         <div className="relative mr-4 shrink-0">
           {/* Pulled half out of the crate: the record slides from its sleeve as you hover. */}
@@ -69,20 +67,20 @@ export function BinCard({ track, delay = 0 }: { track: BinTrack; delay?: number 
             <span className="absolute inset-[48%] rounded-full bg-paper" />
           </div>
           <CoverArt url={track.art_url} seed={track.title + track.artist} alt="" className="relative h-28 w-28 translate-x-2 rounded-art shadow-art sm:h-32 sm:w-32" />
-          <span className={`absolute -left-1 -top-2 z-10  whitespace-nowrap rounded-art border border-ink px-1.5 py-0.5 text-[13px] font-bold ${cat.bg} ${cat.fg}`}>
-            {cat.emoji} {cat.short}
+          <span className={`absolute -left-1 -top-2 z-10  whitespace-nowrap rounded-full px-2.5 py-0.5 text-[13px] font-bold ${cat.bg} ${cat.fg}`}>
+            {cat.short}
           </span>
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="headline line-clamp-2 text-[22px] leading-[1.05]">{track.title}</h3>
           <p className="mt-1 truncate text-ink-soft">by {track.artist}</p>
           {meta.length > 0 && <p className="mt-2 text-[13px] text-ink-muted">{meta.join(" · ")}</p>}
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-ink bg-paper-light px-2 dark:bg-white/[0.05] py-0.5 text-[13px] font-bold">
-            <span aria-hidden>👤</span> {track.owner_count === 1 ? "1 listener has this" : `${track.owner_count} listeners have this`}
+          <p className="mt-2 text-[14px] font-semibold text-riso-red">
+            {track.owner_count === 1 ? "1 listener has this" : `${track.owner_count} listeners have this`}
           </p>
         </div>
       </div>
-      <p className="relative mx-4 border-l-[3px] border-riso-yellow pl-3 text-[15px] leading-snug text-ink-soft">{track.reason}</p>
+      <p className="relative mx-4 text-[15px] leading-snug text-ink-soft">{track.reason}</p>
 
       <div className="relative mt-auto space-y-3 p-4 pt-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -115,11 +113,11 @@ export function BinCard({ track, delay = 0 }: { track: BinTrack; delay?: number 
         </div>
 
         {owners === null ? (
-          <button onClick={reveal} disabled={pending} className="w-full rounded-2xl border border-ink px-3 py-2 text-left text-[13px] font-semibold hover:bg-riso-yellow/40 dark:hover:bg-white/[0.06]">
-            {pending ? "Looking…" : "🤝 Who's got this? Connect over it"}
+          <button onClick={reveal} disabled={pending} className="btn-ghost btn-sm w-full">
+            {pending ? "Looking…" : "Who's got this? Connect over it"}
           </button>
         ) : owners.length ? (
-          <ul className="space-y-2 rounded-2xl border border-ink bg-paper-light p-3">
+          <ul className="space-y-2 rounded-2xl bg-ink/[0.06] p-3">
             {owners.map((o) => (
               <li key={o.author.id} className="flex items-center justify-between gap-2">
                 <Byline author={o.author} />

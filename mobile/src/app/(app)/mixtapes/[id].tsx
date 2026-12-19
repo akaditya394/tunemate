@@ -169,12 +169,12 @@ export default function MixtapeScreen() {
 
   return (
     <Screen kicker="Mixtape exchange" right={back} refreshing={q.isRefetching} onRefresh={q.refetch}>
-      <View style={[styles.jcard, { backgroundColor: ink.bg, borderRadius: t.radii.card + 4, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }]}>
+      <View style={[styles.jcard, { backgroundColor: ink.bg, borderRadius: t.radii.card + 4 }]}>
         <View style={[styles.label, { backgroundColor: t.c.cream }]}>
           <Text variant="label" size={13} weight={700} style={{ color: t.c.vinyl, opacity: 0.6 }}>
             {ink.emoji} {ink.label}
           </Text>
-          <Text variant="hand" size={48} weight={700} style={{ color: t.c.vinyl }} accessibilityRole="header">
+          <Text variant="headline" size={36} style={{ color: t.c.vinyl }} accessibilityRole="header">
             {tape.title}
           </Text>
           <View style={[styles.reel, { backgroundColor: t.c.vinyl }]}>
@@ -198,7 +198,7 @@ export default function MixtapeScreen() {
           <Text variant="standfirst" size={19} tone="ink">
             {tape.description}
           </Text>
-          <Text variant="hand" size={22} style={{ color: t.c.blue }}>
+          <Text variant="small" tone="muted">
             — {maker}
           </Text>
         </View>
@@ -236,7 +236,7 @@ export default function MixtapeScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" },
-  jcard: { padding: 14, gap: 10, borderWidth: 1, },
+  jcard: { padding: 14, gap: 10 },
   label: { borderRadius: 6, padding: 16, gap: 6 },
   reel: { flexDirection: "row", justifyContent: "center", gap: 4, padding: 8, borderRadius: 999, flexWrap: "wrap" },
   note: { borderLeftWidth: 4, paddingLeft: 16, gap: 6 },

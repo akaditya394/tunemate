@@ -49,7 +49,7 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
           <SotdComposer />
         ))}
 
-      <nav aria-label="Previous days" className="scroll-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+      <nav aria-label="Previous days" className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto md:flex-wrap px-1 pb-1">
         {days.map(([d, n]) => (
           <Link
             key={d}

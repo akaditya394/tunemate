@@ -52,25 +52,25 @@ export function TakeVote({
           type="button"
           onClick={() => vote(true)}
           aria-pressed={s.mine === true}
-          className={`btn-sm rounded-full border border-ink px-3 text-[13px] font-bold transition duration-200 ease-out hover:-translate-y-px active:scale-95 ${
-            s.mine === true ? "bg-riso-green text-cream" : "bg-paper-light"
+          className={`btn btn-sm ${
+            s.mine === true ? "bg-riso-green text-vinyl" : "bg-ink/10"
           }`}
         >
-          👍 Agree
+          Agree
         </button>
-        <div className="relative h-3 flex-1 overflow-hidden rounded-full border border-ink bg-riso-red" role="img" aria-label={total ? `${pct}% agree, ${100 - pct}% disagree, ${total} votes` : "No votes yet"}>
+        <div className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-riso-red" role="img" aria-label={total ? `${pct}% agree, ${100 - pct}% disagree, ${total} votes` : "No votes yet"}>
           <div className="h-full bg-riso-green transition-[width] duration-500 ease-out" style={{ width: `${total ? pct : 50}%` }} />
-          {!total && <div className="absolute inset-0 bg-paper" />}
+          {!total && <div className="absolute inset-0 bg-paper-bright" />}
         </div>
         <button
           type="button"
           onClick={() => vote(false)}
           aria-pressed={s.mine === false}
-          className={`btn-sm rounded-full border border-ink px-3 text-[13px] font-bold transition duration-200 ease-out hover:-translate-y-px active:scale-95 ${
-            s.mine === false ? "bg-riso-red text-vinyl" : "bg-paper-light"
+          className={`btn btn-sm ${
+            s.mine === false ? "bg-riso-red text-vinyl" : "bg-ink/10"
           }`}
         >
-          👎 Nope
+          Nope
         </button>
       </div>
       <div className="flex items-center justify-between text-[13px] text-ink-muted">

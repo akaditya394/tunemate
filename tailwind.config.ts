@@ -90,6 +90,8 @@ export default {
         },
         // Bars and meters filling from zero.
         "grow-x": { "0%": { transform: "scaleX(0)" }, "100%": { transform: "scaleX(1)" } },
+        // DialStrip: the needle and lit ticks sweep up from zero to --v.
+        tune: { "0%": { "--v": "0%" } },
         "grow-y": { "0%": { transform: "scaleY(0)" }, "100%": { transform: "scaleY(1)" } },
         // SVG arcs drawing in (set stroke-dasharray/offset on the element).
         draw: { "0%": { strokeDashoffset: "var(--draw-from, 400)" }, "100%": { strokeDashoffset: "var(--draw-to, 0)" } },
@@ -116,6 +118,7 @@ export default {
         pop: "pop 0.3s cubic-bezier(.22,1,.36,1)",
         "grow-x": "grow-x 0.5s cubic-bezier(.22,1,.36,1) backwards",
         "grow-y": "grow-y 0.5s cubic-bezier(.22,1,.36,1) backwards",
+        tune: "tune 0.45s cubic-bezier(.22,1,.36,1) backwards",
         draw: "draw 0.6s cubic-bezier(.22,1,.36,1) both",
         reveal: "reveal 0.4s cubic-bezier(.22,1,.36,1) backwards",
         "zoom-in": "zoom-in 0.2s cubic-bezier(.22,1,.36,1) backwards",
@@ -138,6 +141,8 @@ export default {
     // Theme colours as CSS variables, generated from the shared tokens (day on :root, night on .dark).
     plugin(({ addBase }) => {
       addBase({ [`:root, ${PRINTED_INSERTS}`]: paletteVars({ ...day, risoRed: night.risoRed }) });
+      // Green blocks carry dark text in both themes, so they use the brighter green.
+      addBase({ 'html [class~="bg-riso-green"]': { "--riso-green": night.risoGreen.join(" ") } });
       addBase({ ".dark": { ...paletteVars(night), ...glassVars() } });
     }),
   ],

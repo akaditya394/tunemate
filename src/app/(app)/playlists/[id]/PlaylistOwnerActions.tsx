@@ -68,7 +68,7 @@ export function PlaylistOwnerActions({
         >
           Remove
         </button>
-        {pending && <span className="text-lg text-riso-blue">re-tuning your matches…</span>}
+        {pending && <span className="text-[15px] text-ink-muted">Re-tuning your matches…</span>}
       </div>
       {!included && (
         <p className="text-[13px] text-ink-muted">

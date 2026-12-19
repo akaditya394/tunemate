@@ -22,24 +22,22 @@ export function JCard({
   const t = themeOf(theme);
   const art = covers.map((c) => ({ url: c.art_url, seed: c.title + c.artist })).filter((a) => a.url);
   return (
-    <div className={`flex overflow-hidden rounded-[6px] border border-ink shadow-art ${className}`}>
+    <div className={`flex overflow-hidden rounded-card ${className}`}>
       {/* Spine */}
-      <div className={`relative flex w-9 shrink-0 items-center justify-center border-r border-ink/40 ${t.bg} ${t.fg}`}>
-        <div className="halftone absolute inset-0 opacity-25" aria-hidden />
+      <div className={`relative flex w-9 shrink-0 items-center justify-center border-r border-black/15 ${t.bg} ${t.fg}`}>
         <span className="relative max-h-full truncate text-[13px] font-bold [writing-mode:vertical-rl] rotate-180">
           {title}
         </span>
       </div>
       {/* Front panel */}
       <div className={`relative flex min-w-0 flex-1 flex-col p-3 ${t.bg} ${t.fg}`}>
-        <div className="halftone absolute inset-0 opacity-20" aria-hidden />
         <div className="relative flex items-center justify-between text-[13px] font-bold opacity-80">
           <span>
             {t.emoji} {t.label}
           </span>
           <span>C-{Math.max(30, Math.ceil(covers.length * 4 / 10) * 10)}</span>
         </div>
-        <div className="relative mt-2 overflow-hidden rounded-2xl border border-ink/60">
+        <div className="relative mt-2 overflow-hidden rounded-xl">
           {art.length ? (
             <ArtMosaic items={art} />
           ) : (

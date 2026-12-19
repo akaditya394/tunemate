@@ -27,7 +27,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 
   const renderSubmission = (s: Submission, i: number) => (
     <li key={s.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
-      <article className={`sheet overflow-hidden ${s.user_id === user.id ? "border-riso-red shadow-[4px_4px_0_rgb(var(--riso-red))]" : ""}`}>
+      <article className={`sheet overflow-hidden ${s.user_id === user.id ? "ring-2 ring-riso-red" : ""}`}>
         <header className="flex items-center justify-between gap-2 border-b border-ink px-4 py-2.5">
           <Byline author={author(s.user_id)} when={timeAgo(s.created_at)} />
           {s.user_id === user.id ? (
@@ -77,9 +77,8 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
       <Link href="/community/challenges" className="text-[13px] text-ink-muted hover:text-riso-red">
         ← All challenges
       </Link>
-      <header className="relative overflow-hidden rounded-[6px] border border-ink bg-riso-yellow p-6">
-        <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden />
-        <p className="kicker relative">{open ? "Open now" : "Closed"} · 5-song challenge</p>
+      <header className="relative overflow-hidden rounded-card bg-riso-yellow p-6 text-vinyl">
+        <p className="relative text-[14px] font-semibold text-vinyl/70">{open ? "Open now" : "Closed"} · 5-song challenge</p>
         <h1 className="headline relative mt-2 text-[31px] leading-none sm:text-[41px]">{c.title}</h1>
         {c.description && <p className="relative mt-2 max-w-xl text-lg leading-snug">{c.description}</p>}
         <p className="relative mt-3 text-[13px]">

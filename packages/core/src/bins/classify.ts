@@ -8,9 +8,9 @@
 
 export const BIN_CATEGORIES = [
   { id: "forgotten_classic", label: "Forgotten Classics", short: "Forgotten classic", emoji: "🕰️", bg: "bg-riso-yellow", fg: "text-vinyl" },
-  { id: "deep_cut", label: "Deep Cuts", short: "Deep cut", emoji: "🔪", bg: "bg-riso-red", fg: "text-cream" },
+  { id: "deep_cut", label: "Deep Cuts", short: "Deep cut", emoji: "🔪", bg: "bg-riso-red", fg: "text-vinyl" },
   { id: "underground", label: "Underground Discoveries", short: "Underground", emoji: "🕳️", bg: "bg-riso-blue", fg: "text-cream" },
-  { id: "rare_find", label: "Rare Finds", short: "Rare find", emoji: "🧭", bg: "bg-riso-green", fg: "text-cream" },
+  { id: "rare_find", label: "Rare Finds", short: "Rare find", emoji: "🧭", bg: "bg-riso-green", fg: "text-vinyl" },
   { id: "hidden_gem", label: "Hidden Gems", short: "Hidden gem", emoji: "💎", bg: "bg-riso-pink", fg: "text-vinyl" },
 ] as const;
 export type BinCategory = (typeof BIN_CATEGORIES)[number]["id"];

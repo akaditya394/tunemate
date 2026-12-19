@@ -24,13 +24,13 @@ export function TapeCard({ id, title, theme, from, covers, badge, footer }: Prop
       accessibilityRole="button"
       accessibilityLabel={`${title}, from ${from}, ${covers.length} tracks${badge ? `, ${badge}` : ""}. ${footer}`}
       onPress={() => router.push({ pathname: "/mixtapes/[id]", params: { id } })}
-      style={({ pressed }) => [styles.card, { backgroundColor: ink.bg, borderRadius: t.radii.card, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.card, { backgroundColor: ink.bg, borderRadius: t.radii.card }, pressed && styles.pressed]}
     >
-      <View style={[styles.label, { backgroundColor: t.c.cream, borderRadius: 6 }]}>
+      <View style={[styles.label, { backgroundColor: t.c.cream, borderRadius: 14 }]}>
         <Text variant="label" size={13} weight={700} style={{ color: t.c.vinyl, opacity: 0.6 }}>
           {ink.emoji} {ink.label}
         </Text>
-        <Text variant="hand" size={34} weight={700} style={{ color: t.c.vinyl }} numberOfLines={2}>
+        <Text variant="headline" size={28} style={{ color: t.c.vinyl }} numberOfLines={2}>
           {title}
         </Text>
         <View style={styles.covers}>
@@ -48,8 +48,8 @@ export function TapeCard({ id, title, theme, from, covers, badge, footer }: Prop
         </Text>
       </View>
       {badge && (
-        <View style={[styles.badge, { backgroundColor: t.c.yellow, borderColor: t.c.vinyl }]}>
-          <Text variant="mono" weight={700} size={11} style={{ color: t.c.vinyl }}>
+        <View style={[styles.badge, { backgroundColor: t.c.yellow }]}>
+          <Text variant="mono" weight={700} size={13} style={{ color: t.c.vinyl }}>
             {badge}
           </Text>
         </View>
@@ -59,10 +59,10 @@ export function TapeCard({ id, title, theme, from, covers, badge, footer }: Prop
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 12, gap: 10, borderWidth: 1 },
+  card: { padding: 12, gap: 10 },
   pressed: { opacity: 0.85 },
   label: { padding: 14, gap: 6 },
   covers: { flexDirection: "row", gap: 4, flexWrap: "wrap" },
   foot: { gap: 2, paddingHorizontal: 4 },
-  badge: { position: "absolute", right: 10, top: 10, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  badge: { position: "absolute", right: 10, top: 10, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
 });

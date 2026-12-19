@@ -30,7 +30,7 @@ export function SongRow({ index, title, artist, art, url, children }: { index?: 
   const body = (
     <View style={styles.song}>
       {index !== undefined && (
-        <Text variant="mono" weight={700} size={11} tone="red" style={styles.no}>
+        <Text variant="mono" weight={700} size={13} tone="red" style={styles.no}>
           {String(index + 1).padStart(2, "0")}
         </Text>
       )}
@@ -69,7 +69,7 @@ const RISO = { "bg-riso-pink": "pink", "bg-riso-blue": "blue", "bg-riso-yellow":
 /** A mixtape theme's colours: core names them as the website's riso classes; here they become theme inks. */
 export function tapeInk(themeId: string, t: Theme) {
   const th = themeOf(themeId);
-  return { ...th, bg: t.c[RISO[th.bg]], fg: th.fg === "text-vinyl" ? t.c.vinyl : t.c.cream };
+  return { ...th, bg: t.c.block[RISO[th.bg]], fg: th.fg === "text-vinyl" ? t.c.vinyl : t.c.cream };
 }
 
 const styles = StyleSheet.create({

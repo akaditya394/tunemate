@@ -14,8 +14,8 @@ export const MIXTAPE_THEMES = [
   { id: "reminds_me_of_you", label: "Songs that remind me of you", emoji: "💌", bg: "bg-riso-pink", fg: "text-vinyl" },
   { id: "two_am", label: "My 2 AM playlist", emoji: "🌙", bg: "bg-riso-blue", fg: "text-cream" },
   { id: "define_me", label: "Songs that define me", emoji: "🪞", bg: "bg-riso-yellow", fg: "text-vinyl" },
-  { id: "underrated", label: "Underrated gems", emoji: "💎", bg: "bg-riso-green", fg: "text-cream" },
-  { id: "long_drive", label: "Songs for a long drive", emoji: "🛣️", bg: "bg-riso-red", fg: "text-cream" },
+  { id: "underrated", label: "Underrated gems", emoji: "💎", bg: "bg-riso-green", fg: "text-vinyl" },
+  { id: "long_drive", label: "Songs for a long drive", emoji: "🛣️", bg: "bg-riso-red", fg: "text-vinyl" },
   { id: "life_movie", label: "If my life were a movie", emoji: "🎬", bg: "bg-riso-yellow", fg: "text-vinyl" },
 ] as const;
 export type MixtapeTheme = (typeof MIXTAPE_THEMES)[number]["id"];

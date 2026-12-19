@@ -57,9 +57,8 @@ export default async function ChallengesPage() {
               <li key={c.id} className="animate-fade-up" style={{ animationDelay: `${i * 60}ms` }}>
                 <Link
                   href={`/community/challenges/${c.id}`}
-                  className={`group relative block overflow-hidden rounded-[6px] border border-ink p-5 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 ${i % 2 ? "bg-riso-blue text-cream" : "bg-riso-yellow"}`}
+                  className={`group relative block overflow-hidden rounded-card p-5 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 ${i % 2 ? "bg-riso-blue text-cream" : "bg-riso-yellow text-vinyl"}`}
                 >
-                  <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden />
                   <div className="relative flex items-start justify-between gap-3">
                     <span className="text-[13px] font-bold">{left(c.ends_at)}</span>
                     {entered.has(c.id) && <span className=" rounded-full border border-current px-2 text-[13px] font-bold">You&apos;re in ✓</span>}
@@ -104,10 +103,10 @@ export default async function ChallengesPage() {
       {past.length > 0 && (
         <section>
           <h2 className="label">Past challenges</h2>
-          <ul className="sheet divide-y-[1.5px] divide-ink/20">
+          <ul className="sheet divide-y divide-ink">
             {past.map((c) => (
               <li key={c.id}>
-                <Link href={`/community/challenges/${c.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-riso-yellow/30">
+                <Link href={`/community/challenges/${c.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-ink/[0.05]">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">{c.title}</span>
                     <span className="text-[13px] text-ink-muted">

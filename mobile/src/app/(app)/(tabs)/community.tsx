@@ -27,15 +27,15 @@ const openOnWeb = (path: string) => WebBrowser.openBrowserAsync(`${env.apiUrl}${
 export default function Community() {
   const t = useTheme();
   const q = useHub();
-  // The tiles keep the website's riso inks in both themes, like printed stickers on the page.
+  // The tiles keep the website's block colours in both themes.
   const ink: Record<HubTileId, { bg: string; fg: string }> = {
     weekly: { bg: t.c.cream, fg: t.c.vinyl },
-    mixtapes: { bg: t.c.pink, fg: t.c.vinyl },
-    today: { bg: t.c.yellow, fg: t.c.vinyl },
-    challenge: { bg: t.c.blue, fg: t.c.cream },
-    takes: { bg: t.c.red, fg: t.c.cream },
-    bins: { bg: t.c.green, fg: t.c.cream },
-    corpse: { bg: t.c.vinyl, fg: t.c.cream },
+    mixtapes: { bg: t.c.block.pink, fg: t.c.vinyl },
+    today: { bg: t.c.block.yellow, fg: t.c.vinyl },
+    challenge: { bg: t.c.block.blue, fg: t.c.cream },
+    takes: { bg: t.c.block.red, fg: t.c.vinyl },
+    bins: { bg: t.c.block.green, fg: t.c.vinyl },
+    corpse: { bg: t.night ? t.c.paperBright : t.c.vinyl, fg: t.c.cream },
   };
   return (
     <Screen
@@ -43,7 +43,6 @@ export default function Community() {
       kicker="Community"
       title={["The", "listening room"]}
       standfirst="Matching finds your people. This is where you actually swap songs with them."
-      scribble="come in, it's loud"
       right={<ProfileButton />}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
@@ -65,7 +64,7 @@ export default function Community() {
                 accessibilityRole={href ? "button" : "link"}
                 accessibilityHint={href ? undefined : "Opens on the TuneMate website"}
                 accessibilityLabel={[tile.kicker, tile.title, tile.note, tile.badge].filter(Boolean).map((x) => x!.replace(/[.!?]$/, "")).join(". ")}
-                style={({ pressed }) => [styles.tile, { backgroundColor: c.bg, borderRadius: t.radii.card, borderColor: t.night ? "rgba(255,255,255,0.14)" : t.c.ink }, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.tile, { backgroundColor: c.bg, borderRadius: t.radii.card }, pressed && styles.pressed]}
               >
                 <Text variant="label" weight={700} style={{ color: c.fg }}>
                   {tile.kicker}
@@ -75,7 +74,7 @@ export default function Community() {
                     {tile.title}
                   </Text>
                 ) : (
-                  <Text variant="headline" size={26} style={{ color: c.fg }} numberOfLines={3}>
+                  <Text variant="headline" size={30} style={{ color: c.fg }} numberOfLines={3}>
                     {tile.title}
                   </Text>
                 )}
@@ -83,8 +82,8 @@ export default function Community() {
                   {tile.note}
                 </Text>
                 {tile.badge && (
-                  <View style={[styles.badge, { backgroundColor: tile.id === "corpse" ? t.c.yellow : t.c.cream, borderColor: t.c.vinyl }]}>
-                    <Text variant="mono" weight={700} size={11} style={{ color: t.c.vinyl }}>
+                  <View style={[styles.badge, { backgroundColor: tile.id === "corpse" ? t.c.yellow : t.c.cream }]}>
+                    <Text variant="mono" weight={700} size={13} style={{ color: t.c.vinyl }}>
                       {tile.badge}
                     </Text>
                   </View>
@@ -107,8 +106,8 @@ export default function Community() {
 }
 
 const styles = StyleSheet.create({
-  tile: { padding: 18, gap: 8, borderWidth: 1 },
-  badge: { position: "absolute", right: 14, top: 14, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 },
+  tile: { padding: 20, gap: 8 },
+  badge: { position: "absolute", right: 14, top: 14, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   mod: { textAlign: "center", paddingVertical: 10 },
-  pressed: { opacity: 0.85 },
+  pressed: { transform: [{ scale: 0.98 }] },
 });

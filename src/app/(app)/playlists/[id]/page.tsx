@@ -8,7 +8,6 @@ import { CoverArt, Avatar } from "@/components/Art";
 import { PlatformBadge } from "@/components/PlatformBadge";
 import { PlaylistOwnerActions } from "./PlaylistOwnerActions";
 import type { Platform } from "@tunemate/core/music/types";
-import { ArtGlow } from "@/components/ArtGlow";
 import { ArtZoom } from "@/components/ArtZoom";
 
 interface TrackRow {
@@ -59,7 +58,6 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
       </Link>
 
       <section className="relative -mx-4 flex flex-col gap-8 overflow-hidden px-4 py-6 sm:flex-row sm:items-end md:-mx-6 md:px-6">
-        <ArtGlow url={playlist.cover_url} x="15%" y="60%" />
         <div className="group relative w-52 shrink-0 sm:w-60">
           <div className="absolute inset-y-[3%] left-[30%] aspect-square rounded-full bg-vinyl transition-transform duration-700 ease-out group-hover:translate-x-[12%] group-hover:rotate-[90deg]" aria-hidden style={{ backgroundImage: "repeating-radial-gradient(circle, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 4px)" }}>
             <div className="absolute inset-[12%] rounded-full border border-ink-soft" />
@@ -73,12 +71,12 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
             label={playlist.cover_url ? undefined : playlist.title}
             alt={`${playlist.title} cover`}
             caption={playlist.title}
-            className="relative aspect-square w-full rounded-art border border-ink text-3xl shadow-art transition-transform duration-500 ease-out group-hover:rotate-0"
+            className="relative aspect-square w-full rounded-art text-3xl shadow-art transition-transform duration-500 ease-out group-hover:rotate-0"
           />
         </div>
         <div className="relative min-w-0 space-y-3 sm:pl-10">
           <PlatformBadge platform={playlist.platform} />
-          <h1 className="headline text-[31px] sm:text-[45px]">{playlist.title}</h1>
+          <h1 className={`headline line-clamp-4 ${playlist.title.length > 48 ? "text-[25px] leading-tight sm:text-[34px]" : "text-[34px] sm:text-[48px]"}`}>{playlist.title}</h1>
           {playlist.description && <p className="line-clamp-2 text-[17px] text-ink-soft">{playlist.description}</p>}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
             {!isOwner && owner && (
@@ -103,7 +101,7 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
       </section>
 
       {embed && (
-        <section aria-label="Player" className="overflow-hidden rounded-card border border-ink bg-ink shadow-art dark:border-white/10 dark:bg-white/[0.04]">
+        <section aria-label="Player" className="overflow-hidden rounded-card bg-vinyl">
           <iframe
             src={embed}
             title={`${playlist.title} player`}
@@ -133,12 +131,11 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
             return (
               <li key={`${r.position}-${t.id}`}>
                 {i === half && tracks.length > 1 && (
-                  <div className="flex items-center gap-3 bg-paper px-5 py-2 text-[13px] font-semibold text-riso-red">
+                  <div className="flex items-center gap-3 px-5 py-3 text-[14px] font-semibold text-riso-red">
                     <span>Flip it over</span>
-                    <span className="rule-dashed flex-1 opacity-40" />
                   </div>
                 )}
-                <div className="grid grid-cols-[2.5rem_1fr_auto] items-center gap-3 border-b border-ink/10 px-5 py-2.5 transition hover:bg-riso-yellow/40 dark:hover:bg-white/[0.04] sm:grid-cols-[2.5rem_1fr_1fr_auto]">
+                <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-5 py-2.5 transition hover:bg-ink/[0.05] sm:grid-cols-[2.5rem_1fr_1fr_auto]">
                   <span className="text-[13px] font-semibold tabular-nums text-ink-muted">
                     {side}
                     {num}

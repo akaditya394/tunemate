@@ -91,7 +91,6 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
             <p className="mt-2 text-[17px] text-ink-soft">
               Say hi to {otherName}, or open with a song. Paste a YouTube or Spotify link and it becomes a playable card.
             </p>
-            <p className="mt-3 text-xl text-riso-blue">pro tip: lead with a deep cut</p>
           </div>
         )}
         {messages.map((m, i) => {
@@ -105,10 +104,8 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
           return (
             <div key={m.id} className={showTime ? "" : joinsPrev ? "mt-1" : "mt-4"}>
               {showTime && (
-                <div className="my-6 flex items-center gap-3 text-[13px] text-ink-muted first:mt-2">
-                  <span className="rule-dashed flex-1 opacity-30" />
+                <div className="my-5 text-center text-[13px] text-ink-muted first:mt-2">
                   <LocalTime iso={m.created_at} options={{ month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }} />
-                  <span className="rule-dashed flex-1 opacity-30" />
                 </div>
               )}
               <div className={`flex animate-fade-up ${mine ? "justify-end" : "justify-start"}`} style={{ animationDuration: "0.35s" }} aria-busy={m.id.startsWith(PENDING) || undefined}>
@@ -116,10 +113,10 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
                   {/* A message that is only a song link shows just the song card. */}
                   {!(m.preview && m.body.trim() === m.preview.url) && (
                     <div
-                      className={`rounded-[18px] border px-3.5 py-2 text-[15px] leading-relaxed ${
+                      className={`rounded-[20px] px-4 py-2 text-[15px] leading-relaxed ${
                         mine
-                          ? `border-ink bg-ink text-paper-light ${joinsNext ? "" : "rounded-br-[4px]"}`
-                          : `border-ink bg-paper-light text-ink dark:border-white/[0.08] dark:bg-white/[0.06] ${joinsNext ? "" : "rounded-bl-[4px]"}`
+                          ? `bg-riso-red text-vinyl ${joinsNext ? "" : "rounded-br-[6px]"}`
+                          : `bg-ink/10 text-ink ${joinsNext ? "" : "rounded-bl-[6px]"}`
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words">
@@ -140,7 +137,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
       <Icebreakers otherId={otherId} otherName={otherName} variant="chat" defaultOpen={messages.length === 0} onSent={add} />
       <form onSubmit={submit} className="pt-3">
         {error && <p className="note-err mb-2">{error}</p>}
-        <div className="flex items-end gap-2 rounded-[24px] border border-ink bg-paper-light p-1.5 pl-2 transition-colors duration-200 focus-within:border-ink-muted focus-within:shadow-[0_0_0_3px_rgb(var(--riso-yellow)/0.55)] dark:border-white/10 dark:bg-white/[0.04] dark:focus-within:border-white/25">
+        <div className="flex items-end gap-2 rounded-[24px] border border-ink bg-paper-light p-1.5 pl-2 transition-colors duration-200 focus-within:border-ink-muted">
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -156,7 +153,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
             aria-label="Message"
             className="max-h-32 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-ink outline-none placeholder:text-ink-faint"
           />
-          <button type="submit" disabled={!draft.trim()} className="btn-primary h-10 w-10 shrink-0 rounded-full p-0 active:rotate-12" aria-label="Send" data-tip="Send">
+          <button type="submit" disabled={!draft.trim()} className="btn-primary h-11 w-11 shrink-0 p-0" aria-label="Send" data-tip="Send">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
               <path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" />
             </svg>

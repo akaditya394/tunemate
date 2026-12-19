@@ -9,6 +9,7 @@ import { Avatar } from "@/ui/Avatar";
 import { Art, Back } from "@/ui/Bits";
 import { Button } from "@/ui/Button";
 import { ConnectAction } from "@/ui/ConnectAction";
+import { DialStrip } from "@/ui/DialStrip";
 import { Glass } from "@/ui/Glass";
 import { SectionLabel } from "@/ui/Row";
 import { Safety } from "@/ui/Safety";
@@ -17,13 +18,13 @@ import { Empty, ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 
-function Chips({ items }: { items: string[] }) {
+function Chips({ items, caps }: { items: string[]; caps?: boolean }) {
   const t = useTheme();
   return (
     <View style={styles.chips}>
       {items.map((x) => (
-        <View key={x} style={[styles.chip, { borderColor: t.night ? "rgba(255,255,255,0.2)" : t.c.ink }]}>
-          <Text variant="small" weight={500}>
+        <View key={x} style={[styles.chip, { backgroundColor: t.c.wash }]}>
+          <Text variant="small" weight={500} style={caps && styles.caps}>
             {x}
           </Text>
         </View>
@@ -69,9 +70,11 @@ export default function MemberScreen() {
             {p.display_name}
           </Text>
           {m!.dna && (
-            <Text variant="label" tone="ink">
-              {m!.dna.personality.emoji} {m!.dna.personality.name}
-            </Text>
+            <View style={[styles.persona, { backgroundColor: t.c.yellow }]}>
+              <Text variant="label" tone="dark">
+                {m!.dna.personality.name}
+              </Text>
+            </View>
           )}
         </View>
       </View>
@@ -99,7 +102,7 @@ export default function MemberScreen() {
             <View style={styles.list}>
               {d.reasons.map((r) => (
                 <Text key={r} variant="small">
-                  ● {r}
+                  {r}
                 </Text>
               ))}
             </View>
@@ -128,7 +131,12 @@ export default function MemberScreen() {
           <SectionLabel>Favourite artists</SectionLabel>
           <Chips items={m!.dna.topArtists.map((a) => a.name)} />
           <SectionLabel>Genres</SectionLabel>
-          {m!.dna.topFamilies.length ? <Chips items={m!.dna.topFamilies.map((f) => `${f.name} · ${Math.round(f.share * 100)}%`)} /> : <Text variant="small" tone="muted">No genre tags yet.</Text>}
+          {m!.dna.topFamilies.length ? <Chips caps items={m!.dna.topFamilies.map((f) => `${f.name} · ${Math.round(f.share * 100)}%`)} /> : <Text variant="small" tone="muted">No genre tags yet.</Text>}
+          <Glass style={[styles.card, styles.dials]}>
+            <DialStrip label="Diversity" value={m!.dna.scores.diversity} />
+            <DialStrip label="Exploration" value={m!.dna.scores.exploration} />
+            <DialStrip label="Nostalgia" value={m!.dna.scores.nostalgia} />
+          </Glass>
           {m!.dna.favouriteTracks.length > 0 && (
             <>
               <SectionLabel>{m!.dna.favouritesAreRepeats ? "On repeat" : "From their crate"}</SectionLabel>
@@ -159,7 +167,7 @@ export default function MemberScreen() {
         <Pressable disabled={!m!.todaySong.url} onPress={() => m!.todaySong?.url && Linking.openURL(m!.todaySong.url)} accessibilityRole={m!.todaySong.url ? "link" : undefined}>
           <View style={[styles.card, styles.sotd, { backgroundColor: t.c.yellow, borderRadius: t.radii.card }]}>
             <Text variant="label" weight={700} style={{ color: t.c.vinyl }}>
-              ☀️ Their song of the day
+              Their song of the day
             </Text>
             <View style={styles.song}>
               <Art url={m!.todaySong.art_url} size={52} />
@@ -182,7 +190,7 @@ export default function MemberScreen() {
       )}
 
       <SectionLabel>Mixtape shelf</SectionLabel>
-      {m!.canSendTape && <Button kind="ghost" label="📼 Make them a tape" onPress={() => router.push({ pathname: "/mixtapes/new", params: { to: p.id } })} />}
+      {m!.canSendTape && <Button kind="ghost" label="Make them a tape" onPress={() => router.push({ pathname: "/mixtapes/new", params: { to: p.id } })} />}
       {m!.tapes.length ? (
         m!.tapes.map((tape) => (
           <Pressable key={tape.id} accessibilityRole="button" accessibilityLabel={`${tape.title}, from ${tape.creatorName}, ${tape.trackCount} tracks`} onPress={() => router.push({ pathname: "/mixtapes/[id]", params: { id: tape.id } })}>
@@ -201,7 +209,7 @@ export default function MemberScreen() {
         ))
       ) : (
         <Text variant="hand" tone="muted">
-          no tapes on the shelf yet.
+          No tapes on the shelf yet.
         </Text>
       )}
 
@@ -222,7 +230,7 @@ export default function MemberScreen() {
         ))
       ) : (
         <Text variant="hand" tone="muted">
-          keeping their records private.
+          Keeping their records private.
         </Text>
       )}
     </Screen>
@@ -235,10 +243,13 @@ const styles = StyleSheet.create({
   hero: { flexDirection: "row", alignItems: "center", gap: 16 },
   card: { padding: 18, gap: 12 },
   scoreRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+  dials: { gap: 18 },
   list: { gap: 4 },
   song: { flexDirection: "row", alignItems: "center", gap: 12 },
+  caps: { textTransform: "capitalize" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  chip: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7 },
+  persona: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginTop: 4 },
   sotd: { gap: 10 },
   rowCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
 });

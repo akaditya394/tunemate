@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Path } from "react-native-svg";
 import { MESSAGE_MAX, checkMessage, type Chat, type ChatMessage } from "@tunemate/core/api/people";
 import { ago } from "@tunemate/core/format";
 import { ApiError } from "@/api/client";
@@ -58,18 +59,18 @@ function Linkified({ text }: { text: string }) {
   );
 }
 
-function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
+function Bubble({ m, mine, time }: { m: ChatMessage; mine: boolean; time: boolean }) {
   const t = useTheme();
   const p = m.preview;
   const sending = m.id.startsWith(PENDING);
   return (
     <View style={[styles.bubbleWrap, mine ? styles.right : styles.left, sending && styles.sending]} accessibilityState={{ busy: sending }}>
-      <View style={[styles.bubble, { borderRadius: t.radii.card + 6 }, mine ? { backgroundColor: t.c.red } : surface("raised", t)]}>
-        <Text tone={mine ? "cream" : "ink"} selectable>
+      <View style={[styles.bubble, { borderRadius: 20 }, mine ? { backgroundColor: t.c.block.red, borderBottomRightRadius: 6 } : { backgroundColor: t.c.wash, borderBottomLeftRadius: 6 }]}>
+        <Text tone={mine ? "dark" : "ink"} selectable>
           <Linkified text={m.body} />
         </Text>
         {p && (
-          <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={[styles.preview, { backgroundColor: "rgba(0,0,0,0.25)", borderRadius: t.radii.control }]}>
+          <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={[styles.preview, { backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 14 }]}>
             {p.imageUrl ? <Image source={{ uri: p.imageUrl }} style={[styles.previewArt, { borderRadius: t.radii.art }]} contentFit="cover" /> : null}
             <View style={styles.flex}>
               <Text variant="small" weight={600} tone="cream" numberOfLines={2}>
@@ -87,9 +88,11 @@ function Bubble({ m, mine }: { m: ChatMessage; mine: boolean }) {
           </Pressable>
         )}
       </View>
-      <Text variant="label" size={13} tone="faint" style={mine ? styles.timeRight : undefined}>
-        {sending ? "Sending…" : ago(m.created_at)}
-      </Text>
+      {(sending || time) && (
+        <Text variant="label" size={13} tone="muted" style={mine ? styles.timeRight : undefined}>
+          {sending ? "Sending…" : ago(m.created_at)}
+        </Text>
+      )}
     </View>
   );
 }
@@ -101,7 +104,7 @@ function Icebreakers({ otherId, otherName, open, onClose, onSent }: { otherId: s
   const questions = q.data?.ok ? q.data.questions : [];
   return (
     <Sheet open={open} onClose={onClose}>
-      <Text variant="kicker">💬 Icebreakers</Text>
+      <Text variant="kicker">Icebreakers</Text>
       <Text variant="small" tone="soft">
         Questions from what you and {otherName} share. Tap one to send it.
       </Text>
@@ -222,7 +225,8 @@ export default function ChatScreen() {
           data={rows}
           inverted
           keyExtractor={(m) => m.id}
-          renderItem={({ item }) => <Bubble m={item} mine={item.sender_id === chat!.me} />}
+          // The time shows once for messages sent around the same moment, under the newest of them.
+          renderItem={({ item, index }) => <Bubble m={item} mine={item.sender_id === chat!.me} time={!index || ago(rows[index - 1].created_at) !== ago(item.created_at)} />}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
           ListFooterComponent={
@@ -244,7 +248,10 @@ export default function ChatScreen() {
           )}
           <View style={styles.inputRow}>
             <Pressable accessibilityRole="button" accessibilityLabel="Icebreakers" onPress={() => setIce(true)} style={[styles.iceBtn, surface("raised", t)]}>
-              <Text>💬</Text>
+              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={t.c.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <Path d="M4 5h16v11H10l-5 4v-4H4z" />
+                <Path d="M12 8v5M9.5 10.5h5" />
+              </Svg>
             </Pressable>
             <TextInput
               value={draft}
@@ -257,7 +264,18 @@ export default function ChatScreen() {
               accessibilityLabel="Message"
               style={[styles.input, surface("panel", t), { color: t.c.ink, fontFamily: font(), borderRadius: t.radii.card + 6 }]}
             />
-            <Button label="Send" disabled={!draft.trim() || !chat} onPress={submit} style={styles.send} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Send"
+              accessibilityState={{ disabled: !draft.trim() }}
+              disabled={!draft.trim()}
+              onPress={submit}
+              style={({ pressed }) => [styles.iceBtn, { backgroundColor: t.c.red, opacity: draft.trim() ? 1 : 0.45 }, pressed && styles.pressed]}
+            >
+              <Svg width={20} height={20} viewBox="0 0 24 24">
+                <Path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" fill={t.c.vinyl} />
+              </Svg>
+            </Pressable>
           </View>
         </View>
       )}
@@ -288,6 +306,6 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   iceBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   input: { flex: 1, minHeight: 44, maxHeight: 140, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 15 },
-  send: { minHeight: 44, paddingHorizontal: 14 },
+  pressed: { transform: [{ scale: 0.94 }] },
   ice: { paddingVertical: 10, gap: 3 },
 });

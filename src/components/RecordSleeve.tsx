@@ -26,7 +26,7 @@ export function RecordSleeve({
     <Link href={href} className="group block">
       <div className="relative mr-[14%]">
         <div
-          className="absolute inset-y-[4%] left-[12%] aspect-square rounded-full bg-vinyl transition-transform duration-700 ease-out group-hover:translate-x-[30%] group-hover:rotate-[160deg]"
+          className="absolute inset-y-[4%] left-[22%] aspect-square rounded-full bg-vinyl ring-1 ring-ink/15 transition-transform duration-500 ease-out group-hover:translate-x-[6%] group-hover:rotate-[120deg]"
           aria-hidden
         >
           <div className="absolute inset-[10%] rounded-full border border-ink-soft" />
@@ -36,15 +36,15 @@ export function RecordSleeve({
           </div>
           <div className="absolute inset-[47%] rounded-full bg-paper" />
         </div>
-        <div className="relative border border-ink bg-paper-light transition-transform duration-500 ease-out group-hover:-rotate-1">
+        <div className="relative overflow-hidden rounded-art bg-paper-light">
           <CoverArt url={coverUrl} seed={id} label={coverUrl ? undefined : title} className="aspect-square w-full text-2xl" />
           {hidden && (
-            <span className="absolute left-2 top-2  border border-ink bg-riso-yellow px-1.5 py-0.5 text-[13px] font-semibold">
+            <span className="absolute left-2 top-2 rounded-full bg-riso-yellow px-2.5 py-0.5 text-[13px] font-semibold text-vinyl">
               Hidden
             </span>
           )}
           {excluded && (
-            <span className="absolute bottom-2 right-2  border border-ink bg-paper px-1.5 py-0.5 text-[13px] font-semibold">
+            <span className="absolute bottom-2 right-2 rounded-full bg-paper px-2.5 py-0.5 text-[13px] font-semibold">
               Not analysed
             </span>
           )}

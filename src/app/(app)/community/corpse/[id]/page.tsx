@@ -14,7 +14,6 @@ import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CommunityTabs } from "../../CommunityTabs";
 import { ClaimTurnButton, ShareCorpseButton, TurnForm } from "./CorpseClient";
 import { ArtMosaic } from "@/components/ArtMosaic";
-import { ArtGlow } from "@/components/ArtGlow";
 
 export const metadata = { title: "Exquisite Corpse" };
 
@@ -75,7 +74,6 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
         <Progress taken={game.turns_taken} status={game.status} />
         {/* The reveal: the finished sleeve, then the chain unfolding as a timeline */}
         <section className="relative grid items-center gap-8 overflow-hidden rounded-card border border-ink p-5 sm:p-8 md:grid-cols-[auto_1fr]">
-          <ArtGlow url={list.find((t) => t.art_url)?.art_url} x="20%" y="50%" />
           <div className="relative mx-auto w-56 sm:w-64">
             <ArtMosaic items={list.map((t) => ({ url: t.art_url, seed: t.title + t.artist }))} className="rounded-art shadow-art" />
             <span className="absolute -right-4 -top-4 animate-zoom-in rounded-full border-2 border-riso-green bg-paper px-3 py-1.5 text-lg text-riso-green shadow-lift">

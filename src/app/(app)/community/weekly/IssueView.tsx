@@ -7,7 +7,6 @@ import { binCategory, capitalise } from "@tunemate/core/bins/classify";
 import { Byline, PlayLink, SongRow } from "@/components/community/SongCard";
 import type { SongSnap } from "@tunemate/core/community/shared";
 import { ShareIssueButton } from "./ShareIssueButton";
-import { ArtGlow } from "@/components/ArtGlow";
 import { ArtZoom } from "@/components/ArtZoom";
 
 type Snap = Record<string, unknown>;
@@ -82,7 +81,6 @@ export function IssueView({
           {/* Cover story */}
           {sotw && (
             <section className="relative overflow-hidden border-b border-ink p-5 sm:p-8">
-              <ArtGlow url={(s(sotw).song as SongSnap).art_url} x="15%" y="60%" />
               <Kicker className="relative text-riso-red">Cover story · Song of the week</Kicker>
               <div className="relative mt-4 flex flex-col gap-5 sm:flex-row">
                 <div className="relative shrink-0 self-start">
@@ -117,11 +115,11 @@ export function IssueView({
 
           {/* Most divisive take */}
           {take && (
-            <section className="halftone relative border-b border-ink bg-riso-red p-5 text-cream sm:p-8">
+            <section className="relative border-b border-ink bg-riso-red p-5 text-vinyl sm:p-8">
               <Kicker>Most divisive take</Kicker>
               <p className="mt-3 text-[26px] leading-tight sm:text-[32px]">&ldquo;{s(take).body as string}&rdquo;</p>
               <div className="mt-5">
-                <div className="flex h-5 overflow-hidden rounded-art border border-vinyl bg-cream">
+                <div className="flex h-5 overflow-hidden rounded-full bg-cream">
                   <div className="h-full bg-riso-yellow" style={{ width: `${agreePercent(Number(s(take).agree), Number(s(take).disagree))}%` }} />
                   <div className="h-full flex-1 bg-vinyl" />
                 </div>
@@ -131,7 +129,7 @@ export function IssueView({
                   <span>{100 - agreePercent(Number(s(take).agree), Number(s(take).disagree))}% disagree</span>
                 </div>
               </div>
-              <div className="mt-4 flex items-center justify-between gap-3 [&_a]:text-cream [&_span]:text-cream">
+              <div className="mt-4 flex items-center justify-between gap-3 [&_a]:text-vinyl [&_span]:text-vinyl">
                 {who(take) && <Byline author={who(take)!} />}
                 <Link href={`/community/takes/${take.target_id}`} className="text-[13px] font-bold underline decoration-2 underline-offset-4">
                   Join the fight →

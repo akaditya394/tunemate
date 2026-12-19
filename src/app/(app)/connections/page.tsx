@@ -27,7 +27,7 @@ export default async function ConnectionsPage() {
           <h2 className="label">Knocking on your door · {incoming.length}</h2>
           <ul className="space-y-3">
             {incoming.map((c) => (
-              <li key={c.connectionId} className="sheet flex items-center gap-3 border-riso-red p-3 shadow-[4px_4px_0_#e5432d]">
+              <li key={c.connectionId} className="sheet flex items-center gap-3 p-4 ring-2 ring-riso-red">
                 <Link href={`/u/${c.other.id}`}>
                   <Avatar url={c.other.avatar_url} name={c.other.display_name} seed={c.other.id} className="h-12 w-12" />
                 </Link>
@@ -50,12 +50,12 @@ export default async function ConnectionsPage() {
       <section>
         <h2 className="label">Conversations</h2>
         {chats.length ? (
-          <ul className="sheet divide-y-[1.5px] divide-ink overflow-hidden">
+          <ul className="sheet divide-y divide-ink overflow-hidden">
             {chats.map((c) => {
               const last = c.last;
               return (
                 <li key={c.connectionId}>
-                  <Link href={`/chat/${c.connectionId}`} className="group flex items-center gap-3 p-4 transition hover:bg-riso-yellow/40">
+                  <Link href={`/chat/${c.connectionId}`} className="group flex items-center gap-3 p-4 transition hover:bg-ink/[0.05]">
                     <Avatar url={c.other.avatar_url} name={c.other.display_name} seed={c.other.id} className="h-12 w-12" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
@@ -66,12 +66,12 @@ export default async function ConnectionsPage() {
                         {last ? (
                           `${last.mine ? "You: " : ""}${last.body}`
                         ) : (
-                          <span className="">Nothing yet. Break the silence with a banger.</span>
+                          "Nothing yet. Break the silence with a banger."
                         )}
                       </div>
                     </div>
                     {c.score !== null && (
-                      <span className="shrink-0  rounded-full border border-riso-red px-2 py-0.5 text-[13px] font-bold text-riso-red">
+                      <span className="shrink-0 text-[15px] font-bold tabular-nums text-riso-red">
                         {c.score}%
                       </span>
                     )}
@@ -97,7 +97,7 @@ export default async function ConnectionsPage() {
           <ul className="flex flex-wrap gap-2">
             {outgoing.map((c) => (
               <li key={c.connectionId}>
-                <Link href={`/u/${c.other.id}`} className="chip gap-2 py-1 pl-1 pr-3 text-[13px] hover:bg-riso-yellow">
+                <Link href={`/u/${c.other.id}`} className="chip gap-2 py-1 pl-1 pr-3 text-[13px] hover:bg-ink/20">
                   <Avatar url={c.other.avatar_url} name={c.other.display_name} seed={c.other.id} className="h-6 w-6 text-[13px]" />
                   {c.other.display_name}
                 </Link>

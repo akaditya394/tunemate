@@ -70,7 +70,7 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
                     </button>
                   </>
                 )}
-                {s === "interested" && <span className="text-lg font-bold text-riso-blue">interest sent ✓</span>}
+                {s === "interested" && <span className="text-[15px] font-semibold text-ink-muted">Interest sent ✓</span>}
                 {s === "mutual" && (
                   <Link href="/connections" className="btn-ink btn-sm">
                     It&apos;s mutual! Say hi →

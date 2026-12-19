@@ -38,11 +38,10 @@ export function TakeComposer() {
           router.refresh();
         });
       }}
-      className="relative overflow-hidden rounded-[6px] border border-ink bg-riso-red p-4 text-cream"
+      className="relative overflow-hidden rounded-card bg-riso-red p-4 text-vinyl"
     >
-      <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden />
       <label htmlFor="take" className="relative text-[13px] font-bold">
-        Say the quiet part loud 🌶
+        Say the quiet part loud
       </label>
       <textarea
         id="take"
@@ -51,11 +50,11 @@ export function TakeComposer() {
         maxLength={280}
         rows={2}
         placeholder={`e.g. ${PROMPTS[hint]}`}
-        className="relative mt-2 w-full resize-none rounded-2xl border border-ink bg-cream px-3 py-2.5 text-[19px] text-vinyl placeholder:text-vinyl/40 focus:outline-none focus:ring-2 focus:ring-riso-yellow"
+        className="relative mt-2 w-full resize-none rounded-2xl bg-cream px-4 py-2.5 text-[19px] text-vinyl placeholder:text-vinyl/60 focus:outline-none focus:ring-2 focus:ring-riso-yellow"
       />
       <div className="relative mt-2 flex items-center justify-between gap-3">
         <span className="text-[13px]">{body.length}/280 · music opinions only, be kind to people</span>
-        <button type="submit" disabled={pending || body.trim().length < 8} className="btn-sm rounded-2xl border border-ink bg-cream px-3 py-1.5 text-[13px] font-bold text-vinyl transition duration-200 hover:-translate-y-px disabled:opacity-50">
+        <button type="submit" disabled={pending || body.trim().length < 8} className="btn btn-sm shrink-0 whitespace-nowrap bg-vinyl text-cream hover:bg-vinyl/85">
           {pending ? "Posting…" : "Post take"}
         </button>
       </div>

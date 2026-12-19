@@ -1,166 +1,130 @@
 import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { Avatar } from "@/components/Art";
 import { ArtMosaic } from "@/components/ArtMosaic";
-import { ArtGlow } from "@/components/ArtGlow";
 import { SectionHead } from "@/components/SectionHead";
 import { DnaSection } from "./DnaSection";
-import { Donut, sliceColor } from "./Charts";
 
-const STRIPES = "repeating-linear-gradient(-45deg, rgb(var(--riso-red)) 0 6px, rgb(var(--riso-red-dark)) 6px 8px)";
+// Order keeps neighbours in the stacked bar far apart in hue and lightness. The last one is "Other".
+const SLICES = ["--riso-red", "--riso-yellow", "--riso-blue", "--riso-pink", "--riso-green", "--ink-faint"];
+const slice = (name: string, i: number) => `rgb(var(${SLICES[name === "Other" ? 5 : i]}))`;
+const pct = (share: number) => Math.round(share * 100);
 
-/** The listening report: a cover, then numbered sections. Presentational; the page loads the data. */
+/** Your taste, top to bottom. Presentational; the page loads the data. */
 export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable?: boolean }) {
   const topArtist = p.topArtists[0];
   const maxDecade = Math.max(...p.decadeSpread.map((d) => d.share), 0.01);
   const families = p.topFamilies.slice(0, 5);
-  const otherFamilies = Math.max(0, 1 - families.reduce((s, f) => s + f.share, 0));
+  const other = Math.max(0, 1 - families.reduce((s, f) => s + f.share, 0));
+  const mix = [...families, ...(families.length && other > 0.01 ? [{ name: "Other", share: other }] : [])];
   const cover = [
     ...p.topArtists.filter((a) => a.imageUrl).map((a) => ({ url: a.imageUrl, seed: a.key, alt: a.name })),
     ...(p.repeatTracks.length ? p.repeatTracks : Object.entries(p.tracks ?? {}).map(([key, t]) => ({ key, ...t })))
       .filter((t) => t.art)
       .map((t) => ({ url: t.art, seed: t.key, alt: `${t.name} by ${t.artist}` })),
   ];
-  const updated = new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" });
-  let no = 0;
-  const next = () => String(++no).padStart(2, "0");
 
   return (
-    <div className="space-y-14">
-      {/* Report cover */}
-      <header className="relative grid gap-8 overflow-hidden border-b border-ink pb-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-end">
-        <ArtGlow url={cover[0]?.url} x="85%" y="30%" />
+    <div className="space-y-12">
+      <header className="relative grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-end">
         <div className="relative min-w-0">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <p className="kicker">Liner notes</p>
-            <span className="eyebrow">A listening report · {updated}</span>
-          </div>
-          <h1 className="headline mt-3 text-[38px] leading-none sm:text-[59px]">
-            Your taste,
-            <br />
-            <span className="text-riso-red">unwrapped</span>
+          <h1 className="headline text-[44px] leading-[0.95] sm:text-[64px]">
+            Your taste, <span className="text-riso-red">unwrapped</span>
           </h1>
           <p className="mt-4 max-w-md text-lg leading-snug text-ink-soft">Everything your playlists say about you, whether you like it or not.</p>
-          <dl className="mt-7 grid max-w-md grid-cols-3 divide-x-[1.5px] divide-ink border-y border-ink">
+          <dl className="mt-6 flex gap-8">
             {(
               [
-                ["Playlists", p.playlistCount],
                 ["Songs", p.trackCount],
                 ["Artists", p.artistCount],
+                ["Playlists", p.playlistCount],
               ] as const
             ).map(([label, value]) => (
-              <div key={label} className="px-3 py-3 first:pl-0">
-                <dd className="headline text-[27px] leading-none tabular-nums sm:text-5xl">{value}</dd>
-                <dt className="eyebrow mt-1">{label}</dt>
+              <div key={label} className="flex flex-col-reverse">
+                <dt className="mt-1 text-[14px] text-ink-muted">{label}</dt>
+                <dd className="headline text-[32px] leading-none tabular-nums sm:text-[40px]">{value}</dd>
               </div>
             ))}
           </dl>
         </div>
-        {cover.length >= 4 && (
-          <div className="relative mx-auto w-full max-w-[340px] lg:mr-0">
-            <ArtMosaic items={cover} className="rounded-art shadow-art" />
-            <p className="mt-2 text-right text-lg text-riso-blue">the sound of you, roughly</p>
-          </div>
-        )}
+        {cover.length >= 4 && <ArtMosaic items={cover} className="relative w-full max-w-[340px] rounded-card lg:ml-auto" />}
       </header>
 
-      {p.version === 2 && <DnaSection p={p} shareable={shareable} no={next()} />}
+      <DnaSection p={p} shareable={shareable} />
 
-      {/* Vibe poster: a printed insert */}
-      <section aria-label="Your vibe" className="relative overflow-hidden rounded-card border border-ink bg-riso-blue text-paper-light">
-        <div className="halftone absolute inset-0 opacity-30" aria-hidden />
-        <div className="relative p-6 sm:p-10">
-          <p className="text-[13px] font-semibold text-riso-yellow">{next()} · Your vibe, as diagnosed</p>
-          <h2 className="headline mt-3 text-[39px] text-riso-yellow sm:text-[64px]">
-            <span aria-hidden className="mr-2 inline-block ">
-              {p.vibe.emoji}
-            </span>
-            {p.vibe.label}
-          </h2>
-          <p className="mt-3 max-w-lg text-xl leading-snug">{p.vibe.description}</p>
-          {p.vibe.tags.length > 0 && (
-            <div className="mt-5 flex flex-wrap gap-2">
-              {p.vibe.tags.map((t, i) => (
-                <span
-                  key={t}
-                  className="border border-ink bg-paper-light px-2.5 py-1 text-[13px] font-semibold text-ink"
-                  style={{ transform: `rotate(${[-3, 2, -1, 3, -2][i % 5]}deg)` }}
-                >
-                  {t}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
+      <section aria-labelledby="vibe-heading" className="rounded-card bg-riso-blue p-6 text-cream sm:p-10">
+        <p className="text-[14px] font-semibold text-cream/80">Your vibe</p>
+        <h2 id="vibe-heading" className="headline mt-2 text-[40px] leading-[0.95] text-riso-yellow sm:text-[64px]">
+          {p.vibe.label}
+        </h2>
+        <p className="mt-4 max-w-lg text-xl leading-snug">{p.vibe.description}</p>
+        {p.vibe.tags.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2">
+            {p.vibe.tags.map((t) => (
+              <li key={t} className="rounded-full bg-cream/15 px-3.5 py-1.5 text-[14px] font-semibold">
+                {t}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <div className="grid gap-12 lg:grid-cols-2">
-        {/* Heavy rotation */}
         <section className="min-w-0" aria-labelledby="rotation-heading">
-          <SectionHead no={next()} id="rotation-heading" title="Heavy rotation" caption="By songs in your playlists" />
+          <SectionHead id="rotation-heading" title="Heavy rotation" caption="By songs in your playlists" />
           {topArtist && (
-            <div className="relative mt-6 flex items-center gap-5">
-              <Avatar url={topArtist.imageUrl} name={topArtist.name} seed={topArtist.key} className="h-24 w-24 text-2xl shadow-art sm:h-28 sm:w-28" />
+            <div className="mt-5 flex items-center gap-5">
+              <Avatar url={topArtist.imageUrl} name={topArtist.name} seed={topArtist.key} className="h-24 w-24 text-2xl" />
               <div className="min-w-0">
-                <div className="kicker">No. 1 on repeat</div>
-                <div className="headline mt-1 break-words text-[24px] leading-none sm:text-[31px]">{topArtist.name}</div>
-                <div className="text-ink-soft">{Math.round(topArtist.count)} songs across your playlists</div>
+                <p className="headline break-words text-[32px] leading-none sm:text-[36px]">{topArtist.name}</p>
+                <p className="mt-2 text-ink-soft">{Math.round(topArtist.count)} songs across your playlists</p>
               </div>
-              <span className="absolute -top-3 right-0  text-xl font-bold text-riso-blue">obsessed much?</span>
             </div>
           )}
-          <ol className="mt-5">
+          <ol className="mt-5" start={2}>
             {p.topArtists.slice(1, 8).map((a, i) => (
-              <li key={a.key} className="flex items-center gap-3 border-b border-ink/15 py-2 transition-colors duration-200 hover:bg-ink/[0.03]">
-                <span className="w-6 text-[13px] font-semibold tabular-nums text-ink-muted">{String(i + 2).padStart(2, "0")}</span>
-                <Avatar url={a.imageUrl} name={a.name} seed={a.key} className="h-9 w-9 text-[13px]" />
-                <span className="truncate font-semibold">{a.name}</span>
-                <span className="rule-dashed mx-1 flex-1 opacity-30" aria-hidden />
-                <span className="text-[13px] tabular-nums text-ink-muted">{Math.round(a.count)}</span>
+              <li key={a.key} className="flex items-center gap-3.5 py-2">
+                <span className="w-5 text-[14px] tabular-nums text-ink-muted">{i + 2}</span>
+                <Avatar url={a.imageUrl} name={a.name} seed={a.key} className="h-10 w-10 text-[13px]" />
+                <span className="min-w-0 flex-1 truncate font-semibold">{a.name}</span>
+                <span className="text-[14px] tabular-nums text-ink-muted">{Math.round(a.count)}</span>
               </li>
             ))}
           </ol>
         </section>
 
-        {/* Genres */}
         <section className="min-w-0" aria-labelledby="genre-heading">
-          <SectionHead no={next()} id="genre-heading" title="Genre breakdown" caption="Families, then the tags inside them" />
-          {families.length ? (
-            <div className="mt-6 flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-              <Donut
-                slices={[...families, ...(otherFamilies > 0.01 ? [{ name: "other", share: otherFamilies }] : [])].map((f) => ({ label: f.name, share: f.share }))}
-                label={
-                  <div>
-                    <p className="headline text-3xl leading-none">{Math.round(families[0].share * 100)}%</p>
-                    <p className="eyebrow mt-1 max-w-[90px] capitalize">{families[0].name}</p>
-                  </div>
-                }
-              />
-              <ul className="w-full min-w-0 space-y-1.5">
-                {families.map((f, i) => (
-                  <li key={f.name} className="flex items-center gap-2.5">
-                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: sliceColor(i) }} aria-hidden />
+          <SectionHead id="genre-heading" title="Genres" caption="Families first, then the tags inside them" />
+          {mix.length > 0 && (
+            <>
+              <div className="mt-5 flex h-12 gap-[3px]" role="img" aria-label={mix.map((f) => `${f.name} ${pct(f.share)}%`).join(", ")}>
+                {mix.map((f, i) => (
+                  <span
+                    key={f.name}
+                    className="min-w-[4px] origin-left animate-grow-x rounded-[5px] first:rounded-l-2xl last:rounded-r-2xl"
+                    style={{ flexGrow: f.share, flexBasis: 0, background: slice(f.name, i), animationDelay: `${i * 40}ms` }}
+                  />
+                ))}
+              </div>
+              <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
+                {mix.map((f, i) => (
+                  <li key={f.name} className="flex min-w-0 items-center gap-2.5">
+                    <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: slice(f.name, i) }} aria-hidden />
                     <span className="truncate font-semibold capitalize">{f.name}</span>
-                    <span className="rule-dashed mx-1 flex-1 opacity-30" aria-hidden />
-                    <span className="text-[13px] tabular-nums text-ink-muted">{Math.round(f.share * 100)}%</span>
+                    <span className="ml-auto text-[14px] tabular-nums text-ink-muted">{pct(f.share)}%</span>
                   </li>
                 ))}
               </ul>
-            </div>
-          ) : null}
+            </>
+          )}
           {p.topGenres.length ? (
-            <ul className="mt-7 space-y-3.5">
-              {p.topGenres.map((g, i) => (
-                <li key={g.name}>
-                  <div className="mb-1 flex items-baseline justify-between">
-                    <span className="text-[15px] font-semibold capitalize">{g.name}</span>
-                    <span className="text-[13px] tabular-nums text-ink-muted">{Math.round(g.share * 100)}%</span>
-                  </div>
-                  <div className="h-3 overflow-hidden rounded-full bg-ink/[0.07]">
-                    <div
-                      className="h-full origin-left animate-grow-x rounded-full"
-                      style={{ width: `${Math.max(g.share * 100, 3)}%`, background: STRIPES, animationDelay: `${200 + i * 70}ms` }}
-                    />
-                  </div>
+            <ul className="mt-7 space-y-3">
+              {p.topGenres.map((g) => (
+                <li key={g.name} className="grid grid-cols-[8.5rem_1fr_2.5rem] items-center gap-3 text-[15px]">
+                  <span className="truncate capitalize">{g.name}</span>
+                  <span className="h-1.5 overflow-hidden rounded-full bg-ink/10" aria-hidden>
+                    <span className="block h-full origin-left animate-grow-x rounded-full bg-ink" style={{ width: `${Math.max(g.share * 100, 2)}%` }} />
+                  </span>
+                  <span className="text-right text-[14px] tabular-nums text-ink-muted">{pct(g.share)}%</span>
                 </li>
               ))}
             </ul>
@@ -170,23 +134,20 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
         </section>
       </div>
 
-      {/* Eras, drawn as crate dividers */}
       <section aria-labelledby="eras-heading">
-        <SectionHead no={next()} id="eras-heading" title="Your eras" caption="Share of your dated songs by release decade" />
+        <SectionHead id="eras-heading" title="Eras" caption="Share of your dated songs by release decade" />
         {p.decadeSpread.length ? (
-          <div className="mt-8 flex h-60 items-end gap-2 sm:gap-4" role="img" aria-label={p.decadeSpread.map((d) => `${d.decade}: ${Math.round(d.share * 100)}%`).join(", ")}>
+          <div className="mt-6 flex h-56 items-end gap-2 sm:gap-4" role="img" aria-label={p.decadeSpread.map((d) => `${d.decade}: ${pct(d.share)}%`).join(", ")}>
             {p.decadeSpread.map((d, i) => {
               const top = d.share === maxDecade;
               return (
-                <div key={d.decade} className="group flex h-full flex-1 flex-col items-center justify-end">
-                  <span className={`mb-1 text-[13px] font-semibold tabular-nums ${top ? "text-riso-red" : "text-ink-soft"}`}>{Math.round(d.share * 100)}%</span>
+                <div key={d.decade} className="flex h-full flex-1 flex-col items-center justify-end">
+                  <span className={`mb-1.5 text-[15px] font-semibold tabular-nums ${top ? "text-riso-red" : "text-ink-soft"}`}>{pct(d.share)}%</span>
                   <div
-                    className={`relative w-full max-w-20 origin-bottom animate-grow-y rounded-t-[10px] border border-b-0 border-ink transition-[filter] duration-300 group-hover:brightness-110 ${top ? "bg-riso-red" : "bg-riso-yellow"}`}
-                    style={{ height: `${Math.max((d.share / maxDecade) * 80, 4)}%`, animationDelay: `${150 + i * 80}ms` }}
-                  >
-                    <div className="halftone absolute inset-0 rounded-t-[10px] opacity-50" />
-                  </div>
-                  <span className="w-full max-w-20 border-t border-ink pt-1.5 text-center text-lg">{d.decade}</span>
+                    className={`w-full max-w-28 origin-bottom animate-grow-y rounded-t-xl ${top ? "bg-riso-red" : "bg-ink/20"}`}
+                    style={{ height: `${Math.max((d.share / maxDecade) * 78, 2)}%`, animationDelay: `${i * 40}ms` }}
+                  />
+                  <span className="mt-2 text-[14px] text-ink-muted sm:text-[16px]">{d.decade}</span>
                 </div>
               );
             })}

@@ -76,7 +76,7 @@ export default async function PlaylistsPage({ searchParams }: { searchParams: Pr
           ))}
         </ul>
       ) : (
-        <p className="text-center text-2xl text-ink-muted">nothing in the crate yet. drop a link up there ↑</p>
+        <p className="text-center text-lg text-ink-muted">Nothing in the crate yet. Paste a link above to start.</p>
       )}
     </div>
   );

@@ -39,6 +39,8 @@ function colors(p: Palette) {
     yellow: rgba(p.risoYellow),
     green: rgba(p.risoGreen),
     pink: rgba(p.risoPink),
+    /** Coloured blocks look the same in both themes; text on them is `vinyl`, or `cream` on blue. */
+    block: { red: rgba(palettes.night.risoRed), blue: rgba(palettes.day.risoBlue), yellow: rgba(p.risoYellow), green: rgba(palettes.night.risoGreen), pink: rgba(palettes.day.risoPink) },
     cream: fixed.cream,
     vinyl: fixed.vinyl,
   };

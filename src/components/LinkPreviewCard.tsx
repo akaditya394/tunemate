@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { LinkPreview } from "@tunemate/core/music/links";
 import { CoverArt } from "./Art";
-import { ArtGlow } from "./ArtGlow";
 
 const PLATFORM: Record<LinkPreview["platform"], string> = {
   spotify: "Spotify",
@@ -26,7 +25,6 @@ export function LinkPreviewCard({ preview, mine }: { preview: LinkPreview; mine:
         mine ? "rounded-br-[4px]" : "rounded-bl-[4px]"
       }`}
     >
-      <ArtGlow url={preview.imageUrl} x="0%" y="50%" />
       {playing && preview.embedUrl ? (
         <iframe
           src={preview.embedUrl}

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { risoFor, initials } from "@tunemate/core/format";
 
-/** Album/playlist art. Without an image it prints a riso-colored, halftoned "homemade sleeve". */
+/** Album/playlist art. Without an image it draws a plain coloured sleeve. */
 export function CoverArt({
   url,
   seed,
@@ -26,7 +26,6 @@ export function CoverArt({
       className={`relative grid place-items-center overflow-hidden ${className}`}
       style={{ background: bg, color: fg }}
     >
-      <div className="halftone absolute inset-0 opacity-70" aria-hidden />
       {label ? (
         <span className="headline relative line-clamp-3 px-[8%] text-center text-[0.85em]">{label}</span>
       ) : (

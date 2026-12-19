@@ -17,7 +17,7 @@ export function EmptyState({
   return (
     <div className="sheet flex flex-col items-center px-6 py-12 text-center">
       <div className="relative mb-6">
-        <svg viewBox="0 0 120 76" className="w-36 " aria-hidden>
+        <svg viewBox="0 0 120 76" className="w-40" aria-hidden>
           <rect x="2" y="2" width="116" height="72" rx="6" fill="#faf6ee" stroke="#1b1915" strokeWidth="2.5" />
           <rect x="12" y="10" width="96" height="34" rx="3" fill="#f5d547" stroke="#1b1915" strokeWidth="2" />
           <rect x="30" y="24" width="60" height="14" rx="7" fill="#faf6ee" stroke="#1b1915" strokeWidth="2" />
@@ -27,7 +27,7 @@ export function EmptyState({
           <circle cx="44" cy="66" r="2" fill="#1b1915" />
           <circle cx="76" cy="66" r="2" fill="#1b1915" />
         </svg>
-        <span className="absolute left-1/2 top-[13%] -translate-x-1/2  whitespace-nowrap text-[13px] font-bold text-vinyl">
+        <span className="absolute left-1/2 top-[22%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[13px] leading-none font-bold text-vinyl">
           {scribble ?? "side A: empty"}
         </span>
       </div>

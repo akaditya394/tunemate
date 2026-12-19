@@ -13,7 +13,6 @@ import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CoverArt } from "@/components/Art";
 import { RecipientPanel } from "./RecipientPanel";
 import { JCard } from "@/components/community/JCard";
-import { ArtGlow } from "@/components/ArtGlow";
 
 export default async function MixtapePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -36,16 +35,14 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
       </Link>
 
       <div className="relative grid items-start gap-6 md:grid-cols-[240px_1fr] md:gap-8">
-      <ArtGlow url={list.find((s) => s.art_url)?.art_url} x="10%" y="30%" />
       <JCard title={tape.title} theme={tape.theme} from={isCreator ? "you" : author(tape.creator_id).display_name} covers={list} className="relative mx-auto w-full max-w-[260px] animate-reveal md:mx-0" />
       {/* The tape */}
-      <header className={`relative overflow-hidden rounded-[14px] border border-ink p-4 sm:p-6 ${t.bg}`}>
-        <div className="halftone pointer-events-none absolute inset-0 opacity-25" aria-hidden />
-        <div className="relative rounded-[6px] border border-ink bg-cream p-4 text-vinyl sm:p-5">
+      <header className={`relative overflow-hidden rounded-card p-4 sm:p-6 ${t.bg}`}>
+        <div className="relative rounded-2xl bg-cream p-4 text-vinyl sm:p-5">
           <p className="text-[13px] font-bold text-vinyl/60">
             {t.emoji} {t.label}
           </p>
-          <h1 className="mt-1 break-words text-[44px] font-bold leading-[0.95] sm:text-[56px]">{tape.title}</h1>
+          <h1 className="mt-1 break-words text-[36px] font-bold leading-[0.95] tracking-[-0.03em] sm:text-[48px]">{tape.title}</h1>
           <div className="mt-4 flex items-center gap-3 rounded-full border border-vinyl bg-vinyl px-3 py-2">
             <span className="grid h-10 w-10 shrink-0 animate-spin-slow place-items-center rounded-full border-[3px] border-cream/80" aria-hidden>
               <span className="h-2.5 w-2.5 rounded-full bg-cream/80" />
@@ -70,7 +67,7 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
       {tape.description && (
         <blockquote className="relative border-l-4 border-riso-red pl-5 text-[19px] leading-snug">
           {tape.description}
-          <footer className="mt-2 text-xl text-riso-blue">— {isCreator ? "you" : author(tape.creator_id).display_name}</footer>
+          <footer className="mt-2 text-[15px] text-ink-muted">— {isCreator ? "you" : author(tape.creator_id).display_name}</footer>
         </blockquote>
       )}
 
@@ -81,9 +78,8 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
         <div className="mb-2 flex items-center gap-3">
           <span className="grid h-7 w-7 place-items-center rounded-full border border-ink text-sm">{si ? "B" : "A"}</span>
           <h2 className="eyebrow">Side {si ? "B" : "A"}</h2>
-          <span className="rule-dashed flex-1 opacity-30" aria-hidden />
         </div>
-        <ol className="sheet divide-y-[1.5px] divide-dashed divide-ink/30">
+        <ol className="sheet divide-y divide-ink">
           {side.map((s, j) => {
             const i = si ? half + j : j;
             const rx = reactions.filter((r) => r.position === s.position);

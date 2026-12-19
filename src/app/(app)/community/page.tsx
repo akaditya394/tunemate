@@ -11,9 +11,9 @@ const LOOK: Record<HubTileId, { bg: string; dark?: boolean; wide?: boolean }> = 
   mixtapes: { bg: "bg-riso-pink" },
   today: { bg: "bg-riso-yellow" },
   challenge: { bg: "bg-riso-blue", dark: true },
-  takes: { bg: "bg-riso-red", dark: true },
-  bins: { bg: "bg-riso-green", dark: true },
-  corpse: { bg: "bg-vinyl", dark: true },
+  takes: { bg: "bg-riso-red" },
+  bins: { bg: "bg-riso-green" },
+  corpse: { bg: "bg-vinyl ring-1 ring-inset ring-cream/15", dark: true },
 };
 
 export default async function CommunityPage() {
@@ -63,14 +63,14 @@ export default async function CommunityPage() {
               <p className="text-[16px]">{t.note}</p>
             )}
             {t.badge && (
-              <span className={`absolute right-4 top-4  rounded-full border border-ink px-2 text-[13px] font-bold text-vinyl ${t.id === "corpse" ? "bg-riso-yellow" : "bg-cream"}`}>{t.badge}</span>
+              <span className={`absolute right-4 top-4  rounded-full px-2.5 py-0.5 text-[13px] font-bold text-vinyl ${t.id === "corpse" ? "bg-riso-yellow" : "bg-cream"}`}>{t.badge}</span>
             )}
           </Tile>
         ))}
       </div>
 
       {admin && (
-        <Link href="/community/admin" className="block rounded-2xl border border-ink p-4 text-center text-[13px] font-semibold transition-colors duration-200 hover:bg-riso-yellow/40">
+        <Link href="/community/admin" className="block rounded-card bg-ink/10 p-4 text-center text-[14px] font-semibold hover:bg-ink/20">
           Moderation · {openReports ?? 0} open report{openReports === 1 ? "" : "s"} →
         </Link>
       )}
@@ -103,11 +103,10 @@ function Tile({
     <Link
       href={href}
       style={{ animationDelay: `${delay}ms` }}
-      className={`group relative block animate-fade-up overflow-hidden rounded-[6px] ${wide ? "md:col-span-2" : ""} border border-ink p-5 transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 ${bg} ${dark ? "text-cream" : "text-vinyl"}`}
+      className={`group relative block animate-fade-up overflow-hidden rounded-card ${wide ? "md:col-span-2" : ""} p-6 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] ${bg} ${dark ? "text-cream" : "text-vinyl"}`}
     >
-      <div className="halftone pointer-events-none absolute inset-0 opacity-20" aria-hidden />
       <p className="relative text-[13px] font-bold">{kicker}</p>
-      <h2 className={`headline relative mt-2 line-clamp-3 leading-none ${small ? "text-[17px] normal-case tracking-normal" : "text-[25px]"}`}>{title}</h2>
+      <h2 className={`headline relative mt-2 line-clamp-3 leading-none ${small ? "text-[22px]" : "text-[30px]"}`}>{title}</h2>
       <div className="relative mt-3">{children}</div>
       <span className="relative mt-4 inline-block text-[13px] font-bold transition-transform duration-300 group-hover:translate-x-1">Open →</span>
     </Link>

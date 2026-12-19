@@ -45,7 +45,7 @@ export default async function HotTakesPage({ searchParams }: { searchParams: Pro
             aria-selected={sort === s}
             className={`rounded-full border border-ink px-3 py-1 text-[13px] font-semibold transition-colors duration-200 ${sort === s ? "bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
           >
-            {s === "latest" ? "Latest" : "🔥 Most popular"}
+            {s === "latest" ? "Latest" : "Most popular"}
           </Link>
         ))}
       </div>
