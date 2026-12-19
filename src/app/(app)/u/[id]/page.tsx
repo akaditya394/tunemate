@@ -1,3 +1,4 @@
+import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { getMember } from "@/server/services/people";
@@ -77,6 +78,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
             </div>
           </div>
           <div className="border-t border-ink px-6 pb-5">
+            <p className="mt-4 text-[14px] text-ink-soft">{TUNEMATE_SCORE_NOTE}</p>
             <ScoreBreakdown details={details} open />
           </div>
           {details.sharedArtists.length > 0 && (

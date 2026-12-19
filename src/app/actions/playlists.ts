@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { ServiceError } from "@/server/context";
 import * as crate from "@/server/services/playlists";
-import type { AddPlaylistsResult } from "@tunemate/core/api/v1";
+import type { AddPlaylistsResult, AddSongListResult } from "@tunemate/core/api/v1";
 
 // Thin wrappers: the logic lives in src/server/services/playlists.ts (shared with /api/v1).
 
@@ -36,6 +36,20 @@ export async function addPlaylists(_prev: AddPlaylistsState | null, formData: Fo
   const result = await crate.addPlaylists(ctx, String(formData.get("links") ?? ""));
   if (result.results.some((r) => r.ok)) refreshPages();
   return result;
+}
+
+export type AddSongsState = ({ ok: true } & AddSongListResult) | { ok: false; error: string };
+
+export async function addSongList(_prev: AddSongsState | null, formData: FormData): Promise<AddSongsState> {
+  const ctx = await requireUser();
+  try {
+    const r = await crate.addSongList(ctx, { title: String(formData.get("title") ?? ""), songs: String(formData.get("songs") ?? "") });
+    refreshPages();
+    return { ok: true, ...r };
+  } catch (e) {
+    if (e instanceof ServiceError) return { ok: false, error: e.message };
+    throw e;
+  }
 }
 
 export async function setPlaylistHidden(playlistId: string, hidden: boolean): Promise<PlaylistActionResult> {

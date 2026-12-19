@@ -5,14 +5,14 @@ import { youtubeProvider } from "./youtube";
 import { appleMusicProvider } from "./apple";
 
 /** Registry of supported platforms. Order matters only for URL detection. */
-export const providers: Record<Exclude<Platform, "demo">, MusicProvider> = {
+export const providers: Record<Exclude<Platform, "demo" | "manual">, MusicProvider> = {
   spotify: spotifyProvider,
   youtube: youtubeProvider,
   apple: appleMusicProvider,
 };
 
 export function getProvider(platform: Platform): MusicProvider | null {
-  if (platform === "demo") return null;
+  if (platform === "demo" || platform === "manual") return null;
   return providers[platform] ?? null;
 }
 

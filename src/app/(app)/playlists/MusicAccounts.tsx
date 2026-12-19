@@ -119,7 +119,7 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
     });
 
   const disconnect = () => {
-    if (!confirm(`Disconnect ${meta.name}? Playlists you imported stay in your crate.`)) return;
+    if (!confirm(`Disconnect ${meta.name}? Playlists you picked from that account will be removed from your crate. Public playlists you added by link stay.`)) return;
     act(async () => {
       const r = await disconnectMusicAccount(account.platform);
       setNote(r.ok ? { tone: "ok", text: r.message ?? "Disconnected." } : { tone: "err", text: r.error });

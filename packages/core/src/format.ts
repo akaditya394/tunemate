@@ -64,4 +64,5 @@ export const PLATFORM_LABEL: Record<string, string> = {
   youtube: "YouTube",
   apple: "Apple Music",
   demo: "Demo",
+  manual: "Song list",
 };

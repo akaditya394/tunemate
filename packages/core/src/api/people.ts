@@ -134,7 +134,7 @@ export interface MemberTape {
 
 export interface MemberPlaylist {
   id: string;
-  platform: "spotify" | "youtube" | "apple" | "demo";
+  platform: "spotify" | "youtube" | "apple" | "demo" | "manual";
   title: string;
   cover_url: string | null;
   track_count: number;

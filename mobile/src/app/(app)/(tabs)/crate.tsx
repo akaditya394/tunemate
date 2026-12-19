@@ -1,10 +1,11 @@
-/** Crate: connect YouTube Music or add playlists by link, and show, hide, refresh or remove them (GET/POST /api/v1/playlists). */
+/** Crate: connect YouTube Music, add playlists by link or type songs, and show, hide, refresh or remove them (GET/POST /api/v1/playlists). */
 import { Image } from "expo-image";
 import * as Linking from "expo-linking";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { AddPlaylistsResult, Platform, PlaylistSummary } from "@tunemate/core/api/v1";
-import { useAddPlaylists, useRefreshPlaylist, useRemovePlaylist, useSetPlaylistHidden } from "@/api/mutations";
+import { checkSongList, describeSongList, MAX_SONGS_PER_LIST } from "@tunemate/core/music/song-list";
+import { useAddPlaylists, useAddSongList, useRefreshPlaylist, useRemovePlaylist, useSetPlaylistHidden } from "@/api/mutations";
 import { useCrate } from "@/api/queries";
 import { Button } from "@/ui/Button";
 import { confirm } from "@/ui/confirm";
@@ -17,7 +18,7 @@ import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 import { YouTubeAccount } from "@/ui/YouTubeAccount";
 
-const PLATFORM: Record<Platform, string> = { spotify: "Spotify", youtube: "YouTube Music", apple: "Apple Music", demo: "Demo" };
+const PLATFORM: Record<Platform, string> = { spotify: "Spotify", youtube: "YouTube Music", apple: "Apple Music", demo: "Demo", manual: "Song list" };
 
 function AddForm() {
   const t = useTheme();
@@ -100,6 +101,53 @@ function AddForm() {
   );
 }
 
+/** Type favourite songs instead of linking a music account. */
+function SongListForm() {
+  const save = useAddSongList();
+  const [title, setTitle] = useState("");
+  const [songs, setSongs] = useState("");
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function submit() {
+    const problem = checkSongList(songs);
+    if (problem) return setNote({ ok: false, text: problem });
+    setNote(null);
+    try {
+      const r = await save.mutateAsync({ title, songs });
+      setTitle("");
+      setSongs("");
+      setNote({ ok: true, text: describeSongList(r) });
+    } catch (e) {
+      setNote({ ok: false, text: errorMessage(e) });
+    }
+  }
+
+  return (
+    <Glass tier="raised" style={styles.songs}>
+      <Text variant="headline" size={19}>
+        Type your songs
+      </Text>
+      <Field label="List name" value={title} onChangeText={setTitle} maxLength={80} placeholder="My favourites" />
+      <Field
+        label={`Songs, one per line (up to ${MAX_SONGS_PER_LIST})`}
+        hint="No playlist or account needed. A long list takes up to half a minute."
+        value={songs}
+        onChangeText={setSongs}
+        multiline
+        autoCorrect={false}
+        placeholder={"Song - Artist\nYellow - Coldplay"}
+        style={styles.songLines}
+      />
+      <Button label="Save songs" loading={save.isPending} loadingLabel="Looking up your songs…" disabled={!songs.trim()} onPress={submit} />
+      {note && (
+        <Text variant="small" tone={note.ok ? "soft" : "red"} accessibilityLiveRegion="polite">
+          {note.text}
+        </Text>
+      )}
+    </Glass>
+  );
+}
+
 function PlaylistRow({ p }: { p: PlaylistSummary }) {
   const t = useTheme();
   const [open, setOpen] = useState(false);
@@ -178,12 +226,13 @@ export default function Crate() {
     <Screen tabs kicker="Your playlists" title={["The", "crate"]} standfirst="Everything in here shapes your liner notes and who you match with." right={<ProfileButton />} refreshing={q.isRefetching} onRefresh={q.refetch}>
       {youtube && <YouTubeAccount account={youtube} />}
       <AddForm />
+      <SongListForm />
       {q.isPending ? (
         <Loading />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={q.refetch} />
       ) : lists.length === 0 ? (
-        <Empty title="Your crate is empty" body="Add one playlist and we'll start comparing your taste with everyone else's." />
+        <Empty title="Your crate is empty" body="Add one playlist or a few songs and we'll start comparing your taste with everyone else's." />
       ) : (
         <>
           <Text variant="label">
@@ -203,6 +252,8 @@ const styles = StyleSheet.create({
   add: { padding: 0 },
   addHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 16, paddingVertical: 10 },
   addBody: { padding: 16, gap: 12 },
+  songs: { padding: 16, gap: 12 },
+  songLines: { minHeight: 120, paddingTop: 12, textAlignVertical: "top" },
   links: { minHeight: 76, paddingTop: 12, textAlignVertical: "top", fontSize: 13 },
   note: { borderLeftWidth: 3, paddingLeft: 10, gap: 2 },
   tip: { paddingTop: 4 },

@@ -8,15 +8,17 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { countsForTaste } from "@/lib/music/sources";
 import { buildTasteProfile, nicheScore, pickPersonality, type TasteProfile, type TasteTrackInput } from "@tunemate/core/taste/profile";
 import { buildCorpusStats, scoreMatch, type CorpusStats } from "@tunemate/core/taste/scoring";
 
 const PLAYLIST_TRACKS_SELECT =
-  "id, hidden, include_in_analysis, playlist_tracks(position, tracks(name, album_art_url, release_year, isrc, genres, track_artists(position, artists(name, genres, image_url))))";
+  "id, platform, hidden, include_in_analysis, playlist_tracks(position, tracks(name, album_art_url, release_year, isrc, genres, track_artists(position, artists(name, genres, image_url))))";
 
 /** A row of PLAYLIST_TRACKS_SELECT. */
 interface PlaylistRow {
   id: string;
+  platform: string;
   hidden: boolean;
   include_in_analysis: boolean | null;
   playlist_tracks:
@@ -63,7 +65,7 @@ function toInputs(playlists: PlaylistRow[]): TasteTrackInput[] {
 export async function rebuildTasteProfile(userId: string, db: SupabaseClient = createAdminClient()) {
   const { data: playlists, error } = await db.from("playlists").select(PLAYLIST_TRACKS_SELECT).eq("user_id", userId).returns<PlaylistRow[]>();
   if (error) throw error;
-  const analysed = (playlists ?? []).filter((p) => p.include_in_analysis !== false);
+  const analysed = (playlists ?? []).filter((p) => p.include_in_analysis !== false && countsForTaste(p.platform));
   const visible = analysed.filter((p) => !p.hidden);
   const profile = buildTasteProfile(toInputs(analysed), analysed.length);
   const publicProfile = buildTasteProfile(toInputs(visible), visible.length);

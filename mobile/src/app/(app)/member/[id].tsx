@@ -2,7 +2,7 @@
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
-import { scoreLabel } from "@tunemate/core/taste/summary";
+import { scoreLabel, TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import { ApiError } from "@/api/client";
 import { useMember } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
@@ -97,6 +97,9 @@ export default function MemberScreen() {
               </Text>
             </View>
           </View>
+          <Text variant="small" tone="soft">
+            {TUNEMATE_SCORE_NOTE}
+          </Text>
           {d.highlight ? <Text variant="standfirst">{d.highlight}</Text> : null}
           {!!d.reasons?.length && (
             <View style={styles.list}>

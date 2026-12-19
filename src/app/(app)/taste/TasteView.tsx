@@ -1,3 +1,4 @@
+import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { Avatar } from "@/components/Art";
 import { ArtMosaic } from "@/components/ArtMosaic";
@@ -31,6 +32,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
             Your taste, <span className="text-riso-red">unwrapped</span>
           </h1>
           <p className="mt-4 max-w-md text-lg leading-snug text-ink-soft">Everything your playlists say about you, whether you like it or not.</p>
+          <p className="mt-2 max-w-md text-[14px] text-ink-soft">{TUNEMATE_SCORE_NOTE}</p>
           <dl className="mt-6 flex gap-8">
             {(
               [

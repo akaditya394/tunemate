@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           <strong>Profile:</strong> the display name, photo, bio, city and age you choose to add. Everything except the display name is optional.
         </li>
         <li>
-          <strong>Music:</strong> the playlists you import (titles, tracks, artists, artwork and links), and the taste profile we work out from them.
+          <strong>Music:</strong> the playlists you import (titles, tracks, artists, artwork and links), the songs you type in yourself, and the taste profile we work out from them.
           If you connect YouTube or Spotify, we keep an access token so we can read your playlists. It is encrypted before it is stored, and we
           only ask for read-only access.
         </li>
@@ -78,6 +78,10 @@ export default function PrivacyPage() {
           .
         </li>
         <li>
+          <strong>MusicBrainz and Wikidata</strong>: public music databases. When you type in songs, we look up the song and artist names
+          there (never your name or account).
+        </li>
+        <li>
           <strong>Spotify</strong>: only if you connect a Spotify account.
         </li>
         <li>
@@ -89,7 +93,7 @@ export default function PrivacyPage() {
       <h2>YouTube and Google data</h2>
       <p>
         When you connect YouTube, TuneMate reads your playlists through the YouTube API Services, read-only. We use that data only to show your
-        playlists and work out your taste, and we never share it for advertising. You can disconnect on your profile page, or remove TuneMate&apos;s
+        playlists and work out your taste, and we never share it for advertising. You can disconnect from your crate, which deletes the playlists you picked from that account, or remove TuneMate&apos;s
         access at any time from your{" "}
         <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
           Google security settings
@@ -98,7 +102,7 @@ export default function PrivacyPage() {
         <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
           YouTube Terms of Service
         </a>
-        .
+        . We refresh playlist details from YouTube at least every 30 days, and clear the ones YouTube no longer lets us read.
       </p>
 
       <h2>How long we keep it</h2>

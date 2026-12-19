@@ -4,7 +4,7 @@
  * `providers/index.ts`; nothing downstream (ingest, taste, matching) changes.
  */
 
-export type Platform = "spotify" | "youtube" | "apple" | "demo";
+export type Platform = "spotify" | "youtube" | "apple" | "demo" | "manual";
 
 export interface NormalizedArtist {
   externalId: string;

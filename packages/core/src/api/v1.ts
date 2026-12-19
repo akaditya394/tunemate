@@ -43,7 +43,7 @@ export type SaveResult = { ok: true } | { ok?: false; error: string };
 
 // ---------------------------------------------------------------- Crate (playlists)
 
-export type Platform = "spotify" | "youtube" | "apple" | "demo";
+export type Platform = "spotify" | "youtube" | "apple" | "demo" | "manual";
 
 export interface PlaylistSummary {
   id: string;
@@ -123,6 +123,19 @@ export interface AddPlaylistsResult {
   error?: string;
   results: { url: string; ok: boolean; message?: string; playlistId?: string }[];
   needsSpotifyAuth?: boolean;
+}
+
+/** POST /api/v1/playlists/songs: a typed list, one "Song - Artist" per line. */
+export interface AddSongListInput {
+  title?: string;
+  songs: string;
+}
+
+export interface AddSongListResult {
+  playlistId: string;
+  added: number;
+  /** How many we found details for (year, genres). */
+  recognised: number;
 }
 
 /** PATCH /api/v1/playlists/:id */

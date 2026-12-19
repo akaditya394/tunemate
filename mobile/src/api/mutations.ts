@@ -1,7 +1,7 @@
 /** Writes over /api/v1. Each refreshes the reads it changes, so every tab stays in step. */
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ActionResult, ConnectInput, ReportInput, RespondInput, SendMessageResult } from "@tunemate/core/api/people";
-import type { AddPlaylistsResult, ProfileInput, SaveResult } from "@tunemate/core/api/v1";
+import type { AddPlaylistsResult, AddSongListInput, AddSongListResult, ProfileInput, SaveResult } from "@tunemate/core/api/v1";
 import type { CreateMixtapeInput, Result } from "@tunemate/core/api/community";
 import { api } from "./client";
 
@@ -18,6 +18,7 @@ function useWrite<I, O>(fn: (input: I) => Promise<O>, invalidate: (input: I) => 
 const CRATE_DEPENDENTS = [["playlists"], ["taste"], ["people"], ["community"], ["me"]] as const;
 
 export const useAddPlaylists = () => useWrite((links: string) => api<AddPlaylistsResult>("POST", "/playlists", { links }), () => CRATE_DEPENDENTS);
+export const useAddSongList = () => useWrite((input: AddSongListInput) => api<AddSongListResult>("POST", "/playlists/songs", input), () => CRATE_DEPENDENTS);
 export const useSetPlaylistHidden = () =>
   useWrite(({ id, hidden }: { id: string; hidden: boolean }) => api<void>("PATCH", `/playlists/${id}`, { hidden }), () => CRATE_DEPENDENTS);
 export const useRefreshPlaylist = () => useWrite((id: string) => api<void>("POST", `/playlists/${id}/refresh`), () => CRATE_DEPENDENTS);

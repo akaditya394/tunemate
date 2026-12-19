@@ -10,6 +10,7 @@ import { Glass } from "@/ui/Glass";
 import { ProfileButton } from "@/ui/ProfileButton";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading } from "@/ui/States";
+import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import { Text } from "@/ui/Text";
 import { useTheme } from "@/ui/theme";
 
@@ -108,6 +109,9 @@ export default function Taste() {
         <Empty title="No liner notes yet" body="Add a playlist to your crate and your musical DNA appears here." />
       ) : (
         <>
+          <Text variant="small" tone="soft">
+            {TUNEMATE_SCORE_NOTE}
+          </Text>
           <View style={[styles.card, { backgroundColor: t.c.yellow, borderRadius: t.radii.card }]}>
             <Text variant="label" style={[dark, styles.dim]}>
               Listening personality

@@ -1,5 +1,6 @@
 /** Dusty Bins, server side. Never import from client components (uses the service-role client). */
 import { createAdminClient } from "@/lib/supabase/admin";
+import { countsForTaste } from "@/lib/music/sources";
 import { artistKey, decadeOf, genreFamily, guessLanguage } from "@tunemate/core/music/normalize";
 import { utcDay } from "@tunemate/core/community/shared";
 import { BIN_CATEGORIES, capBins, classify, isBinCategory, pickFamily, seeded, type BinCandidate, type BinCategory } from "@tunemate/core/bins/classify";
@@ -50,7 +51,7 @@ async function eligiblePlaylists(admin: Admin): Promise<{ id: string; user_id: s
   const lists = await fetchAll<{ id: string; user_id: string; platform: string }>((a, b) =>
     admin.from("playlists").select("id, user_id, platform").eq("hidden", false).eq("include_in_analysis", true).order("id").range(a, b),
   );
-  return lists.filter((l) => ids.has(l.user_id) && l.platform !== "demo");
+  return lists.filter((l) => ids.has(l.user_id) && l.platform !== "demo" && countsForTaste(l.platform));
 }
 
 type TrackRow = {

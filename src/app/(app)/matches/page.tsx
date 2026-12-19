@@ -1,3 +1,4 @@
+import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { getPeople } from "@/server/services/people";
@@ -60,6 +61,7 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
         />
       ) : (
         <>
+          <p className="text-[14px] text-ink-soft">{TUNEMATE_SCORE_NOTE}</p>
           <Tuner
             people={byRank}
             order={matches.map((m) => m.userId)}

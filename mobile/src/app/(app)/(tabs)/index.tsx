@@ -13,6 +13,7 @@ import { env } from "@/lib/env";
 import { ProfileButton } from "@/ui/ProfileButton";
 import { Row, SectionLabel } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
+import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import { Text } from "@/ui/Text";
 import { common, Tuner } from "@/ui/Tuner";
 import { useTheme } from "@/ui/theme";
@@ -116,6 +117,9 @@ export default function People() {
         <Empty title="First one here" body="You're early to the party. As friends join and add playlists, they'll line up here. Send them the link!" scribble="soundcheck…" />
       ) : (
         <>
+          <Text variant="small" tone="soft">
+            {TUNEMATE_SCORE_NOTE}
+          </Text>
           <Tuner key={p!.matches.map((m) => `${m.userId}:${m.score}`).join()} people={p!.matches} twinId={p!.twin?.userId ?? null} />
           {p!.discoveries.length > 0 && (
             <>

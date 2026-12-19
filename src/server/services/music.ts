@@ -44,9 +44,18 @@ export async function disconnectMusicAccount(ctx: Ctx, platformRaw: string): Pro
   const acct = await loadAccount(user.id, "youtube").catch(() => null);
   const token = acct?.tokens.refreshToken ?? acct?.tokens.accessToken;
   if (token) await revokeYouTubeToken(token);
+  // Google's rules: what came from the account goes when the permission does. Pasted public links stay.
+  const { error, count } = await ctx.supabase
+    .from("playlists")
+    .delete({ count: "exact" })
+    .eq("user_id", user.id)
+    .eq("platform", platform)
+    .eq("source", "account");
+  if (error) return { ok: false, error: "Couldn't disconnect. Please try again." };
   await deleteAccount(user.id, platform);
-  revalidatePath("/playlists");
-  return { ok: true, message: "Disconnected. Playlists you already imported stay in your crate until you remove them." };
+  if (count) await recomputeForUser(user.id);
+  refreshPages();
+  return { ok: true, message: count ? "Disconnected. Playlists from that account were removed; public ones you added by link stay." : "Disconnected." };
 }
 
 // ---------------------------------------------------------------------------

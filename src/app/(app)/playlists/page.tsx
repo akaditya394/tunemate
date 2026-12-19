@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/PageHeader";
 import { RecordSleeve } from "@/components/RecordSleeve";
 import { AddPlaylistForm } from "./AddPlaylistForm";
+import { AddSongsForm } from "./AddSongsForm";
 import { MusicAccounts } from "./MusicAccounts";
 import { getCrate } from "@/server/services/playlists";
 
@@ -58,6 +59,8 @@ export default async function PlaylistsPage({ searchParams }: { searchParams: Pr
         spotifyConfigured={Boolean(process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET)}
       />
 
+      <AddSongsForm />
+
       {playlists?.length ? (
         <ul className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
           {playlists.map((p) => (
@@ -76,7 +79,7 @@ export default async function PlaylistsPage({ searchParams }: { searchParams: Pr
           ))}
         </ul>
       ) : (
-        <p className="text-center text-lg text-ink-muted">Nothing in the crate yet. Paste a link above to start.</p>
+        <p className="text-center text-lg text-ink-muted">Nothing in the crate yet. Paste a link or type a few songs above to start.</p>
       )}
     </div>
   );

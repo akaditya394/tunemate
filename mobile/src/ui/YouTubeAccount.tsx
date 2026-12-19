@@ -45,14 +45,14 @@ export function YouTubeAccount({ account }: { account: AccountStatus }) {
   }
 
   async function disconnect() {
-    if (!(await confirm("Disconnect YouTube Music?", "Playlists you imported stay in your crate.", "Disconnect"))) return;
+    if (!(await confirm("Disconnect YouTube Music?", "Playlists you picked from that account will be removed from your crate. Public playlists you added by link stay.", "Disconnect"))) return;
     setNote(null);
     setBusy("disconnect");
     try {
       await api("DELETE", "/music/youtube");
       setPicking(false);
       await refreshCrate();
-      setNote({ tone: "ok", text: "Disconnected. Your imported playlists stay in your crate." });
+      setNote({ tone: "ok", text: "Disconnected. Playlists from that account were removed." });
     } catch (e) {
       setNote({ tone: "err", text: errorMessage(e) });
     }

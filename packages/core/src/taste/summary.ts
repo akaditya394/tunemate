@@ -44,3 +44,6 @@ export function scoreLabel(score: number): string {
   if (score >= 40) return "A few crossover hits";
   return "Different stations, same radio";
 }
+
+/** Shown wherever we show scores or taste results. YouTube only allows derived metrics that are clearly labelled as ours. */
+export const TUNEMATE_SCORE_NOTE = "Scores and taste results are worked out by TuneMate. They don't come from YouTube.";

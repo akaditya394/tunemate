@@ -7,6 +7,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getProvider, parsePlaylistUrl } from "./providers";
 import type { NormalizedPlaylist } from "@tunemate/core/music/types";
 import { ProviderError } from "@tunemate/core/music/types";
+import { lookUpSongs } from "./open-data";
+import { getYouTubeAccessToken } from "@/lib/youtube/oauth";
+import type { TypedSong } from "@tunemate/core/music/song-list";
 import { canonicalTrackKey, nameKey, normalizeGenre } from "@tunemate/core/music/normalize";
 
 /** Max artist look-ups per import (one HTTP call each on Spotify). The rest get filled on later imports. */
@@ -30,16 +33,61 @@ export async function importPlaylistFromUrl(userId: string, rawUrl: string) {
   if (!playlist.tracks.length) {
     throw new ProviderError("NOT_FOUND", "That playlist has no playable tracks.");
   }
-  return savePlaylist(createAdminClient(), userId, playlist, { source: "link" });
+  return savePlaylist(createAdminClient(), userId, playlist, {
+    // Private means only their connected account can reach it, so it has to go when they disconnect.
+    source: playlist.isPrivate ? "account" : "link",
+  });
 }
 
 /** Import (or re-sync) one playlist the user picked from a connected account. */
 export async function importAccountPlaylist(userId: string, platform: "youtube", externalId: string) {
   const provider = getProvider(platform);
   if (!provider?.isConfigured()) throw new ProviderError("NOT_CONFIGURED", "YouTube account sign-in isn't switched on here yet.");
+  // Their permission has to still stand: without it, what came from their account can't be kept.
+  if (!(await getYouTubeAccessToken(userId))) {
+    throw new ProviderError("NEEDS_USER_AUTH", "Your YouTube connection expired. Reconnect YouTube Music and try again.");
+  }
   const playlist = await provider.fetchPlaylist(externalId, { userId });
   if (!playlist.tracks.length) throw new ProviderError("NOT_FOUND", `"${playlist.title}" has no playable tracks.`);
   return savePlaylist(createAdminClient(), userId, playlist, { source: "account" });
+}
+
+/** Save a list of songs the member typed. Details come from open data; pass `listId` to look an existing list up again. */
+export async function importSongList(userId: string, title: string, songs: TypedSong[], listId: string = crypto.randomUUID()) {
+  const details = await lookUpSongs(songs);
+  // What a member typed stays theirs: only songs matched to a MusicBrainz id share a row between members.
+  const own = (key: string) => `typed:${userId}:${key}`;
+  const tracks = songs.map((s, i) => {
+    const d = details[i];
+    const name = d?.title ?? s.title;
+    const artists = d
+      ? d.artists.map((a) => ({ externalId: `mb:${a.id}`, name: a.name, genres: a.genres }))
+      : [{ externalId: own(nameKey(s.artist) || s.artist.toLowerCase()), name: s.artist }];
+    return {
+      externalId: d ? `mb:${d.recordingId}` : own(canonicalTrackKey(s.title, s.artist)),
+      name,
+      album: null,
+      albumArtUrl: null,
+      durationMs: null,
+      releaseYear: d?.year ?? null,
+      isrc: null,
+      // Just a search link, so the song can still be played. No YouTube API data is involved.
+      url: `https://music.youtube.com/search?q=${encodeURIComponent(`${name} ${artists[0].name}`)}`,
+      artists,
+    };
+  });
+  const playlistId = await savePlaylist(createAdminClient(), userId, {
+    platform: "manual",
+    externalId: listId,
+    url: "",
+    title,
+    description: null,
+    coverUrl: null,
+    ownerName: null,
+    tracks,
+    totalTracks: tracks.length,
+  });
+  return { playlistId, added: songs.length, recognised: details.filter(Boolean).length };
 }
 
 function chunk<T>(xs: T[], n: number): T[][] {
@@ -106,6 +154,7 @@ export async function savePlaylist(
       genres: [...genres],
       image_url: d?.imageUrl ?? a.imageUrl ?? prev?.image_url ?? null,
       details_fetched_at: d ? now : (prev?.details_fetched_at ?? null),
+      fetched_at: now,
     };
   });
   const artistUuid = new Map<string, string>();
@@ -137,6 +186,7 @@ export async function savePlaylist(
           url: t.url,
           canonical_key: t.artists[0] ? canonicalTrackKey(t.name, t.artists[0].name) : null,
           genres: [...new Set((t.genres ?? []).map(normalizeGenre))].slice(0, 12),
+          fetched_at: now,
         })),
         { onConflict: "platform,external_id" },
       )
