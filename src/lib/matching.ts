@@ -136,6 +136,28 @@ async function insertRows(db: SupabaseClient, rows: ReturnType<typeof matchRows>
   }
 }
 
+/**
+ * Every score depends a little on the whole community (how rare an artist is, how alike the typical
+ * pair is). Up to this many listeners, one person's change refreshes everyone's scores, so a list never
+ * ranks fresh scores against stale ones. Beyond it one library barely moves those numbers.
+ */
+const REFRESH_ALL_MAX_USERS = 30;
+
+/** Scores for every pair that isn't blocked, optionally only those involving one user. */
+function pairRows(everyone: { userId: string; profile: TasteProfile }[], blocked: Set<string>, stats: CorpusStats, onlyUser?: string) {
+  const rows: ReturnType<typeof matchRows> = [];
+  for (let i = 0; i < everyone.length; i++) {
+    for (let j = i + 1; j < everyone.length; j++) {
+      const a = everyone[i];
+      const b = everyone[j];
+      if (onlyUser && a.userId !== onlyUser && b.userId !== onlyUser) continue;
+      if (blocked.has(`${a.userId}:${b.userId}`)) continue;
+      rows.push(...matchRows(a.userId, a.profile, b.userId, b.profile, stats));
+    }
+  }
+  return rows;
+}
+
 /** Called whenever a user adds/removes/hides a playlist or changes discoverability. */
 export async function recomputeForUser(userId: string) {
   const db = createAdminClient();
@@ -149,14 +171,12 @@ export async function recomputeForUser(userId: string) {
   const everyone = await loadDiscoverableProfiles(db);
   const stats = buildCorpusStats(everyone.map((p) => p.profile));
   await updateNiche(db, userId, stats);
-  const me = everyone.find((p) => p.userId === userId);
-  if (!me) return; // not discoverable or no visible tracks: no matches either way
+  const refreshAll = everyone.length <= REFRESH_ALL_MAX_USERS;
+  // Not discoverable or no visible tracks: no matches either way (the others may still need a refresh).
+  if (!refreshAll && !everyone.some((p) => p.userId === userId)) return;
 
-  const blocked = await loadBlockedPairs(db, userId);
-  const rows = everyone
-    .filter((o) => o.userId !== userId && !blocked.has(`${userId}:${o.userId}`))
-    .flatMap((o) => matchRows(userId, me.profile, o.userId, o.profile, stats));
-  await insertRows(db, rows);
+  const blocked = await loadBlockedPairs(db, refreshAll ? undefined : userId);
+  await insertRows(db, pairRows(everyone, blocked, stats, refreshAll ? undefined : userId));
 }
 
 /** Full rebuild for every user (after deploys, or a nightly job so IDF stays fresh as people join). */
@@ -170,15 +190,7 @@ export async function recomputeAll() {
   const stats = buildCorpusStats(everyone.map((p) => p.profile));
   for (const u of users ?? []) await updateNiche(db, u.id, stats);
   const blocked = await loadBlockedPairs(db);
-  const rows: ReturnType<typeof matchRows> = [];
-  for (let i = 0; i < everyone.length; i++) {
-    for (let j = i + 1; j < everyone.length; j++) {
-      const a = everyone[i];
-      const b = everyone[j];
-      if (blocked.has(`${a.userId}:${b.userId}`)) continue;
-      rows.push(...matchRows(a.userId, a.profile, b.userId, b.profile, stats));
-    }
-  }
+  const rows = pairRows(everyone, blocked, stats);
   const { error: delErr } = await db.from("matches").delete().not("user_id", "is", null);
   if (delErr) throw delErr;
   await insertRows(db, rows);

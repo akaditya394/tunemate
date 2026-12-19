@@ -114,8 +114,8 @@ Imports are capped at 500 tracks per playlist.
 
 ## How the match score works
 
-All tuning lives in [`src/lib/taste/scoring.ts`](src/lib/taste/scoring.ts). Taste profiles are built in
-[`src/lib/taste/profile.ts`](src/lib/taste/profile.ts).
+All tuning lives in [`packages/core/src/taste/scoring.ts`](packages/core/src/taste/scoring.ts). Taste profiles are built in
+[`packages/core/src/taste/profile.ts`](packages/core/src/taste/profile.ts).
 
 ### 1. Taste profile (per user)
 
@@ -139,26 +139,33 @@ idf(x) = ln((N + 1) / (df(x) + 1)) + 1
 An artist everyone has (the global top 50) gets `idf ≈ 1`. One that only you two share gets a weight several times
 higher. So two people who only share chart hits don't look like twins, and a shared niche artist matters a lot.
 
-### 3. Four signals, each 0–1
+### 3. Six signals, each 0–1
 
 | Signal | Weight | Formula |
 | --- | --- | --- |
-| **Artists** (strongest) | 0.45 | Weighted Jaccard on artist *shares*, weighted by IDF: `Σ min(a,b)·idf / Σ max(a,b)·idf` |
-| **Exact tracks** | 0.20 | IDF-weighted overlap coefficient: `Σ_shared idf / min(Σ_A idf, Σ_B idf)` |
-| **Genres** | 0.25 | Weighted Jaccard on genre shares, weighted by genre IDF (so "pop" counts less than "shoegaze") |
-| **Eras** | 0.10 | Histogram intersection of decade shares: `Σ min(a,b)` |
+| **Artists** | 0.35 | Cosine over `ln(1 + songs) · idf`, softened by `^0.8` |
+| **Genres** | 0.35 | Cosine over square-rooted genre shares (families and fine genres, averaged), beyond the typical pair, `^1.5` |
+| **Same songs** | 0.12 | Cosine over songs × IDF, softened by `^0.8`; songs kept in several playlists count extra |
+| **Eras** | 0.08 | Histogram intersection of decade shares, beyond the typical pair |
+| **Languages** | 0.05 | The same for best-guess languages (needs a guess for 20%+ of both libraries) |
+| **Listening style** | 0.05 | Closeness of diversity, exploration and nostalgia, beyond the typical pair |
 
-Shares, not raw counts, are compared, so someone with 2,000 tracks can still match someone with 40.
-If either user lacks a signal (e.g. a YouTube-only user with no genre tags), that signal is dropped and the weights are re-normalized.
+**Beyond the typical pair:** almost any two people overlap on genre and era, so those signals are re-read as
+`(x − typical) / (1 − typical)`, where `typical` is the average over pairs of listeners here. No more alike than average
+counts as 0. Languages are only scored when both can be guessed; a missing signal is dropped and the weights re-normalized.
+A signal on which everyone is nearly identical fades out the same way.
 
 ### 4. Final score
 
 ```
-raw   = Σ weight·signal / Σ weight            (0..1)
-score = round(100 · raw ^ 0.55)               (0..100%)
+confidence = min(1, √(songs in the smaller library / 25))
+raw        = confidence · Σ weight·signal / Σ weight      (0..1)
+score      = round(100 · raw ^ 0.5)                       (0..100%)
 ```
 
-The `0.55` calibration exponent (`CALIBRATION_EXPONENT`) spreads scores so they read naturally: raw 0.25 → 47%, 0.5 → 68%, identical → 100%.
+**How the mix was chosen (December 2026):** each real library was split in two, and a version was judged by how often one
+part ranked the other first among all 9 listeners (8 libraries big enough to split, 20 random splits each). Tuning on some
+members and testing on the others gave similar results. It is a small sample: run the comparison again as TuneMate grows.
 
 ### 5. Explanations and shared items
 
@@ -173,7 +180,8 @@ out of the explanation, so a pair that only shares chart hits reads *"Mostly the
 `recomputeForUser` ([`src/lib/matching.ts`](src/lib/matching.ts)) rebuilds the user's taste profile and their
 match rows against every discoverable user whenever they **add, remove, hide/unhide or refresh a playlist**, or
 **change discoverability**. Blocking deletes the pair's match rows right away.
-Because IDF depends on the whole user base, run `npm run recompute` periodically (e.g. a nightly cron) to refresh every pair.
+Scores depend on the whole community, so while there are 30 listeners or fewer every pair is rescored each time. Beyond that,
+run `npm run recompute` periodically (e.g. a nightly cron). Also run it after changing the scoring.
 
 ### Tests
 

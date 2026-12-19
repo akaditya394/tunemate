@@ -62,7 +62,7 @@ export function ScoreBreakdown({ details, open = false }: { details: MatchDetail
         </dl>
       )}
       <p className="mt-2 text-[13px] text-ink-muted">
-        Rare artists you share count for more than chart-toppers. Skipped signals don&apos;t pull the score down. Based on playlists, not play counts.
+        Rare artists you share count for more than chart-toppers. Genres, eras and style only count when you&apos;re more alike than most people here. Skipped signals don&apos;t pull the score down. Based on playlists, not play counts.
       </p>
     </details>
   );

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildTasteProfile, type TasteTrackInput } from "./profile";
-import { buildCorpusStats, histogramIntersection, idf, scoreMatch, weightedJaccard } from "./scoring";
+import { aboveTypical, buildCorpusStats, cosine, histogramIntersection, idf, scoreMatch } from "./scoring";
 import { trackKey } from "../music/normalize";
 
 function t(name: string, artist: string, genres: string[], year: number): TasteTrackInput {
@@ -37,10 +37,24 @@ const D = buildTasteProfile([...hits], 1);
 const others = Array.from({ length: 6 }, () => D);
 const stats = buildCorpusStats([A, B, C, D, ...others]);
 
+const tracksOf = (seed: string, genre: string, n: number, year = 2015) => Array.from({ length: n }, (_, i) => t(`${seed} song ${i}`, `${seed} artist ${i}`, [genre], year));
+const library = (seed: string, genre: string, n: number, year?: number) => buildTasteProfile(tracksOf(seed, genre, n, year), 1);
+/** Six listeners with the same genre and era but entirely different artists. */
+const crowd = Array.from({ length: 6 }, (_, i) => library(`Crowd${i}`, "pop", 30));
+
 describe("primitives", () => {
-  it("weighted Jaccard is 1 for identical and 0 for disjoint vectors", () => {
-    expect(weightedJaccard({ a: 2, b: 1 }, { a: 4, b: 2 })).toBeCloseTo(1);
-    expect(weightedJaccard({ a: 1 }, { b: 1 })).toBe(0);
+  it("cosine is 1 for the same mix at any size and 0 for disjoint vectors", () => {
+    const v = (o: Record<string, number>) => new Map(Object.entries(o));
+    expect(cosine(v({ a: 2, b: 1 }), v({ a: 4, b: 2 }))).toBeCloseTo(1);
+    expect(cosine(v({ a: 1 }), v({ b: 1 }))).toBe(0);
+    expect(cosine(v({}), v({ b: 1 }))).toBe(0);
+  });
+  it("a broad signal counts only beyond the typical pair", () => {
+    expect(aboveTypical(0.6, 0.6)).toBe(0);
+    expect(aboveTypical(0.3, 0.6)).toBe(0);
+    expect(aboveTypical(0.8, 0.6)).toBeCloseTo(0.5);
+    expect(aboveTypical(1, 0.6)).toBe(1);
+    expect(aboveTypical(null, 0.6)).toBeNull();
   });
   it("histogram intersection compares shares", () => {
     expect(histogramIntersection({ "2010s": 1 }, { "2010s": 5 })).toBeCloseTo(1);
@@ -75,7 +89,39 @@ describe("scoreMatch", () => {
   });
 
   it("gives 100 for identical profiles", () => {
-    expect(scoreMatch(A, A, stats).score).toBe(100);
+    const big = library("Same", "indie rock", 30);
+    expect(scoreMatch(big, big, buildCorpusStats([big, big, ...crowd])).score).toBe(100);
+  });
+
+  it("is less sure about tiny libraries, and says so", () => {
+    const tiny = library("Same", "indie rock", 4);
+    const r = scoreMatch(tiny, tiny, buildCorpusStats([tiny, tiny, ...crowd]));
+    expect(r.score).toBeLessThan(70);
+    expect(r.reasons!.join()).toMatch(/Early read/);
+    const big = library("Same", "indie rock", 30);
+    expect(scoreMatch(big, big, buildCorpusStats([big, big, ...crowd])).reasons!.join()).not.toMatch(/Early read/);
+  });
+
+  it("doesn't reward two people for a genre and era everyone here shares", () => {
+    const [x, y] = crowd; // same genre, same decade, no artist in common
+    expect(scoreMatch(x, y, buildCorpusStats(crowd)).score).toBeLessThan(15);
+  });
+
+  it("still finds kindred taste without a single shared artist", () => {
+    const m1 = library("Riff", "thrash metal", 30, 1986);
+    const m2 = library("Doom", "thrash metal", 30, 1984);
+    const st = buildCorpusStats([m1, m2, ...crowd]);
+    expect(scoreMatch(m1, m2, st).sharedArtistCount).toBe(0);
+    expect(scoreMatch(m1, m2, st).score).toBeGreaterThan(50);
+    expect(scoreMatch(m1, m2, st).score).toBeGreaterThan(scoreMatch(m1, crowd[0], st).score + 30);
+  });
+
+  it("ranks one shared rarity above one shared hit", () => {
+    const withArtist = (name: string, seed: string) => buildTasteProfile([...tracksOf(seed, "pop", 30), t("X", name, ["pop"], 2015)], 1);
+    const [hit1, hit2, rare1, rare2] = [withArtist("Big Star", "P"), withArtist("Big Star", "Q"), withArtist("Cult Act", "R"), withArtist("Cult Act", "S")];
+    const others = Array.from({ length: 6 }, (_, i) => withArtist("Big Star", `O${i}`));
+    const st = buildCorpusStats([hit1, hit2, rare1, rare2, ...others]);
+    expect(scoreMatch(rare1, rare2, st).raw).toBeGreaterThan(scoreMatch(hit1, hit2, st).raw);
   });
 
   it("explains the match with decade, genre and artist", () => {

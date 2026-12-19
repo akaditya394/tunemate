@@ -1,38 +1,58 @@
 /**
  * Musical compatibility between two taste profiles. All tuning knobs live here.
- * Platform-independent: it only sees canonical artist/track keys, genre families,
- * eras, languages and DNA scores, never platform ids.
+ * Platform-independent: it only sees canonical artist/track keys, genres, eras,
+ * languages and DNA scores, never platform ids.
  *
- *   raw   = Σ weight_i · similarity_i / Σ weight_i      (over the signals both users have)
+ *   raw   = confidence · Σ weight_i · signal_i / Σ weight_i      (over the signals both users have)
  *   score = round(100 · raw ^ CALIBRATION_EXPONENT)
  *
- * Signals (each in 0..1):
- *   artists   – weighted Jaccard over artist shares, each artist weighted by IDF
- *   tracks    – IDF-weighted overlap coefficient over canonical tracks
- *   genres    – weighted Jaccard over genre-family shares, weighted by IDF
+ * Specific evidence (the things that actually connect two people), each in 0..1:
+ *   artists   – cosine over artists: log song count × IDF, so one shared rarity beats many shared
+ *               hits, fifty songs by one artist don't drown the rest, and a small library can match a big one
+ *   tracks    – cosine over canonical songs × IDF; songs kept in several playlists count extra
+ *
+ * Broad evidence counts only for what it says BEYOND the average pair here (see aboveTypical):
+ *   genres    – genre mix, as families and as fine genres
  *   decades   – histogram intersection of release-decade shares
  *   languages – histogram intersection of best-guess language shares
  *   style     – closeness of diversity, exploration and nostalgia scores
+ * Two people who both play 2010s pop look alike on paper, but so does nearly everyone.
+ *
+ * The mix was chosen by splitting real libraries in two and checking how often each half finds
+ * the other among all listeners (see README, "How the match score works").
  *
  * IDF ("inverse document frequency") is computed over all discoverable users:
  *   idf(x) = ln((N + 1) / (df(x) + 1)) + 1
- * A shared artist only two people have counts several times more than a shared global
- * hit. This does NOT reward obscurity by itself: rare artists you don't share also
- * weigh more in the denominator, so two niche listeners with nothing in common still score low.
+ * This does NOT reward obscurity by itself: rare artists you don't share weigh more in
+ * the denominator, so two niche listeners with nothing in common still score low.
+ *
+ * Confidence scales the score down while either library has fewer than CONFIDENT_TRACKS songs.
  */
 import type { TasteProfile } from "./profile";
 
 export const WEIGHTS = {
-  artists: 0.32,
-  tracks: 0.15,
-  genres: 0.2,
-  decades: 0.1,
-  languages: 0.1,
-  style: 0.13,
+  artists: 0.35,
+  tracks: 0.12,
+  genres: 0.35,
+  decades: 0.08,
+  languages: 0.05,
+  style: 0.05,
 } as const;
 
-/** < 1 lifts mid-range scores so they read naturally (raw 0.25 → ~47%, 0.5 → ~68%). */
-export const CALIBRATION_EXPONENT = 0.55;
+/** < 1 lifts scores so they read naturally. Doesn't change anyone's order. */
+export const CALIBRATION_EXPONENT = 0.5;
+/** < 1 lifts partial overlap, so a healthy handful of shared songs isn't lost inside two big libraries. */
+const OVERLAP_SOFTNESS = 0.8;
+/** > 1 keeps a fairly similar genre mix from counting like a really similar one. */
+const GENRE_SHARPNESS = 1.5;
+/** With fewer songs than this in either library, the score is scaled down: there's too little to go on. */
+export const CONFIDENT_TRACKS = 25;
+/** The typical pair is measured over at most this many pairs, spread evenly over the community. */
+export const TYPICAL_MAX_PAIRS = 500;
+/** Fewer listeners than this and there is no meaningful "typical pair" to compare with. */
+export const TYPICAL_MIN_USERS = 5;
+/** When the typical pair is closer to identical than this, the signal can't tell people apart and its weight fades to nothing. */
+const TYPICAL_MIN_ROOM = 0.08;
 /** How many shared items to show on a match card. */
 export const TOP_SHARED = 5;
 /** A shared decade must be at least this share of both users' tracks to be mentioned. */
@@ -51,7 +71,12 @@ export interface CorpusStats {
   artistDf: Map<string, number>;
   trackDf: Map<string, number>;
   genreDf: Map<string, number>;
+  /** How alike the average pair of listeners already is, per broad signal. */
+  typical: Record<BroadSignal, number>;
 }
+
+/** Signals nearly everyone shares to some degree. */
+type BroadSignal = "genres" | "decades" | "languages" | "style";
 
 export interface MatchDetails {
   score: number;
@@ -82,7 +107,44 @@ export function buildCorpusStats(profiles: TasteProfile[]): CorpusStats {
     bump(trackDf, Object.keys(p.tracks));
     bump(genreDf, Object.keys(familiesOf(p)));
   }
-  return { users: profiles.length, artistDf, trackDf, genreDf };
+  return { users: profiles.length, artistDf, trackDf, genreDf, typical: typicalPair(profiles) };
+}
+
+/** Mean of each broad signal over pairs of listeners: the resemblance you'd get by picking two at random. */
+function typicalPair(profiles: TasteProfile[]): Record<BroadSignal, number> {
+  const sums = { genres: [0, 0], decades: [0, 0], languages: [0, 0], style: [0, 0] };
+  const n = profiles.length;
+  if (n >= TYPICAL_MIN_USERS) {
+    // Pair everyone with their 1st, 2nd, 3rd… neighbour until the budget is spent, so every listener is represented.
+    let budget = Math.max(TYPICAL_MAX_PAIRS, n);
+    for (let gap = 1; gap <= n / 2 && budget > 0; gap++) {
+      for (let i = 0; i < n && budget > 0; i++) {
+        const j = (i + gap) % n;
+        if (gap * 2 === n && i >= j) continue; // the last ring would visit each pair twice
+        budget--;
+        const broad = broadSignals(profiles[i], profiles[j]);
+        for (const k of Object.keys(sums) as BroadSignal[]) {
+          const v = broad[k];
+          if (v === null) continue;
+          sums[k][0] += v;
+          sums[k][1]++;
+        }
+      }
+    }
+  }
+  const mean = ([total, count]: number[]) => (count ? total / count : 0);
+  return { genres: mean(sums.genres), decades: mean(sums.decades), languages: mean(sums.languages), style: mean(sums.style) };
+}
+
+/** How much a broad signal can still say here: 1 normally, 0 when everyone is the same. */
+function room(typical: number): number {
+  return Math.min(1, (1 - typical) / TYPICAL_MIN_ROOM);
+}
+
+/** 0 when no more alike than the average pair, 1 when identical. */
+export function aboveTypical(value: number | null, typical: number): number | null {
+  if (value === null || 1 - typical < 1e-6) return null;
+  return Math.max(0, (value - typical) / (1 - typical));
 }
 
 /** v1 profiles (before families existed) fall back to raw genres. */
@@ -105,35 +167,52 @@ function shares(m: Record<string, number> | undefined): Map<string, number> {
   return out;
 }
 
-/** Σ min(a,b)·w / Σ max(a,b)·w over the union of keys, on share-normalised vectors. */
-export function weightedJaccard(
-  a: Record<string, number>,
-  b: Record<string, number>,
-  weight: (key: string) => number = () => 1,
-): number {
-  const sa = shares(a);
-  const sb = shares(b);
-  if (!sa.size || !sb.size) return 0;
-  let num = 0;
-  let den = 0;
-  for (const k of new Set([...sa.keys(), ...sb.keys()])) {
-    const x = sa.get(k) ?? 0;
-    const y = sb.get(k) ?? 0;
-    const w = weight(k);
-    num += Math.min(x, y) * w;
-    den += Math.max(x, y) * w;
-  }
-  return den > 0 ? num / den : 0;
+/** Cosine of two non-negative vectors: 1 for the same mix, 0 with nothing in common, whatever their sizes. */
+export function cosine(a: Map<string, number>, b: Map<string, number>): number {
+  const norm = (m: Map<string, number>) => Math.sqrt([...m.values()].reduce((s, x) => s + x * x, 0));
+  const size = norm(a) * norm(b);
+  if (!size) return 0;
+  let dot = 0;
+  for (const [k, x] of a) dot += x * (b.get(k) ?? 0);
+  return Math.min(1, dot / size);
 }
 
-/** Σ_shared w / min(Σ_A w, Σ_B w): 1 when the smaller collection is fully contained in the other. */
-export function weightedOverlap(a: string[], b: string[], weight: (key: string) => number = () => 1): number {
-  if (!a.length || !b.length) return 0;
-  const setB = new Set(b);
-  const wa = a.reduce((s, k) => s + weight(k), 0);
-  const wb = b.reduce((s, k) => s + weight(k), 0);
-  const shared = a.filter((k) => setB.has(k)).reduce((s, k) => s + weight(k), 0);
-  return shared / Math.min(wa, wb);
+function weighted(m: Record<string, number>, value: (n: number, key: string) => number): Map<string, number> {
+  return new Map(Object.entries(m).map(([k, n]) => [k, value(n, k)]));
+}
+
+/**
+ * Genre mix compared twice, as families and as fine genres. Cosine of square-rooted shares
+ * (Bhattacharyya), which lets the smaller genres speak too, not just the biggest one.
+ */
+function genreSimilarity(a: TasteProfile, b: TasteProfile): number | null {
+  const roots = (m: Record<string, number>) => new Map([...shares(m)].map(([k, v]) => [k, Math.sqrt(v)]));
+  const compare = (x: Record<string, number>, y: Record<string, number>) => {
+    const [rx, ry] = [roots(x), roots(y)];
+    return rx.size && ry.size ? cosine(rx, ry) : null;
+  };
+  const parts = [compare(familiesOf(a), familiesOf(b)), compare(a.genres ?? {}, b.genres ?? {})].filter((x): x is number => x !== null);
+  return parts.length ? parts.reduce((s, x) => s + x, 0) / parts.length : null;
+}
+
+function comparableLanguages(a: TasteProfile, b: TasteProfile): boolean {
+  return (a.languageCoverage ?? 0) >= LANGUAGE_MIN_COVERAGE && (b.languageCoverage ?? 0) >= LANGUAGE_MIN_COVERAGE;
+}
+
+/** The broad signals before they're compared with the typical pair. */
+function broadSignals(a: TasteProfile, b: TasteProfile): Record<BroadSignal, number | null> {
+  const hasDecades = Object.keys(a.decades).length > 0 && Object.keys(b.decades).length > 0;
+  return {
+    genres: genreSimilarity(a, b),
+    decades: hasDecades ? histogramIntersection(a.decades, b.decades) : null,
+    languages: comparableLanguages(a, b) ? histogramIntersection(a.languages, b.languages) : null,
+    style: styleSimilarity(a, b),
+  };
+}
+
+/** 1 once both libraries are big enough to judge; less while either is tiny. */
+export function confidence(a: TasteProfile, b: TasteProfile): number {
+  return Math.min(1, Math.sqrt(Math.min(a.trackCount, b.trackCount) / CONFIDENT_TRACKS));
 }
 
 export function histogramIntersection(a: Record<string, number> | undefined, b: Record<string, number> | undefined): number {
@@ -165,18 +244,20 @@ export function scoreMatch(a: TasteProfile, b: TasteProfile, stats: CorpusStats)
   const fa = familiesOf(a);
   const fb = familiesOf(b);
 
-  const hasGenres = Object.keys(fa).length > 0 && Object.keys(fb).length > 0;
-  const hasDecades = Object.keys(a.decades).length > 0 && Object.keys(b.decades).length > 0;
-  const hasLanguages =
-    (a.languageCoverage ?? 0) >= LANGUAGE_MIN_COVERAGE && (b.languageCoverage ?? 0) >= LANGUAGE_MIN_COVERAGE;
+  const broad = broadSignals(a, b);
+  const hasLanguages = broad.languages !== null;
+  const artistVector = (p: TasteProfile) => weighted(artistCounts(p), (n, k) => Math.log1p(n) * artistIdf(k));
+  const trackVector = (p: TasteProfile) =>
+    weighted(Object.fromEntries(Object.entries(p.tracks).map(([k, t]) => [k, t.appearances ?? 1])), (n, k) => Math.log1p(n) * trackIdf(k));
 
+  const genres = aboveTypical(broad.genres, stats.typical.genres);
   const components: Record<Signal, number | null> = {
-    artists: weightedJaccard(artistCounts(a), artistCounts(b), artistIdf),
-    tracks: weightedOverlap(Object.keys(a.tracks), Object.keys(b.tracks), trackIdf),
-    genres: hasGenres ? weightedJaccard(fa, fb, genreIdf) : null,
-    decades: hasDecades ? histogramIntersection(a.decades, b.decades) : null,
-    languages: hasLanguages ? histogramIntersection(a.languages, b.languages) : null,
-    style: styleSimilarity(a, b),
+    artists: cosine(artistVector(a), artistVector(b)) ** OVERLAP_SOFTNESS,
+    tracks: cosine(trackVector(a), trackVector(b)) ** OVERLAP_SOFTNESS,
+    genres: genres === null ? null : genres ** GENRE_SHARPNESS,
+    decades: aboveTypical(broad.decades, stats.typical.decades),
+    languages: aboveTypical(broad.languages, stats.typical.languages),
+    style: aboveTypical(broad.style, stats.typical.style),
   };
 
   let num = 0;
@@ -184,10 +265,12 @@ export function scoreMatch(a: TasteProfile, b: TasteProfile, stats: CorpusStats)
   for (const signal of Object.keys(WEIGHTS) as Signal[]) {
     const value = components[signal];
     if (value === null) continue; // missing signal: re-normalise over the rest
-    num += WEIGHTS[signal] * value;
-    den += WEIGHTS[signal];
+    const weight = WEIGHTS[signal] * (signal === "artists" || signal === "tracks" ? 1 : room(stats.typical[signal]));
+    num += weight * value;
+    den += weight;
   }
-  const raw = den > 0 ? num / den : 0;
+  const sure = confidence(a, b);
+  const raw = den > 0 ? (sure * num) / den : 0;
   const score = Math.round(100 * Math.pow(Math.min(Math.max(raw, 0), 1), CALIBRATION_EXPONENT));
 
   // Shared items, niche first (by min share × idf).
@@ -196,9 +279,11 @@ export function scoreMatch(a: TasteProfile, b: TasteProfile, stats: CorpusStats)
   const sharedArtistKeys = [...sa.keys()]
     .filter((k) => sb.has(k))
     .sort((x, y) => Math.min(sb.get(y)!, sa.get(y)!) * artistIdf(y) - Math.min(sb.get(x)!, sa.get(x)!) * artistIdf(x));
+  // Songs: rarest first, then the ones both keep coming back to.
+  const trackWeight = (k: string) => trackIdf(k) * Math.log1p(Math.min(a.tracks[k].appearances ?? 1, b.tracks[k].appearances ?? 1));
   const sharedTrackKeys = Object.keys(a.tracks)
     .filter((k) => k in b.tracks)
-    .sort((x, y) => trackIdf(y) - trackIdf(x));
+    .sort((x, y) => trackWeight(y) - trackWeight(x));
 
   // Genres: prefer fine genres both users have; fall back to shared families.
   const ga = shares(a.genres);
@@ -244,7 +329,8 @@ export function scoreMatch(a: TasteProfile, b: TasteProfile, stats: CorpusStats)
       genre: nicheGenres[0] ?? sharedGenres[0] ?? null,
       decade: sharedDecade,
       languages: sharedLanguages,
-      style: components.style,
+      style: broad.style,
+      early: sure < 1,
       a,
       b,
     }),
@@ -275,6 +361,8 @@ export function buildReasons(x: {
   decade: string | null;
   languages: string[];
   style: number | null;
+  /** One library is still too small for a confident score. */
+  early?: boolean;
   a: TasteProfile;
   b: TasteProfile;
 }): string[] {
@@ -290,6 +378,7 @@ export function buildReasons(x: {
     const explorer = (x.a.dna.exploration + x.b.dna.exploration) / 2 >= 55;
     out.push(explorer ? "Explore music in a similar way: lots of one-off finds" : "Similar listening style: loyal to favourites");
   }
+  if (x.early) return [...out.slice(0, 4), "Early read: there are only a few songs to compare so far"];
   return out.slice(0, 5);
 }
 

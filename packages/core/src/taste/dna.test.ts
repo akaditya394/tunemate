@@ -56,8 +56,10 @@ describe("cross-platform matching", () => {
     expect(m.sharedTrackCount).toBe(3);
     expect(m.sharedArtistCount).toBe(2);
     expect(m.sharedGenres).toContain("indie & alternative");
-    expect(m.score).toBeGreaterThan(70);
-    expect(m.score).toBeGreaterThan(scoreMatch(apple, stranger, stats).score);
+    // Same songs on both sides, but only three of them: a clear match, held back for lack of evidence.
+    expect(m.score).toBeGreaterThan(40);
+    expect(m.components.tracks).toBeCloseTo(1);
+    expect(m.score).toBeGreaterThan(scoreMatch(apple, stranger, stats).score + 30);
     expect(m.reasons).toContain("Have 3 songs in common");
   });
 });
