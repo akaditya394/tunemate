@@ -111,7 +111,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
                   {!joinsPrev && !mine && <span className="mb-0.5 text-[15px] font-bold">{otherName}</span>}
                   {/* A message that is only a song link shows just the song. */}
                   {!(m.preview && m.body.trim() === m.preview.url) && (
-                    <p className={`whitespace-pre-wrap break-words text-[17px] leading-snug ${mine ? "rounded-[18px] bg-ink/10 px-4 py-2.5 text-left" : "py-0.5"}`}>
+                    <p className={`whitespace-pre-wrap break-words text-[17px] leading-snug ${mine ? "bg-accent px-4 font-medium text-accent-on py-2.5 text-left" : "py-0.5"}`}>
                       <Linkified text={m.body} />
                     </p>
                   )}
@@ -128,7 +128,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
       <Icebreakers otherId={otherId} otherName={otherName} variant="chat" defaultOpen={messages.length === 0} onSent={add} />
       <form onSubmit={submit} className="pt-3">
         {error && <p className="note-err mb-2">{error}</p>}
-        <div className="flex items-end gap-2 rounded-[28px] border border-ink bg-ink/[0.06] p-1.5 focus-within:border-[rgb(var(--ink))]">
+        <div className="flex items-end gap-2 border border-ink bg-ink/[0.06] p-1.5 focus-within:border-[rgb(var(--ink))]">
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}

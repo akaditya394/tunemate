@@ -12,7 +12,6 @@ import { ReactionBar } from "@/components/community/ReactionBar";
 import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { Light } from "@/components/Light";
 import { Frame } from "@/components/Frame";
-import { glowVars, tapeGlow } from "@/lib/inks";
 import { RecipientPanel } from "./RecipientPanel";
 
 export default async function MixtapePage({ params }: { params: Promise<{ id: string }> }) {
@@ -31,13 +30,13 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-12">
-      <header className="stock bleed top pb-10" style={glowVars(tapeGlow(tape.theme))}>
+      <header className="stock bleed top pb-10">
         <Light left={list[0]?.art_url} right={list[1]?.art_url} />
         <Link href="/community/mixtapes" className="link text-[16px]">
           All mixtapes
         </Link>
         <div className="mt-6 flex flex-wrap items-end gap-x-9 gap-y-6">
-          <div className="grid w-48 grid-cols-2 overflow-hidden rounded-art shadow-art sm:w-64" aria-hidden>
+          <div className="grid w-48 grid-cols-2 overflow-hidden rounded-art sm:w-64" aria-hidden>
             {list.slice(0, 4).map((s) => (
               <Frame key={s.position} url={s.art_url} seed={s.title + s.artist} label={s.title} className="!rounded-none" />
             ))}

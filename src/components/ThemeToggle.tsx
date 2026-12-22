@@ -17,7 +17,7 @@ export function ThemeToggle({ withLabel = false, className = "" }: { withLabel?:
     }
     const apply = () => {
       root.classList.toggle("dark", next === "dark");
-      document.querySelector('meta[name="theme-color"]:not([media])')?.setAttribute("content", next === "dark" ? "#0a0a0b" : "#ffffff");
+      document.querySelector('meta[name="theme-color"]:not([media])')?.setAttribute("content", next === "dark" ? "#0a0708" : "#ffa0bc");
     };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
@@ -38,7 +38,7 @@ export function ThemeToggle({ withLabel = false, className = "" }: { withLabel?:
       onClick={toggle}
       className={`group inline-flex items-center gap-2 text-[15px] font-semibold ${className}`}
     >
-      <span className="relative grid h-9 w-9 place-items-center rounded-full text-ink group-hover:bg-ink/10 transition-transform duration-300 ease-out group-hover:-rotate-12 group-active:scale-90">
+      <span className="relative grid h-9 w-9 place-items-center text-ink group-hover:text-accent transition-transform duration-300 ease-out group-hover:-rotate-12 group-active:scale-90">
         {/* Sun (shown in dark mode: "go to day") */}
         <svg viewBox="0 0 24 24" className="hidden h-[18px] w-[18px] dark:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <circle cx="12" cy="12" r="4" />

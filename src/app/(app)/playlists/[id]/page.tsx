@@ -62,7 +62,7 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
           {isOwner ? "All your playlists" : `Back to ${owner?.display_name ?? "their profile"}`}
         </Link>
         <div className="mt-6 flex flex-wrap items-end gap-x-9 gap-y-6">
-          <ArtZoom url={playlist.cover_url} seed={playlist.id} label={playlist.title} alt={`${playlist.title} cover`} caption={playlist.title} className="w-48 rounded-art shadow-art sm:w-64" />
+          <ArtZoom url={playlist.cover_url} seed={playlist.id} label={playlist.title} alt={`${playlist.title} cover`} caption={playlist.title} className="w-48 rounded-art sm:w-64" />
           <div className="min-w-0 flex-1 basis-[320px]">
             <h1 className={`display line-clamp-4 break-words ${playlist.title.length > 34 ? "text-[30px] sm:text-[44px]" : "text-[38px] sm:text-[60px]"}`}>{playlist.title}</h1>
             {playlist.description && <p className="mt-3 line-clamp-3 max-w-[60ch] text-[17px] leading-snug text-ink-soft">{playlist.description}</p>}

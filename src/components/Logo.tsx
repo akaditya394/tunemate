@@ -1,11 +1,9 @@
-/** Two lights crossing, and the name. */
+/** Two pictures cut into strips and spliced together, and the name. */
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <span className={`inline-flex items-center gap-2 text-[1.3em] font-extrabold leading-none tracking-[-0.035em] ${className}`}>
-      <svg viewBox="0 0 34 24" className="h-[1.05em] w-auto" aria-hidden>
-        <circle cx="12" cy="12" r="11" fill="rgb(var(--accent))" />
-        <circle cx="22" cy="12" r="11" fill="rgb(var(--ink))" fillOpacity="0.9" />
-        <path d="M17 2.200a11 11 0 0 1 0 19.600 11 11 0 0 1 0-19.600z" fill="rgb(var(--paper))" />
+    <span className={`mast inline-flex items-center gap-2.5 text-[1.12em] leading-none text-accent ${className}`}>
+      <svg viewBox="0 0 28 28" className="h-[1.35em] w-auto" fill="currentColor" aria-hidden>
+        <path d="M0 0h6v20H0zM7.300 8h6v20h-6zM14.700 0h6v20h-6zM22 8h6v20h-6z" />
       </svg>
       TuneMate
     </span>

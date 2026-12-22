@@ -1,10 +1,7 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 import { channels, paletteVars, shadowCss, shadows } from "./packages/core/src/tokens";
-import { accent, glowAlpha, onAccent, rooms, stageDay, stageNight, type Room } from "./packages/core/src/tokens/stage";
-
-// Printed inserts (solid riso blocks) keep the day palette inside them at night.
-const PRINTED_INSERTS = '.dark :is([class~="bg-riso-red"], [class~="bg-riso-blue"], [class~="bg-riso-yellow"], [class~="bg-riso-green"], [class~="bg-riso-pink"])';
+import { onPrintInk, printDay, printInk, printNight, printTint } from "./packages/core/src/tokens/print";
 
 export default {
   content: ["./src/**/*.{ts,tsx}"],
@@ -12,8 +9,8 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Values come from the shared stage tokens (packages/core/src/tokens/stage.ts) as CSS variables,
-        // so dark mode and each room can swap them.
+        // Values come from the shared print tokens (packages/core/src/tokens/print.ts) as CSS variables,
+        // so dark mode can swap them.
         paper: {
           DEFAULT: "rgb(var(--paper) / <alpha-value>)",
           light: "rgb(var(--paper-light) / <alpha-value>)",
@@ -34,8 +31,6 @@ export default {
           green: "rgb(var(--riso-green) / <alpha-value>)",
           pink: "rgb(var(--riso-pink) / <alpha-value>)",
         },
-        // The light a page, a person or a song gives off (see .stock in globals.css).
-        glow: "rgb(var(--glow) / <alpha-value>)",
         accent: { DEFAULT: "rgb(var(--accent) / <alpha-value>)", on: "rgb(var(--accent-on) / <alpha-value>)" },
         cream: "#ffffff",
         // Borders and hard offset shadows (see --rule in globals.css).
@@ -59,7 +54,7 @@ export default {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       keyframes: {
         "fade-up": {
@@ -136,23 +131,18 @@ export default {
         art: shadowCss(shadows.art),
       },
       borderRadius: {
-        card: "14px",
-        control: "10px",
-        art: "6px",
+        card: "0px",
+        control: "0px",
+        art: "0px",
       },
     },
   },
   plugins: [
-    // Theme colours as CSS variables, generated from the shared tokens (day on :root, night on .dark), plus each room's pair.
+    // Theme colours as CSS variables, generated from the shared tokens (day on :root, night on .dark).
     plugin(({ addBase }) => {
-      addBase({ [`:root, ${PRINTED_INSERTS}`]: paletteVars(stageDay) });
-      addBase({ ".dark": paletteVars(stageNight) });
-      // Green blocks carry dark text in both themes, so they use the brighter green.
-      addBase({ 'html [class~="bg-riso-green"]': { "--riso-green": channels(stageNight.risoGreen) } });
-      for (const [sel, theme] of [[":root", "day"], [".dark", "night"]] as const) {
-        addBase({ [sel]: { "--accent": channels(accent[theme]), "--accent-on": channels(onAccent[theme]), "--glow": channels(rooms.people), "--glow-a": String(glowAlpha[theme]) } });
+      for (const [sel, theme, palette] of [[":root", "day", printDay], [".dark", "night", printNight]] as const) {
+        addBase({ [sel]: { ...paletteVars(palette), "--accent": channels(printInk[theme]), "--accent-on": channels(onPrintInk[theme]), "--tint": channels(printTint[theme]) } });
       }
-      for (const name of Object.keys(rooms) as Room[]) addBase({ [`[data-room="${name}"]`]: { "--glow": channels(rooms[name]) } });
     }),
   ],
 } satisfies Config;

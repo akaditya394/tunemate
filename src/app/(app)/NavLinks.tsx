@@ -31,7 +31,7 @@ export function NavLinks({ variant, badge, communityBadge = 0 }: { variant: "top
         const active = isActive(l.href);
         const n = countFor(l.href);
         const count = n > 0 && (
-          <span title={titleFor(l.href, n)} className="grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[12px] font-bold leading-none text-accent-on">
+          <span title={titleFor(l.href, n)} className="grid h-[18px] min-w-[18px] place-items-center bg-ink px-1 text-[12px] font-bold leading-none text-paper">
             {n}
           </span>
         );
@@ -41,7 +41,7 @@ export function NavLinks({ variant, badge, communityBadge = 0 }: { variant: "top
               href={l.href}
               title={l.hint}
               aria-current={active ? "page" : undefined}
-              className={`relative flex items-center justify-center whitespace-nowrap ${top ? "min-h-[44px] gap-1.5 px-3 text-[17px] font-bold tracking-[-0.01em]" : "h-[58px] flex-col gap-0.5 text-[12px] font-semibold"} ${active ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+              className={`relative flex items-center justify-center whitespace-nowrap ${top ? "min-h-[44px] gap-1.5 px-3 text-[16px] font-bold" : "h-[60px] flex-col gap-0.5 text-[12px] font-semibold"} ${active ? "bg-accent text-accent-on" : "text-ink-soft hover:text-accent"}`}
             >
               {!top && (
                 <span className="relative">

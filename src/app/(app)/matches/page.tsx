@@ -45,12 +45,10 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
           ? { title: "Bring songs", body: "Add one playlist, or type a few songs you love, and we'll start comparing your taste with everyone else's.", href: "/playlists", cta: "Add your songs" }
           : { title: "You're early", body: "As friends join and add playlists, their names go up here. Send them the link!" };
     return (
-      <div className="stock bleed">
-        <div className="pt-3">{head}</div>
+      <div className="space-y-6 pt-6 md:space-y-8 md:pt-10">
+        {head}
         <h1 className="sr-only">Your matches</h1>
-        <div className="-mx-5 sm:-mx-8">
-          <EmptyState {...empty} />
-        </div>
+        <EmptyState {...empty} />
       </div>
     );
   }

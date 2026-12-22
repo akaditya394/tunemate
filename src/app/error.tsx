@@ -11,7 +11,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <main data-room="chats" className="stock !rounded-none flex min-h-dvh flex-col justify-center px-4 py-12 md:px-10">
+    <main className="stock flex min-h-dvh flex-col justify-center px-4 py-12 md:px-10">
       <h1 className="display text-[clamp(33px,4.9vw,64px)]">
         That broke
       </h1>

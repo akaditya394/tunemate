@@ -33,7 +33,9 @@ export default async function CommunityPage() {
   return (
     <div>
       <DiscoverHeader page="hub" lines={["Discover"]} standfirst="Matching finds your people. This is where you actually swap songs with them." art={songs.map((s) => ({ url: s.art_url, seed: s.id }))} />
-      <CommunityTabs />
+      <div className="pt-6">
+        <CommunityTabs />
+      </div>
 
       {songs.length > 0 && (
         <Shelf id="today-songs" title="Shared today" caption="Song of the Day" className="pt-10">
@@ -66,7 +68,7 @@ export default async function CommunityPage() {
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-2.5 text-[15px] text-ink-muted">
                   {t.kicker}
-                  {t.badge && <span className="rounded-full bg-accent px-2.5 py-0.5 font-bold text-accent-on">{t.badge}</span>}
+                  {t.badge && <span className="bg-accent px-2.5 py-0.5 font-bold text-accent-on">{t.badge}</span>}
                 </span>
                 <span className="display mt-1 line-clamp-3 break-words text-[25px] sm:text-[30px]">{t.title}</span>
                 <span className="mt-1.5 block max-w-[52ch] text-[16px] leading-snug text-ink-soft">{t.note}</span>

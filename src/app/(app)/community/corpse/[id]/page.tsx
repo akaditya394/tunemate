@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { MOSS } from "@tunemate/core/tokens/stage";
-import { glowVars } from "@/lib/inks";
 import { Folds } from "../Folds";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
@@ -163,7 +161,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
 
       {myTurn && prev && possible && (
         <section className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="stock self-start overflow-hidden p-5" style={glowVars(MOSS)}>
+          <div className="stock self-start overflow-hidden p-5">
             <Light left={prev.art_url} />
             <p className="text-[17px] font-semibold">The song before yours</p>
             <div className="mt-3 space-y-4">

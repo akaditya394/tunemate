@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
-import { OG as C, brandFonts, clip, ogCover } from "@/lib/og";
+import { MAST, OG as C, brandFonts, clip, ogCover } from "@/lib/og";
 import type { TasteProfile } from "@tunemate/core/taste/profile";
 
 /**
@@ -45,8 +45,8 @@ export async function GET() {
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.night, color: C.light, fontFamily: "Schibsted", fontWeight: 500, padding: 56 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34, fontWeight: 800 }}>
-          <span style={{ letterSpacing: -1 }}>TuneMate</span>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34 }}>
+          <span style={MAST}>TuneMate</span>
           <span style={{ color: C.dim, fontSize: 28 }}>My musical DNA</span>
         </div>
 
@@ -54,14 +54,14 @@ export async function GET() {
           <div style={{ display: "flex", justifyContent: "space-between", marginTop: 40 }}>
             {covers.map((c, i) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={i} src={c} alt="" width={181} height={181} style={{ borderRadius: 10, objectFit: "cover" }} />
+              <img key={i} src={c} alt="" width={181} height={181} style={{ objectFit: "cover" }} />
             ))}
           </div>
         )}
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 40 }}>
           <span style={{ fontSize: 30, color: C.dim }}>{name} is</span>
-          <span style={{ marginTop: 10, fontWeight: 800, fontSize: p.personality.name.length > 18 ? 88 : 112, lineHeight: 0.95, letterSpacing: -4 }}>{p.personality.name}</span>
+          <span style={{ ...MAST, marginTop: 10, fontSize: p.personality.name.length > 18 ? 72 : 92, lineHeight: 0.98 }}>{p.personality.name}</span>
           <span style={{ marginTop: 24, fontSize: 32, lineHeight: 1.25 }}>{p.personality.reason}</span>
         </div>
 
@@ -72,8 +72,8 @@ export async function GET() {
                 <span style={{ fontSize: 30 }}>{label}</span>
                 <span style={{ fontSize: 40, fontWeight: 800, lineHeight: 1, letterSpacing: -2 }}>{value === null ? "—" : value}</span>
               </div>
-              <div style={{ display: "flex", height: 8, marginTop: 14, borderRadius: 4, background: C.track }}>
-                <div style={{ display: "flex", width: (462 * (value ?? 0)) / 100, height: 8, borderRadius: 4, background: C.coral }} />
+              <div style={{ display: "flex", height: 14, marginTop: 14, background: C.track }}>
+                <div style={{ display: "flex", width: (462 * (value ?? 0)) / 100, height: 14, background: C.ink }} />
               </div>
             </div>
           ))}

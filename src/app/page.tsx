@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Credits } from "@/components/Credits";
-import { Frame } from "@/components/Frame";
-import { Light } from "@/components/Light";
+import { Splice } from "@/components/Light";
 import { Logo } from "@/components/Logo";
 import { Shelf } from "@/components/Shelf";
 import { SongColumns } from "@/components/SongColumns";
@@ -30,18 +29,16 @@ const PLACES = [
 
 export default async function Landing() {
   const songs = await getFrontSongs();
-  const [a, b] = songs;
-  const wall = songs.slice(0, 7);
   const list = songs.map((s) => ({ title: s.title, artist: s.artist, art_url: s.art, url: null }));
 
   return (
-    <div className="min-h-dvh overflow-x-clip" data-room="people">
+    <div className="min-h-dvh overflow-x-clip">
       <header className="topbar sticky top-0 z-30">
         <div className="mx-auto flex h-[var(--bar)] max-w-[1360px] items-center justify-between px-4 md:px-8">
           <Logo />
           <div className="flex items-center gap-2">
             <ThemeToggle />
-            <Link href="/login" className="btn text-ink hover:bg-ink/10">
+            <Link href="/login" className="btn text-ink hover:text-accent">
               Log in
             </Link>
           </div>
@@ -49,29 +46,22 @@ export default async function Landing() {
       </header>
 
       <main className="mx-auto max-w-[1360px] space-y-20 px-4 pb-24 md:space-y-28 md:px-8">
-        <section className="stock bleed top pb-4 md:pb-8">
-          <Light left={a?.art} right={b?.art} />
-          <div className="grid items-center gap-x-14 gap-y-12 md:min-h-[560px] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <div className="min-w-0 pt-4">
-              <h1 className="display text-[clamp(44px,6vw,84px)]">Find the people who listen like you</h1>
-              <p className="mt-6 max-w-[44ch] text-[19px] leading-snug text-ink-soft sm:text-[22px]">Bring your playlists. TuneMate reads them song by song and shows you who&apos;s actually on your wavelength.</p>
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link href="/login?mode=signup" className="btn-primary min-h-[52px] px-7 text-[17px]">
-                  Join with a playlist
-                </Link>
-                <Link href="/login" className="btn-ghost min-h-[52px] px-7 text-[17px]">
-                  I&apos;ve got an account
-                </Link>
-              </div>
+        <section className="stock bleed top flex flex-col justify-end pb-8 md:min-h-[min(820px,calc(100dvh-var(--bar)))] md:pb-12">
+          <Splice art={[...new Set(songs.map((s) => s.art))].slice(1, 9)} />
+          <h1 className="display text-[10.2vw] !leading-[1.13] md:text-[clamp(52px,7.4vw,118px)]">
+            <span className="cut">Find the people who</span> <br className="md:hidden" />
+            <span className="cut cut-ink md:whitespace-nowrap">listen <br className="md:hidden" />like you</span>
+          </h1>
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-x-12 gap-y-6">
+            <p className="max-w-[42ch] bg-paper p-4 text-[18px] leading-snug sm:text-[20px]">Bring your playlists. TuneMate reads them song by song and shows you who&apos;s actually on your wavelength.</p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link href="/login?mode=signup" className="btn-primary min-h-[56px] px-7 text-[17px]">
+                Join with a playlist
+              </Link>
+              <Link href="/login" className="btn-ghost min-h-[56px] px-7 text-[17px]">
+                I&apos;ve got an account
+              </Link>
             </div>
-            {/* Two listeners' covers with the shared ones in the middle: the idea of the whole thing. */}
-            {wall.length === 7 && (
-              <div className="group mx-auto grid w-full max-w-[600px] grid-cols-4 gap-2.5" data-queue>
-                {wall.map((s, i) => (
-                  <Frame key={s.art} url={s.art} seed={s.title} play={{ title: s.title, artist: s.artist }} className={`w-full animate-drop shadow-art ${["", "mt-[28%]", "mt-[-14%]", "mt-[14%]", "", "col-span-2 -mt-[2%]", "mt-[14%]"][i]}`} style={{ animationDelay: `${i * 70}ms` }} />
-                ))}
-              </div>
-            )}
           </div>
         </section>
 
@@ -85,9 +75,9 @@ export default async function Landing() {
           <h2 id="how" className="sr-only">
             How it works
           </h2>
-          <ol className="grid gap-x-14 gap-y-10 md:grid-cols-3">
+          <ol className="grid gap-[2px] border-2 border-accent bg-accent md:grid-cols-3">
             {STEPS.map((s) => (
-              <li key={s.title}>
+              <li key={s.title} className="bg-paper p-6 sm:p-8">
                 <h3 className="display text-[26px] sm:text-[30px]">{s.title}</h3>
                 <p className="mt-3 max-w-[40ch] text-[18px] leading-snug text-ink-soft">{s.body}</p>
               </li>
@@ -114,13 +104,12 @@ export default async function Landing() {
           </ul>
         </section>
 
-        <section className="stock flex flex-wrap items-center justify-between gap-x-12 gap-y-6 overflow-hidden px-6 py-10 sm:px-12 sm:py-14">
-          <Light left={songs[2]?.art} right={songs[3]?.art} />
+        <section className="flex flex-wrap items-center justify-between gap-x-12 gap-y-6 bg-accent px-6 py-10 text-accent-on sm:px-12 sm:py-14">
           <div className="min-w-0">
-            <h2 className="display text-[32px] sm:text-[48px]">Put a playlist in, see who turns up</h2>
-            <p className="mt-3 max-w-[48ch] text-[17px] leading-snug text-ink-soft">It&apos;s free. Your email and exact location are never shown to anyone.</p>
+            <h2 className="display !text-accent-on text-[32px] sm:text-[52px]">Put a playlist in, see who turns up</h2>
+            <p className="mt-3 max-w-[48ch] text-[17px] font-medium leading-snug">It&apos;s free. Your email and exact location are never shown to anyone.</p>
           </div>
-          <Link href="/login?mode=signup" className="btn-primary min-h-[52px] px-7 text-[17px]">
+          <Link href="/login?mode=signup" className="btn min-h-[56px] bg-paper text-ink hover:bg-ink hover:text-paper px-7 text-[17px]">
             Join with a playlist
           </Link>
         </section>

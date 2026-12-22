@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Bar } from "@/components/DialStrip";
-import { glowVars, tapeGlow } from "@/lib/inks";
 import type { Author } from "@tunemate/core/community/shared";
 import { MIXTAPE_THEMES } from "@tunemate/core/community/shared";
 import type { Feature, Issue } from "@/lib/weekly/server";
@@ -169,7 +168,7 @@ export function IssueView({
                     const theme = MIXTAPE_THEMES.find((t) => t.id === s(f).theme) ?? MIXTAPE_THEMES[0];
                     return (
                       <li key={f.target_id}>
-                        <Link href={`/community/mixtapes/${f.target_id}`} className="stock block p-4" style={glowVars(tapeGlow(theme.id))}>
+                        <Link href={`/community/mixtapes/${f.target_id}`} className="stock block p-4">
                           <p className="headline text-[21px]">{s(f).title as string}</p>
                           <p className="mt-1 text-[15px] opacity-80">
                             {theme.label}, {plural(Number(s(f).tracks), "song")}, {plural(Number(s(f).reactions), "reaction")}

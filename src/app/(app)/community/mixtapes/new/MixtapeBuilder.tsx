@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createMixtape } from "@/app/actions/community";
 import { MIXTAPE_MAX, MIXTAPE_MIN, MIXTAPE_THEMES, type LibrarySong, type MixtapeTheme } from "@tunemate/core/community/shared";
-import { glowVars, tapeGlow } from "@/lib/inks";
 import { TrackPicker } from "@/components/community/TrackPicker";
 import { Avatar } from "@/components/Art";
 
@@ -60,7 +59,7 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
                 onClick={() => setTheme(t.id)}
                 aria-pressed={theme === t.id}
                 className={`stock min-h-[60px] px-3 py-2 text-left text-[16px] font-bold leading-tight transition duration-200 ease-out ${theme === t.id ? "ring-2 ring-ink" : "opacity-75 hover:opacity-100"}`}
-                style={glowVars(tapeGlow(t.id))}
+               
               >
                 {t.label}
               </button>

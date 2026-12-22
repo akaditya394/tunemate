@@ -3,7 +3,6 @@ import { requireUser } from "@/lib/supabase/server";
 import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/Art";
 import { NavLinks } from "./NavLinks";
-import { Room } from "./Room";
 import { Credits } from "@/components/Credits";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -19,7 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const name = profile?.display_name ?? "You";
 
   return (
-    <Room>
+    <div className="flex min-h-dvh flex-col bg-paper text-ink">
       {/* One bar for both sizes: the words move to the bottom of the screen on phones. */}
       <header className="topbar sticky top-0 z-30">
         <div className="mx-auto flex h-[var(--bar)] w-full max-w-[1360px] items-center gap-5 px-4 md:px-8">
@@ -44,9 +43,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Credits className="mx-auto w-full max-w-[1360px] px-4 py-6 md:px-8" />
       </footer>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-accent bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
         <NavLinks variant="bottom" badge={incoming ?? 0} communityBadge={myTurns ?? 0} />
       </nav>
-    </Room>
+    </div>
   );
 }

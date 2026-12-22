@@ -23,7 +23,7 @@ export function Shelf({ title, caption, action, children, id, className = "", qu
     <section aria-labelledby={id} className={className}>
       <div className="flex items-end justify-between gap-6">
         <div className="min-w-0">
-          {caption && <p className="eyebrow">{caption}</p>}
+          {caption && <p className="eyebrow mb-1.5">{caption}</p>}
           <h2 id={id} className="display text-[26px] sm:text-[32px]">
             {title}
           </h2>
@@ -32,7 +32,7 @@ export function Shelf({ title, caption, action, children, id, className = "", qu
           {action}
           {!(edge.start && edge.end) && (
             <span className="hidden items-center gap-1 md:flex">
-              <button type="button" className="icon-btn border border-ink" aria-label="Scroll back" disabled={edge.start} onClick={() => go(-1)}>
+              <button type="button" className="icon-btn border-2 border-ink" aria-label="Scroll back" disabled={edge.start} onClick={() => go(-1)}>
                 <Chevron back />
               </button>
               <button type="button" className="icon-btn border border-ink" aria-label="Scroll on" disabled={edge.end} onClick={() => go(1)}>

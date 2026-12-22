@@ -24,7 +24,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
     <div className="space-y-16 md:space-y-20">
       <header className="stock bleed top pb-10 md:pb-14">
         <Light left={covers[0]?.url} right={covers[1]?.url} />
-        <DnaIntro p={p} shareable={shareable} counts={counts} covers={covers.slice(0, 5)} />
+        <DnaIntro p={p} shareable={shareable} counts={counts} />
       </header>
 
       {p.repeatTracks.length > 0 && (

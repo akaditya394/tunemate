@@ -39,6 +39,7 @@ export function PlayButton({ song, variant = "round", className = "" }: { song: 
   return (
     <button
       type="button"
+      data-current={current || undefined}
       data-song={JSON.stringify(item)}
       aria-label={`${on ? "Pause" : "Play"} ${song.title} by ${song.artist}`}
       onClick={(e) => {
@@ -49,8 +50,8 @@ export function PlayButton({ song, variant = "round", className = "" }: { song: 
       }}
       className={
         variant === "cover"
-          ? `absolute inset-0 z-10 grid h-full w-full place-items-center rounded-[inherit] text-white transition-[background-color,opacity] duration-150 ${current ? "bg-black/55 opacity-100" : "bg-black/45 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:opacity-100"} ${className}`
-          : `grid shrink-0 place-items-center rounded-full bg-ink text-paper transition-transform duration-150 ease-out hover:scale-105 active:scale-95 ${variant === "big" ? "h-14 w-14" : "h-10 w-10"} ${className}`
+          ? `absolute inset-0 z-10 grid h-full w-full place-items-center rounded-[inherit] text-white transition-[background-color,opacity] duration-150 ${current ? "bg-black/40 opacity-100" : "bg-black/30 opacity-0 focus-visible:opacity-100 group-hover:opacity-100 hover:opacity-100"} ${className}`
+          : `grid shrink-0 place-items-center bg-accent text-accent-on transition-transform duration-150 ease-out hover:scale-105 active:scale-95 ${variant === "big" ? "h-14 w-14" : "h-10 w-10"} ${className}`
       }
     >
       {icon}

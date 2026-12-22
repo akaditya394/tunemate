@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { SKY } from "@tunemate/core/tokens/stage";
-import { glowVars } from "@/lib/inks";
 import { Light } from "@/components/Light";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
@@ -78,7 +76,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-12">
-      <header className="stock bleed top pb-10" style={glowVars(SKY)}>
+      <header className="stock bleed top pb-10">
         <Light left={lit[0]} right={lit[1]} />
         <div className="flex flex-wrap items-center justify-between gap-x-6 text-[16px] text-ink-soft">
           <Link href="/community/challenges" className="link">

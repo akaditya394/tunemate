@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { themeOf } from "@tunemate/core/community/shared";
-import { glowVars, tapeGlow } from "@/lib/inks";
 import { Frame } from "../Frame";
 import { Light } from "../Light";
 
@@ -8,11 +7,11 @@ import { Light } from "../Light";
 export function MixtapeCard({ id, title, theme, creatorName, trackCount, covers, badge, footer }: { id: string; title: string; theme: string; creatorName: string; trackCount: number; covers: { art_url: string | null; title: string; artist: string }[]; badge?: string | null; footer?: React.ReactNode }) {
   return (
     <Link href={`/community/mixtapes/${id}`} className="group block h-full">
-      <article className="stock flex h-full flex-col overflow-hidden p-5" style={glowVars(tapeGlow(theme))}>
+      <article className="stock flex h-full flex-col overflow-hidden p-5">
         <Light left={covers.find((c) => c.art_url)?.art_url} />
         <p className="flex min-h-[28px] items-center justify-between gap-3 text-[15px] text-ink-soft">
           <span className="truncate">{themeOf(theme).label}</span>
-          {badge && <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 font-bold text-accent-on">{badge}</span>}
+          {badge && <span className="shrink-0 bg-accent px-2.5 py-0.5 font-bold text-accent-on">{badge}</span>}
         </p>
         <h3 className="display mt-1 line-clamp-3 break-words text-[27px] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{title}</h3>
         <p className="mt-1 text-[16px] text-ink-soft">

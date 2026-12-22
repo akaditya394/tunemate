@@ -1,9 +1,7 @@
 import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
-import { glowFor } from "@tunemate/core/tokens/stage";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
-import { glowVars } from "@/lib/inks";
 import { getMember } from "@/server/services/people";
 import { isUuid } from "@tunemate/core/validate";
 import { ConnectButton } from "@/components/ConnectButton";
@@ -36,10 +34,10 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
 
   return (
     <div className="space-y-16">
-      <header className="stock bleed top pb-10 md:pb-14" style={glowVars(glowFor(profile.id))}>
+      <header className="stock bleed top pb-10 md:pb-14">
         <Light left={shelf[0]?.url} right={shelf[1]?.url} />
         <div className="flex flex-wrap items-end gap-x-9 gap-y-6">
-          <Avatar url={profile.avatar_url} name={profile.display_name} seed={profile.id} className="h-32 w-32 text-[52px] shadow-art sm:h-52 sm:w-52 sm:text-[84px]" />
+          <Avatar url={profile.avatar_url} name={profile.display_name} seed={profile.id} className="h-32 w-32 text-[52px] sm:h-52 sm:w-52 sm:text-[84px]" />
           <div className="min-w-0 flex-1 basis-[320px]">
             <p className="text-[17px] text-ink-soft">{[profile.city, profile.age].filter(Boolean).join(", ") || "Listener"}</p>
             <h1 className="display mt-1 break-words text-[40px] sm:text-[72px]">{profile.display_name}</h1>
@@ -99,7 +97,7 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
       {todaySong && (
         <section className="stock flex flex-wrap items-center gap-x-8 gap-y-5 overflow-hidden p-5 sm:p-8">
           <Light left={todaySong.art_url} />
-          <Frame url={todaySong.art_url} seed={todaySong.title + todaySong.artist} label={todaySong.title} play={{ title: todaySong.title, artist: todaySong.artist, url: todaySong.url }} className="group w-32 shadow-art sm:w-48" />
+          <Frame url={todaySong.art_url} seed={todaySong.title + todaySong.artist} label={todaySong.title} play={{ title: todaySong.title, artist: todaySong.artist, url: todaySong.url }} className="group w-32 sm:w-48" />
           <div className="min-w-0 flex-1 basis-[240px]">
             <h2 className="text-[16px] text-ink-soft">Their song of the day</h2>
             <p className="display mt-1 line-clamp-3 break-words text-[28px] sm:text-[40px]">{todaySong.title}</p>

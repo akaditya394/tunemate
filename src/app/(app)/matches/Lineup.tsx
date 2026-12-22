@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { RankedMatch } from "@tunemate/core/api/people";
 import { scoreLabel } from "@tunemate/core/taste/summary";
-import { glowFor } from "@tunemate/core/tokens/stage";
-import { glowVars } from "@/lib/inks";
 import { player, videoId, type PlayerSong } from "@/lib/player";
 import { Avatar } from "@/components/Art";
 import { ConnectButton } from "@/components/ConnectButton";
@@ -30,7 +28,7 @@ function common(m: RankedMatch): string | null {
 const songsOf = (m: RankedMatch) => m.details.sharedTracks.map((t) => ({ title: t.name, artist: t.artist, art_url: t.art, url: null }));
 
 /**
- * Your people. The closest match opens the page, lit by your covers on one side and theirs on the other. Everyone
+ * Your people. The closest match opens the page: one of your covers and one of theirs, cut into strips and spliced. Everyone
  * else is one row below: pick a face and the whole top changes to them. `people` is best match first; `order`
  * is the full list's own order.
  */
@@ -58,17 +56,17 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
 
   return (
     <>
-      <header ref={top} className="stock bleed top pb-10 md:pb-14" style={glowVars(glowFor(m.userId))}>
+      <header ref={top} className="stock bleed top pb-10 md:pb-14">
         <Light key={`light-${m.userId}`} left={myArt} right={theirs} />
         {head}
         <h1 className="sr-only">Your people, closest first</h1>
 
-        <article key={m.userId} aria-label={`${m.displayName}, ${score}% in tune`} className="mt-8 grid animate-wipe items-center gap-x-12 gap-y-9 md:mt-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <article key={m.userId} aria-label={`${m.displayName}, ${score}% in tune`} className="span mt-8 grid animate-wipe items-center gap-x-12 gap-y-9 md:min-h-[440px] md:mt-12 md:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">
           <div className="min-w-0" aria-live="polite">
             <p className="text-[17px] font-semibold text-ink-soft">{m.userId === twinId ? "Your taste twin" : scoreLabel(m.score)}</p>
             <h2 className="mt-2 flex items-center gap-4">
               <Avatar url={m.avatarUrl} name={m.displayName} seed={m.userId} className="h-14 w-14 text-[22px] sm:h-[72px] sm:w-[72px] sm:text-[28px]" />
-              <span className="display min-w-0 break-words text-[38px] sm:text-[60px]">{m.displayName}</span>
+              <span className="display min-w-0 break-words text-[clamp(26px,8vw,38px)] sm:text-[60px] lg:text-[72px]">{m.displayName}</span>
             </h2>
             <p className="mt-5 max-w-[46ch] text-[18px] leading-snug sm:text-[21px]">
               <span className="font-bold">{score}% in tune.</span> {sentence(m.details.highlight ?? m.details.explanation)} {common(m)}
@@ -113,7 +111,7 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
         {people.map((p, n) => (
           <li key={p.userId}>
             <button type="button" onClick={() => pick(n)} aria-pressed={n === i} aria-label={`${p.displayName}, ${Math.round(p.score)}% in tune`} className="group block w-[112px] text-center md:w-[148px]">
-              <span className={`block rounded-full p-1 ring-2 transition-shadow duration-200 ${n === i ? "ring-accent" : "ring-transparent group-hover:ring-ink/30"}`}>
+              <span className={`block rounded-full p-1 ring-[3px] transition-shadow duration-200 ${n === i ? "ring-accent" : "ring-transparent group-hover:ring-ink/30"}`}>
                 <Avatar url={p.avatarUrl} name={p.displayName} seed={p.userId} className="aspect-square w-full text-[34px] md:text-[44px]" />
               </span>
               <span className="mt-2.5 block truncate text-[16px] font-bold">{p.displayName}</span>
@@ -172,7 +170,7 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
                     <span className="block truncate text-[17px] font-bold">{p.displayName}</span>
                     <span className="block truncate text-[15px] text-ink-muted">{common(p) ?? p.details.explanation}</span>
                   </span>
-                  <span className="text-[19px] font-extrabold tabular-nums">{Math.round(p.score)}%</span>
+                  <span className="mast text-[17px] tabular-nums text-accent">{Math.round(p.score)}%</span>
                 </button>
               </li>
             );
@@ -185,17 +183,25 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
 
 const first = (name: string) => name.trim().split(/\s+/)[0] || name;
 
-/** The songs you both have, as covers: the biggest is the rarest thing you share. Each one plays. */
+/** The songs you both have, as covers, rarest first. Each one plays. */
 function Covers({ m }: { m: RankedMatch }) {
   const seen = new Set<string>();
-  const songs = m.details.sharedTracks.filter((t) => t.art && !seen.has(t.art) && seen.add(t.art));
+  // One per artist when that leaves enough: songs off one album share a picture under different addresses.
+  const one = (key: (t: RankedMatch["details"]["sharedTracks"][number]) => string) => {
+    seen.clear();
+    return m.details.sharedTracks.filter((t) => t.art && !seen.has(key(t)) && seen.add(key(t)));
+  };
+  const artists = one((t) => t.artist);
+  const songs = artists.length >= 3 ? artists : one((t) => t.art!);
   if (!songs.length) return null;
-  if (songs.length < 3) return <Frame url={songs[0]!.art} seed={songs[0]!.name} play={{ title: songs[0]!.name, artist: songs[0]!.artist }} className="w-full max-w-[420px] shadow-art md:ml-auto" />;
+  // Along the foot of the splice, so the picture behind stays whole.
   return (
-    <div className={`grid gap-2.5 md:ml-auto md:w-full md:max-w-[620px] ${songs.length >= 5 ? "grid-cols-4" : "grid-cols-3"}`} data-queue>
-      {songs.slice(0, songs.length >= 5 ? 5 : 3).map((t, n) => (
-        <Frame key={t.art} url={t.art} seed={t.name + t.artist} play={{ title: t.name, artist: t.artist }} className={`animate-drop shadow-art ${n === 0 ? "col-span-2 row-span-2" : ""}`} style={{ animationDelay: `${n * 60}ms` }} />
+    <ul className="grid grid-cols-5 gap-2 self-end md:ml-auto md:w-full md:max-w-[560px]" data-queue>
+      {songs.slice(0, 5).map((t, n) => (
+        <li key={t.art} className="group">
+          <Frame url={t.art} seed={t.name + t.artist} play={{ title: t.name, artist: t.artist }} className="animate-drop border-2 border-paper" style={{ animationDelay: `${n * 60}ms` }} />
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

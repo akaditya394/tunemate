@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { glowFor } from "@tunemate/core/tokens/stage";
-import { glowVars } from "@/lib/inks";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@tunemate/core/validate";
@@ -66,7 +64,7 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="space-y-10">
-      <article className="stock bleed top pb-9" style={glowVars(glowFor(take.user_id))}>
+      <article className="stock bleed top pb-9">
         <Link href="/community/takes" className="link mb-6 inline-block text-[16px]">
           All hot takes
         </Link>

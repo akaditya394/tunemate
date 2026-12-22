@@ -1,18 +1,21 @@
 /** Shared helpers for generated share images (next/og). */
 
-/** The site's dark look (packages/core/src/tokens/stage), as hex for Satori. */
+/** The site's dark look (packages/core/src/tokens/print), as hex for Satori. */
 export const OG = {
-  night: "#0a0a0b",
-  light: "#ffffff",
-  dim: "#aaaaaf",
-  track: "#2c2c30",
-  coral: "#ff765e",
+  night: "#0a0708",
+  light: "#ffe8ee",
+  dim: "#c498a6",
+  track: "#2e1b22",
+  ink: "#ff6292",
 };
 
+/** A headline: the wide heavy face, in capitals, in the site's ink. */
+export const MAST = { fontFamily: "Anybody", fontWeight: 900, textTransform: "uppercase", letterSpacing: -1, color: OG.ink } as const;
+
 /** Loads just the glyphs needed from Google Fonts (free, no key). Returns null if offline. */
-async function googleFont(family: string, weight: number, text: string): Promise<ArrayBuffer | null> {
+async function googleFont(family: string, axes: string, text: string): Promise<ArrayBuffer | null> {
   try {
-    const css = await fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:wght@${weight}&text=${encodeURIComponent(text)}`, {
+    const css = await fetch(`https://fonts.googleapis.com/css2?family=${encodeURIComponent(family)}:${axes}&text=${encodeURIComponent(text)}`, {
       headers: { "User-Agent": "Mozilla/5.0 (Windows NT 6.1)" },
       next: { revalidate: 86400 },
     }).then((r) => r.text());
@@ -24,11 +27,16 @@ async function googleFont(family: string, weight: number, text: string): Promise
   }
 }
 
-/** Schibsted Grotesk, medium and heavy, cut down to the letters in `text`. Empty when offline: Satori's own font steps in. */
+/** Schibsted Grotesk, medium and heavy, and Anybody for headlines, cut down to the letters in `text`. Empty when offline: Satori's own font steps in. */
 export async function brandFonts(text: string) {
-  const letters = [...new Set(text)].sort().join("");
-  const files = await Promise.all(([500, 800] as const).map(async (weight) => ({ weight, data: await googleFont("Schibsted Grotesk", weight, letters) })));
-  const fonts = files.flatMap(({ weight, data }) => (data ? [{ name: "Schibsted", data, weight, style: "normal" as const }] : []));
+  const letters = [...new Set(text + text.toUpperCase())].sort().join("");
+  const faces = [
+    { name: "Schibsted", weight: 500, family: "Schibsted Grotesk", axes: "wght@500" },
+    { name: "Schibsted", weight: 800, family: "Schibsted Grotesk", axes: "wght@800" },
+    { name: "Anybody", weight: 900, family: "Anybody", axes: "wdth,wght@125,900" },
+  ] as const;
+  const files = await Promise.all(faces.map(async (f) => ({ ...f, data: await googleFont(f.family, f.axes, letters) })));
+  const fonts = files.flatMap(({ name, weight, data }) => (data ? [{ name, data, weight, style: "normal" as const }] : []));
   return fonts.length ? fonts : undefined;
 }
 

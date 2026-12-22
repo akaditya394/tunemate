@@ -1,23 +1,21 @@
 import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { NOSTALGIA_YEARS } from "@tunemate/core/taste/profile";
 import { writeBrief } from "@tunemate/core/taste/brief";
-import type { ArtItem } from "@/components/ArtMosaic";
 import { Bar, DialStrip } from "@/components/DialStrip";
-import { Frame } from "@/components/Frame";
 import { SectionHead } from "@/components/SectionHead";
 import { DnaShareButton } from "./DnaShareButton";
 
 const LANGUAGE_MIN_COVERAGE = 0.2;
 
 /** Who you are as a listener, and the paragraph about it. Profiles from before the DNA scores show their vibe. */
-export function DnaIntro({ p, shareable, counts, covers }: { p: TasteProfile; shareable: boolean; counts: string; covers: ArtItem[] }) {
+export function DnaIntro({ p, shareable, counts }: { p: TasteProfile; shareable: boolean; counts: string }) {
   const dna = p.version === 2;
   const brief = dna ? writeBrief(p) : null;
   return (
-    <div className="grid items-center gap-x-14 gap-y-10 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-      <div className="min-w-0">
+    <div className="span md:grid md:min-h-[520px] md:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] md:items-center">
+      <div className="min-w-0 md:pr-12">
         <p className="text-[17px] font-semibold text-ink-soft">Your taste</p>
-        <h1 className="display mt-2 text-[42px] sm:text-[72px]">{dna ? p.personality.name : p.vibe.label}</h1>
+        <h1 className="display mt-2 text-[42px] sm:text-[64px] lg:text-[80px]">{dna ? p.personality.name : p.vibe.label}</h1>
         <p className="mt-4 max-w-[46ch] text-[19px] font-semibold leading-snug sm:text-[21px]">{dna ? p.personality.reason : p.vibe.description}</p>
         {brief && <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-soft">{brief}</p>}
         <p className="mt-4 text-[16px] text-ink-soft">{counts}</p>
@@ -27,13 +25,6 @@ export function DnaIntro({ p, shareable, counts, covers }: { p: TasteProfile; sh
           </div>
         )}
       </div>
-      {covers.length === 5 && (
-        <div className="grid grid-cols-4 grid-rows-2 gap-2.5" aria-hidden>
-          {covers.map((c, i) => (
-            <Frame key={c.seed} url={c.url} seed={c.seed} className={`animate-drop shadow-art ${i === 0 ? "col-span-2 row-span-2" : ""}`} style={{ animationDelay: `${i * 60}ms` }} />
-          ))}
-        </div>
-      )}
     </div>
   );
 }

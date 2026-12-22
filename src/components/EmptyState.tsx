@@ -15,7 +15,7 @@ export function EmptyState({ title, body, href, cta }: { title: string; body: st
       </div>
       <div className="hidden items-end gap-3 md:flex" aria-hidden>
         {["h-28 w-28", "h-20 w-20", "h-14 w-14"].map((s) => (
-          <span key={s} className={`rounded-art bg-ink/10 ${s}`} />
+          <span key={s} className={`border-2 border-accent ${s}`} />
         ))}
       </div>
     </div>

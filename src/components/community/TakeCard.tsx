@@ -60,7 +60,7 @@ export function TakeVote({
             onClick={() => vote(v)}
             aria-pressed={s.mine === v}
             aria-label={total ? `${word}, ${share}% of ${total} vote${total === 1 ? "" : "s"}` : word}
-            className={`flex min-h-[52px] items-center justify-between gap-2 overflow-hidden px-4 transition-colors duration-200 active:scale-[0.98] ${v ? "rounded-l-full pl-5" : "flex-row-reverse rounded-r-full pr-5"} ${s.mine === v ? "bg-ink text-paper" : "bg-ink/10 hover:bg-ink/20"}`}
+            className={`flex min-h-[52px] items-center justify-between gap-2 overflow-hidden px-4 transition-colors duration-200 active:scale-[0.98] ${v ? "pl-5" : "flex-row-reverse pr-5"} ${s.mine === v ? "bg-ink text-paper" : "bg-ink/10 hover:bg-ink/20"}`}
           >
             <span className="text-[18px] font-bold">
               {word}

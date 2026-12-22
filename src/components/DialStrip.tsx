@@ -26,11 +26,11 @@ export function DialStrip({ label, value, left, right, hint, delay = 0 }: { labe
 export function Bar({ value, knob = false, delay = 0, className = "", label }: { value: number; knob?: boolean; delay?: number; className?: string; label?: string }) {
   return (
     <div
-      className={`relative h-1 rounded-full bg-ink/15 ${className}`}
+      className={`relative h-2.5 bg-ink/15 ${className}`}
       {...(label ? { role: "meter", "aria-label": label, "aria-valuenow": value, "aria-valuemin": 0, "aria-valuemax": 100 } : { "aria-hidden": true })}
     >
-      <span className="absolute inset-y-0 left-0 origin-left animate-grow-x rounded-full bg-accent" style={{ width: `${value}%`, animationDelay: `${delay}ms` }} />
-      {knob && <span className="absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 animate-fade-in rounded-full bg-accent" style={{ left: `${Math.max(1.5, Math.min(98.5, value))}%`, animationDelay: `${delay + 260}ms` }} />}
+      <span className="absolute inset-y-0 left-0 origin-left animate-grow-x bg-accent" style={{ width: `${value}%`, animationDelay: `${delay}ms` }} />
+      {knob && <span className="absolute top-1/2 h-6 w-2 -translate-x-1/2 -translate-y-1/2 animate-fade-in bg-ink" style={{ left: `${Math.max(1.5, Math.min(98.5, value))}%`, animationDelay: `${delay + 260}ms` }} />}
     </div>
   );
 }

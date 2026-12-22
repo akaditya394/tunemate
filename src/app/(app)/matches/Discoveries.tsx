@@ -2,8 +2,6 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { glowFor } from "@tunemate/core/tokens/stage";
-import { glowVars } from "@/lib/inks";
 import { Avatar } from "@/components/Art";
 import { Frame } from "@/components/Frame";
 import { Light } from "@/components/Light";
@@ -45,7 +43,7 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
           const pics = art(p).slice(0, 3);
           return (
             <li key={p.userId} className={`w-[84vw] max-w-[380px] md:w-[380px] ${s === "skipped" ? "opacity-60" : ""}`}>
-              <article className="stock flex h-full flex-col overflow-hidden p-5" style={glowVars(glowFor(p.userId))}>
+              <article className="stock flex h-full flex-col overflow-hidden p-5">
                 <Light left={pics[0]?.url} />
                 <div className="flex items-center gap-3">
                   <Avatar url={p.avatarUrl} name={p.displayName} seed={p.userId} className="h-14 w-14 text-[20px]" />

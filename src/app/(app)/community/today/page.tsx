@@ -9,8 +9,6 @@ import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { Light } from "@/components/Light";
 import { Frame } from "@/components/Frame";
-import { glowVars } from "@/lib/inks";
-import { glowFor } from "@tunemate/core/tokens/stage";
 import { SongRow, Byline } from "@/components/community/SongCard";
 import { ReactionBar } from "@/components/community/ReactionBar";
 import { ReportButton } from "@/components/community/ReportButton";
@@ -75,11 +73,11 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
             return (
               <li key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
                 <article>
-                  <div className="stock overflow-hidden p-5" style={glowVars(glowFor(p.user_id))}>
+                  <div className="stock overflow-hidden p-5">
                     <Light left={p.art_url} />
                     <Byline author={author(p.user_id)} when={timeAgo(p.created_at)} />
                     <div className="mt-4 flex items-start gap-5">
-                      <Frame url={p.art_url} seed={p.title + p.artist} label={p.title} play={{ title: p.title, artist: p.artist, url: p.url }} className="w-28 shrink-0 shadow-art sm:w-40" />
+                      <Frame url={p.art_url} seed={p.title + p.artist} label={p.title} play={{ title: p.title, artist: p.artist, url: p.url }} className="w-28 shrink-0 sm:w-40" />
                       <div className="min-w-0 flex-1">
                         <h3 className="display line-clamp-3 break-words text-[24px] sm:text-[30px]">{p.title}</h3>
                         <p className="mt-1 text-[17px] text-ink-soft">{p.artist}</p>
