@@ -1,6 +1,6 @@
 /**
- * Your people, as on the website: the closest match opens the page, with your covers and theirs spliced above
- * them (see Screen). Everyone else is one row below: tap a face and the whole top changes to them.
+ * Your people, as on the website: the closest match opens the page on a poster in their own colours, with one of your
+ * covers and one of theirs. Everyone else is one row below: tap a face and the whole poster changes to them.
  */
 import { router } from "expo-router";
 import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -32,23 +32,20 @@ export const songsOf = (m: Pick<RankedMatch, "details">): Song[] => m.details.sh
 export const theirArt = (m: Pick<RankedMatch, "details">, mine: string | null) =>
   m.details.sharedTracks.find((s) => s.art && s.art !== mine)?.art ?? m.details.sharedArtists.find((a) => a.imageUrl)?.imageUrl ?? null;
 
-export function Lineup({ people, index, onPick, twinId }: { people: RankedMatch[]; index: number; onPick: (n: number) => void; twinId: string | null }) {
-  const t = useTheme();
-  const m = people[index]!;
-  const songs = songsOf(m);
+/** Whoever is picked: goes on the page's poster (see Screen). */
+export function LineupHero({ m, twin }: { m: RankedMatch; twin: boolean }) {
   const score = Math.round(m.score);
   const page = useWindowDimensions().width - 40;
   const place = [m.city, m.age].filter(Boolean).join(", ");
   return (
-    <>
       <View style={styles.lead}>
         <View style={styles.words} accessibilityLiveRegion="polite">
           <Text variant="title" tone="soft">
-            {m.userId === twinId ? "Your taste twin" : scoreLabel(m.score)}
+            {twin ? "Your taste twin" : scoreLabel(m.score)}
           </Text>
           <View style={styles.who}>
-            <Avatar name={m.displayName} url={m.avatarUrl} size={56} />
-            <Text variant="display" size={34} room={page - 70} numberOfLines={3} style={styles.flex} accessibilityRole="header">
+            <Avatar name={m.displayName} url={m.avatarUrl} seed={m.userId} size={56} />
+            <Text variant="display" size={50} room={page - 70} numberOfLines={3} style={styles.flex} accessibilityRole="header">
               {m.displayName}
             </Text>
           </View>
@@ -64,7 +61,7 @@ export function Lineup({ people, index, onPick, twinId }: { people: RankedMatch[
             </Text>
           ) : null}
         </View>
-        <CoverRow key={m.userId} songs={songs} />
+        <CoverRow key={m.userId} songs={songsOf(m)} />
         <View style={styles.actions}>
           <View style={styles.flex}>
             <ConnectAction key={m.userId} otherId={m.userId} state={m.connection} />
@@ -72,7 +69,15 @@ export function Lineup({ people, index, onPick, twinId }: { people: RankedMatch[
           <Button kind="ghost" label="See profile" onPress={() => router.push({ pathname: "/member/[id]", params: { id: m.userId } })} style={styles.flex} />
         </View>
       </View>
+  );
+}
 
+export function Lineup({ people, index, onPick }: { people: RankedMatch[]; index: number; onPick: (n: number) => void }) {
+  const t = useTheme();
+  const m = people[index]!;
+  const songs = songsOf(m);
+  return (
+    <>
       {people.length > 1 && (
         <View style={styles.gap}>
           <Head title="Closest to you" />
@@ -91,8 +96,8 @@ export function Lineup({ people, index, onPick, twinId }: { people: RankedMatch[
                   }}
                   style={({ pressed }) => [styles.face, pressed && { transform: [{ scale: 0.95 }] }]}
                 >
-                  <View style={[styles.ring, { borderColor: on ? t.c.accent : "transparent" }]}>
-                    <Avatar name={p.displayName} url={p.avatarUrl} size={76} />
+                  <View style={[styles.ring, { borderColor: on ? t.c.ink : "transparent" }]}>
+                    <Avatar name={p.displayName} url={p.avatarUrl} seed={p.userId} size={76} />
                   </View>
                   <Text variant="title" size={15} numberOfLines={1}>
                     {firstName(p.displayName)}

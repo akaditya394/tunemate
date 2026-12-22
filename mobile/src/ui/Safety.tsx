@@ -35,14 +35,14 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
       <Sheet open={step !== null} onClose={close}>
         {step === "menu" ? (
           <>
-            <Text variant="display" size={24}>Safety</Text>
+            <Text variant="display" size={35}>Safety</Text>
             <Button kind="danger" label={`Block ${otherName}`} onPress={() => setStep("block")} />
             <Button kind="ghost" label="Report" onPress={() => setStep("report")} />
             <Button kind="ghost" label="Close" onPress={close} />
           </>
         ) : step === "block" ? (
           <>
-            <Text variant="display" size={26}>
+            <Text variant="display" size={38}>
               Block {otherName}?
             </Text>
             <Text variant="small" tone="soft">
@@ -77,7 +77,7 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
             </>
           ) : (
             <>
-              <Text variant="display" size={26}>
+              <Text variant="display" size={38}>
                 Report {otherName}
               </Text>
               <Text variant="small" tone="soft">

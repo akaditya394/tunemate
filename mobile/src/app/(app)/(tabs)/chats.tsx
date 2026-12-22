@@ -12,6 +12,7 @@ import { Avatar } from "@/ui/Avatar";
 import { Head, Row } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
+import { SECTION } from "@/ui/theme";
 
 const openMember = (id: string) => router.push({ pathname: "/member/[id]", params: { id } });
 
@@ -30,7 +31,7 @@ function Request({ c }: { c: InboxEntry }) {
   };
   return (
     <Row
-      lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} size={54} />}
+      lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} size={54} />}
       title={c.other.display_name}
       subtitle={c.score !== null ? `${c.score}% in tune, wants to connect` : "Wants to connect"}
       onPress={() => openMember(c.other.id)}
@@ -54,6 +55,7 @@ export default function Chats() {
   const art = usePeople().data?.art;
   return (
     <Screen
+      section={SECTION.chats}
       tab
       title="Chats"
       art={art?.slice(0, 2).map((a) => a.url)}
@@ -81,7 +83,7 @@ export default function Chats() {
               <Row
                 key={c.connectionId}
                 onPress={() => router.push({ pathname: "/chat/[id]", params: { id: c.connectionId } })}
-                lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} size={54} />}
+                lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} size={54} />}
                 title={c.other.display_name}
                 subtitle={c.last ? `${c.last.mine ? "You: " : ""}${c.last.body}` : "You both said yes. Say hi."}
                 trail={
@@ -98,7 +100,7 @@ export default function Chats() {
             <View style={styles.gap}>
               <Head title="Waiting on them" />
               {inbox!.outgoing.map((c) => (
-                <Row key={c.connectionId} onPress={() => openMember(c.other.id)} lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} size={54} />} title={c.other.display_name} subtitle="Request sent" />
+                <Row key={c.connectionId} onPress={() => openMember(c.other.id)} lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} size={54} />} title={c.other.display_name} subtitle="Request sent" />
               ))}
             </View>
           )}

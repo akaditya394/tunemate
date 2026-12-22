@@ -1,4 +1,4 @@
-/** The tab bar: the website's five places, as icon and label at thumb height. */
+/** The tab bar: the website's five places, as icon and label at thumb height. The one you're in shows its colour (SECTION is in tab order). */
 import * as Haptics from "expo-haptics";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
@@ -16,10 +16,10 @@ const ICONS: Record<string, string> = {
 };
 
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
-  const t = useTheme();
+  const t = useTheme(state.index);
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: insets.bottom, backgroundColor: t.c.paper, borderTopColor: t.c.accent }]}>
+    <View style={[styles.bar, { paddingBottom: insets.bottom, backgroundColor: t.c.paper, borderTopColor: t.c.line }]}>
       {state.routes.map((route, i) => {
         const focused = state.index === i;
         const label = (descriptors[route.key]!.options.title ?? route.name) as string;
@@ -53,6 +53,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 
 const styles = StyleSheet.create({
   // Android's native screen views draw over later siblings unless this is lifted: without it the page covered the bar.
-  bar: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10, flexDirection: "row", borderTopWidth: 2 },
+  bar: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10, flexDirection: "row", borderTopWidth: 1 },
   tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 58, gap: 3 },
 });

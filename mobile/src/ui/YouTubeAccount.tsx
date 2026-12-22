@@ -64,7 +64,7 @@ export function YouTubeAccount({ account }: { account: AccountStatus }) {
     <Panel>
       <View style={styles.head}>
         <View style={styles.flex}>
-          <Head title="YouTube Music" size={20} />
+          <Head title="YouTube Music" size={29} />
         </View>
         <Text variant="small" weight={600} tone={expired ? "danger" : "soft"} numberOfLines={1} style={styles.status}>
           {status}

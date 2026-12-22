@@ -9,11 +9,12 @@ import { describePasswordError } from "@tunemate/core/auth/errors";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
-import { Logo, Mark } from "@/ui/Logo";
+import { Logo } from "@/ui/Logo";
 import { TopBar } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { openPolicy } from "@/ui/PolicyLinks";
 import { useTheme } from "@/ui/theme";
+import { Poster, Wall, Weave } from "@/ui/Wall";
 
 function GoogleMark() {
   return (
@@ -79,18 +80,23 @@ export default function Login() {
         <Logo />
       </TopBar>
       <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
-        {/* No covers to print before you're signed in, so the poster is the mark itself, run off the edge. */}
-        <View style={[styles.poster, { backgroundColor: t.c.accent }]}>
-          <View style={styles.mark} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            <Mark size={250} color={t.c.wash} />
+        {/* No covers before you're signed in, so it's all pattern, in every pair. */}
+        <Poster pair={0} style={styles.poster}>
+          <Wall seed="door" />
+          <View style={styles.strip}>
+            {[1, 4, 3, 2].map((n) => (
+              <Weave key={n} seed={`door${n}`} cols={9} rows={4} pair={n} style={styles.tile} />
+            ))}
           </View>
-          <Text variant="display" size={38} tone="onAccent" accessibilityRole="header">
+          <View style={styles.words}>
+          <Text variant="display" size={50} accessibilityRole="header">
             {signup ? "Find people who listen like you" : "Welcome back"}
           </Text>
-          <Text size={17} weight={500} tone="onAccent">
+          <Text size={17} weight={500}>
             {signup ? "Takes under a minute. Bring a playlist." : "Log in to see who's in tune with you."}
           </Text>
-        </View>
+          </View>
+        </Poster>
         <View>
               {env.googleAuth && (
                 <>
@@ -191,8 +197,10 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: "flex-end", paddingVertical: 8 },
   fill: { flex: 1 },
   scroll: { paddingHorizontal: 20, gap: 28 },
-  poster: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 96, paddingBottom: 22, gap: 10, overflow: "hidden" },
-  mark: { position: "absolute", right: -28, top: -34 },
+  poster: { marginHorizontal: -20 },
+  strip: { flexDirection: "row", height: 84 },
+  tile: { flex: 1 },
+  words: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 24, gap: 10 },
   or: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 18 },
   rule: { flex: 1, borderTopWidth: 1, },
   form: { gap: 16 },

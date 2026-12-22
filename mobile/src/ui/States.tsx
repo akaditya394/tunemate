@@ -6,10 +6,11 @@ import { ApiError } from "@/api/client";
 import { Button } from "./Button";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
+import { Weave } from "./Wall";
 
 /** One bar of a level meter. */
-function Level({ delay }: { delay: number }) {
-  const t = useTheme();
+function Level({ delay, pair }: { delay: number; pair: number }) {
+  const t = useTheme(pair);
   const still = useReducedMotion();
   const v = useSharedValue(0.45);
   useEffect(() => {
@@ -23,8 +24,8 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
     <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={label}>
       <View style={styles.levels}>
-        {[0, 240, 120, 360].map((d) => (
-          <Level key={d} delay={d} />
+        {[0, 240, 120, 360].map((d, i) => (
+          <Level key={d} delay={d} pair={i} />
         ))}
       </View>
       <Text variant="small" size={15} tone="muted">
@@ -48,11 +49,16 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 
-/** Sits straight on the page. */
+/** Sits straight on the page, under tiles of pattern where the covers will go. */
 export function Empty({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   return (
     <View style={styles.empty}>
-      <Text variant="display" size={28}>
+      <View style={styles.tiles}>
+        {[64, 46, 32].map((s, i) => (
+          <Weave key={s} seed={title + i} cols={8} rows={4} style={{ width: s, height: s }} />
+        ))}
+      </View>
+      <Text variant="display" size={42}>
         {title}
       </Text>
       <Text size={17} tone="soft">
@@ -76,6 +82,7 @@ const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64, gap: 14 },
   levels: { flexDirection: "row", alignItems: "flex-end", gap: 3, height: 30 },
   level: { width: 7, height: 30, transformOrigin: "bottom" },
+  tiles: { flexDirection: "row", alignItems: "flex-end", gap: 6, marginBottom: 6 },
   empty: { gap: 10, paddingVertical: 12, maxWidth: 520 },
   actions: { marginTop: 8, gap: 10, alignItems: "flex-start" },
   start: { alignSelf: "flex-start" },

@@ -4,6 +4,7 @@ import * as WebBrowser from "expo-web-browser";
 import { useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { deskCopy, type DeskItem, type DeskKind, type Discovery } from "@tunemate/core/api/people";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import { useDiscovery } from "@/api/mutations";
 import { usePeople } from "@/api/queries";
@@ -11,11 +12,12 @@ import { env } from "@/lib/env";
 import { Avatar } from "@/ui/Avatar";
 import { Button, Chip } from "@/ui/Button";
 import { Shelf } from "@/ui/Cover";
-import { common, Lineup, theirArt } from "@/ui/Lineup";
-import { Head, Panel, Row } from "@/ui/Row";
+import { common, Lineup, LineupHero, theirArt } from "@/ui/Lineup";
+import { Head, Row } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Empty, errorMessage, ErrorState, Loading, Note } from "@/ui/States";
 import { Text } from "@/ui/Text";
+import { Poster, Weave } from "@/ui/Wall";
 
 const openMember = (id: string) => router.push({ pathname: "/member/[id]", params: { id } });
 
@@ -54,9 +56,11 @@ function DiscoveryCard({ d }: { d: Discovery }) {
     }
   };
   return (
-    <Panel style={styles.card}>
+    <Poster pair={pairOf(d.userId)} style={styles.card}>
+      <Weave seed={d.userId} cols={24} rows={3} style={styles.strip} />
+      <View style={styles.inside}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${d.displayName}, ${Math.round(d.score)}% in tune. ${common(d) ?? d.details.explanation}`} onPress={() => openMember(d.userId)} style={({ pressed }) => [styles.person, pressed && { opacity: 0.7 }]}>
-        <Avatar name={d.displayName} url={d.avatarUrl} size={72} />
+        <Avatar name={d.displayName} url={d.avatarUrl} seed={d.userId} size={72} />
         <Text variant="title" size={18} numberOfLines={1}>
           {d.displayName}
         </Text>
@@ -75,7 +79,8 @@ function DiscoveryCard({ d }: { d: Discovery }) {
         </View>
       )}
       {error && <Note>{error}</Note>}
-    </Panel>
+      </View>
+    </Poster>
   );
 }
 
@@ -94,7 +99,15 @@ export default function People() {
     scroller.current?.scrollTo({ y: 0, animated: true });
   };
   return (
-    <Screen tab title={m ? undefined : "People"} scroller={scroller} art={m ? [mine, theirArt(m, mine)] : [mine]} refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen
+      tab
+      title={m ? undefined : "People"}
+      scroller={scroller}
+      art={m ? [mine, theirArt(m, mine)] : [mine]}
+      pair={m && pairOf(m.userId)}
+      seed={m?.userId}
+      hero={m && <LineupHero m={m} twin={m.userId === p!.twin?.userId} />}
+      refreshing={q.isRefetching} onRefresh={q.refetch}>
       {p && <Desk items={p.desk} />}
       {q.isPending ? (
         <Loading />
@@ -112,7 +125,7 @@ export default function People() {
         <Empty title="You're early" body="As friends join and add playlists, their names go up here. Send them the link!" />
       ) : (
         <>
-          <Lineup people={matches} index={index} onPick={pick} twinId={p!.twin?.userId ?? null} />
+          <Lineup people={matches} index={index} onPick={pick} />
           {p!.discoveries.length > 0 && (
             <Shelf title="New today">
               {p!.discoveries.map((d) => (
@@ -127,7 +140,7 @@ export default function People() {
                 <Row
                   key={x.userId}
                   onPress={() => pick(n)}
-                  lead={<Avatar name={x.displayName} url={x.avatarUrl} />}
+                  lead={<Avatar name={x.displayName} url={x.avatarUrl} seed={x.userId} />}
                   title={x.displayName}
                   subtitle={common(x) ?? x.details.explanation}
                   trail={
@@ -151,9 +164,11 @@ export default function People() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap: { gap: 12 },
-  bleed: { marginHorizontal: -20, marginTop: -8 },
+  bleed: { marginHorizontal: -20, marginBottom: -4 },
   desk: { gap: 8, paddingHorizontal: 20 },
-  card: { width: 236, justifyContent: "space-between" },
+  card: { width: 236 },
+  strip: { height: 44 },
+  inside: { flex: 1, justifyContent: "space-between", padding: 16, gap: 14 },
   person: { gap: 8 },
   decided: { paddingVertical: 11 },
   small: { minHeight: 44, paddingHorizontal: 14 },

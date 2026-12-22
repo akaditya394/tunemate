@@ -16,7 +16,7 @@ import { startAuth, useAuth } from "@/state/auth";
 import { Button } from "@/ui/Button";
 import { Text } from "@/ui/Text";
 import { MAST, useTheme } from "@/ui/theme";
-import anybody from "@/fonts/Anybody-Mast.ttf";
+import anybody from "@/fonts/Anybody-Narrow.ttf";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -86,7 +86,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }, [error]);
   return (
     <View style={[styles.fill, styles.center, { backgroundColor: t.c.paper }]}>
-      <Text variant="display" size={36}>
+      <Text variant="display" size={52}>
         That broke
       </Text>
       <Text size={17} tone="soft" style={styles.gap}>

@@ -3,6 +3,7 @@ import * as Updates from "expo-updates";
 import Constants from "expo-constants";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { useMe, usePeople } from "@/api/queries";
 import { supabase } from "@/lib/supabase";
 import { unregisterPush } from "@/lib/push";
@@ -34,6 +35,8 @@ export default function Profile() {
   return (
     <Screen
       title="You"
+      pair={me && pairOf(me.id)}
+      seed={me?.id}
       art={art.slice(0, 2).map((a) => a.url)}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
@@ -49,9 +52,9 @@ export default function Profile() {
           ) : (
             <>
               <View style={styles.row}>
-                <Avatar name={me!.display_name} url={me!.avatar_url} size={72} />
+                <Avatar name={me!.display_name} url={me!.avatar_url} seed={me!.id} size={72} />
                 <View style={styles.flex}>
-                  <Text variant="display" size={26} numberOfLines={2}>
+                  <Text variant="display" size={38} numberOfLines={2}>
                     {me!.display_name}
                   </Text>
                   <Text variant="small" size={15} tone="muted">

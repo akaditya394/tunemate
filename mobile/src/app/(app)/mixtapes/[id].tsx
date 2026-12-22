@@ -8,6 +8,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { authorOf, type MixtapeDetail } from "@tunemate/core/api/community";
 import { countBy, themeOf } from "@tunemate/core/community/shared";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { ago } from "@tunemate/core/format";
 import { useDeleteTape, useReplyToTape, useSetTapeSaved } from "@/api/mutations";
 import { useMixtape } from "@/api/queries";
@@ -22,6 +23,7 @@ import { Head, Panel } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
+import { SECTION } from "@/ui/theme";
 
 /** For the person the tape was sent to: keep it on their shelf, and write back. */
 function RecipientPanel({ id, creatorName, saved, response }: { id: string; creatorName: string; saved: boolean; response: string | null }) {
@@ -52,7 +54,7 @@ function RecipientPanel({ id, creatorName, saved, response }: { id: string; crea
     <Panel>
       <View style={styles.between}>
         <View style={styles.flex}>
-          <Text variant="display" size={22}>
+          <Text variant="display" size={32}>
             Keep it?
           </Text>
           <Text variant="small" size={15} tone="soft">
@@ -61,7 +63,7 @@ function RecipientPanel({ id, creatorName, saved, response }: { id: string; crea
         </View>
         <Button kind={isSaved ? "ghost" : "primary"} label={isSaved ? "Kept" : "Keep it"} disabled={save.isPending} onPress={toggle} />
       </View>
-      <Head title={`Write back to ${creatorName}`} size={18} />
+      <Head title={`Write back to ${creatorName}`} size={27} />
       {editing ? (
         <>
           <Field label="Your reply" value={draft} onChangeText={setDraft} maxLength={1000} multiline placeholder="Song 3 wrecked me. Where did you find it?" style={styles.area} />
@@ -105,14 +107,14 @@ function CreatorPanel({ d }: { d: MixtapeDetail }) {
   };
   return (
     <Panel>
-      <Head title="Sent to" size={20} />
+      <Head title="Sent to" size={29} />
       {d.recipients.map((r) => {
         const a = author(r.recipient_id);
         return (
           <View key={r.recipient_id} style={styles.recipient}>
             <View style={styles.between}>
               <View style={styles.who}>
-                <Avatar name={a.display_name} url={a.avatar_url} size={30} />
+                <Avatar name={a.display_name} url={a.avatar_url} seed={r.recipient_id} size={30} />
                 <Text weight={600}>{a.display_name}</Text>
               </View>
               <Text variant="small" tone="muted">
@@ -144,13 +146,13 @@ export default function MixtapeScreen() {
 
   if (q.isPending)
     return (
-      <Screen back="/mixtapes">
+      <Screen section={SECTION.discover} back="/mixtapes">
         <Loading />
       </Screen>
     );
   if (q.isError)
     return (
-      <Screen back="/mixtapes">
+      <Screen section={SECTION.discover} back="/mixtapes">
         {q.error instanceof ApiError && q.error.status === 404 ? <Empty title="Not here any more" body="It may have been deleted by whoever made it." /> : <ErrorState error={q.error} onRetry={q.refetch} />}
       </Screen>
     );
@@ -162,29 +164,30 @@ export default function MixtapeScreen() {
 
   const four = tracks.slice(0, 4);
 
-  return (
-    <Screen art={tracks.slice(0, 3).map((s) => s.art_url)} back="/mixtapes" refreshing={q.isRefetching} onRefresh={q.refetch}>
-      <View style={styles.lead}>
-        <View style={styles.sleeve}>
-          {four.map((s) => (
-            <View key={s.position} style={styles.quarter}>
-              <Cover url={s.art_url} seed={s.title + s.artist} label={s.title} />
-            </View>
-          ))}
-        </View>
-        <Text tone="soft">{themeOf(tape.theme).label}</Text>
-        <Text variant="display" size={tape.title.length > 18 ? 34 : 44} accessibilityRole="header">
-          {tape.title}
-        </Text>
-        <View style={styles.who}>
-          <Avatar name={authorOf(d.authors, tape.creator_id).display_name} url={authorOf(d.authors, tape.creator_id).avatar_url} size={30} />
-          <Text variant="small" size={15} tone="soft">
-            from {maker}, {ago(tape.created_at)}
-          </Text>
-        </View>
-        {tape.description ? <Text size={18}>{tape.description}</Text> : null}
+  const lead = (
+    <View style={styles.lead}>
+      <View style={styles.sleeve}>
+        {four.map((s) => (
+          <View key={s.position} style={styles.quarter}>
+            <Cover url={s.art_url} seed={s.title + s.artist} label={s.title} />
+          </View>
+        ))}
       </View>
-
+      <Text tone="soft">{themeOf(tape.theme).label}</Text>
+      <Text variant="display" size={tape.title.length > 18 ? 48 : 60} accessibilityRole="header">
+        {tape.title}
+      </Text>
+      <View style={styles.who}>
+        <Avatar name={authorOf(d.authors, tape.creator_id).display_name} url={authorOf(d.authors, tape.creator_id).avatar_url} seed={tape.creator_id} size={30} />
+        <Text variant="small" size={15} tone="soft">
+          from {maker}, {ago(tape.created_at)}
+        </Text>
+      </View>
+      {tape.description ? <Text size={18}>{tape.description}</Text> : null}
+    </View>
+  );
+  return (
+    <Screen section={SECTION.discover} pair={pairOf(id)} seed={id} art={tracks.slice(4).map((s) => s.art_url)} hero={lead} back="/mixtapes" refreshing={q.isRefetching} onRefresh={q.refetch}>
       <View style={styles.songs}>
         {tracks.map((s, i) => {
           const rx = reactions.filter((r) => r.position === s.position);

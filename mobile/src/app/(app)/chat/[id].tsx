@@ -22,7 +22,8 @@ import { Sheet } from "@/ui/Sheet";
 import { ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
 import { goBack, TopBar } from "@/ui/Screen";
-import { font, useTheme } from "@/ui/theme";
+import { Pair } from "@/ui/Wall";
+import { font, SECTION, useTheme } from "@/ui/theme";
 
 /** Messages shown before the server confirms them carry a temporary id with this prefix. */
 const PENDING = "pending:";
@@ -59,7 +60,7 @@ function Linkified({ text, mine }: { text: string; mine: boolean }) {
 }
 
 function Bubble({ m, mine, time }: { m: ChatMessage; mine: boolean; time: boolean }) {
-  const t = useTheme();
+  const t = useTheme(SECTION.chats);
   const p = m.preview;
   const sending = m.id.startsWith(PENDING);
   return (
@@ -73,7 +74,7 @@ function Bubble({ m, mine, time }: { m: ChatMessage; mine: boolean; time: boolea
         </View>
       )}
       {p && (
-        <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={({ pressed }) => [styles.preview, { borderColor: t.c.accent }, pressed && { opacity: 0.8 }]}>
+        <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={({ pressed }) => [styles.preview, { borderColor: t.c.line }, pressed && { opacity: 0.8 }]}>
           <Cover url={p.imageUrl} seed={p.title} size={64} />
           <View style={styles.flex}>
             <Text variant="title" size={15} numberOfLines={2}>
@@ -104,7 +105,7 @@ function Icebreakers({ otherId, otherName, open, onClose, onSent }: { otherId: s
   const questions = q.data?.ok ? q.data.questions : [];
   return (
     <Sheet open={open} onClose={onClose}>
-      <Text variant="display" size={24}>
+      <Text variant="display" size={35}>
         Break the ice
       </Text>
       <Text tone="soft">
@@ -149,7 +150,7 @@ function Icebreakers({ otherId, otherName, open, onClose, onSent }: { otherId: s
 }
 
 export default function ChatScreen() {
-  const t = useTheme();
+  const t = useTheme(SECTION.chats);
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useChat(id);
@@ -191,12 +192,13 @@ export default function ChatScreen() {
   }
 
   return (
+    <Pair pair={SECTION.chats}>
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: t.c.paper }]} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <TopBar>
         <IconButton name="back" label="Back" onPress={() => goBack("/chats")} />
         {chat ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Open ${chat.other.display_name}'s profile`} onPress={() => router.push({ pathname: "/member/[id]", params: { id: chat.other.id } })} style={styles.who}>
-            <Avatar name={chat.other.display_name} url={chat.other.avatar_url} size={38} />
+            <Avatar name={chat.other.display_name} url={chat.other.avatar_url} seed={chat.other.id} size={38} />
             <View style={styles.flex}>
               <Text variant="title" size={18} numberOfLines={1}>
                 {chat.other.display_name}
@@ -232,7 +234,7 @@ export default function ChatScreen() {
           ListFooterComponent={
             rows.length === 0 ? (
               <View style={styles.empty}>
-                <Text variant="display" size={32}>
+                <Text variant="display" size={46}>
                   You both said yes
                 </Text>
                 <Text size={17} tone="soft">
@@ -245,7 +247,7 @@ export default function ChatScreen() {
       )}
 
       {chat && (
-        <View style={[styles.composer, { borderTopColor: t.c.accent, paddingBottom: insets.bottom + 10 }]}>
+        <View style={[styles.composer, { borderTopColor: t.c.line, paddingBottom: insets.bottom + 10 }]}>
           {error && (
             <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
               {error}
@@ -270,6 +272,7 @@ export default function ChatScreen() {
       )}
       {chat && <Icebreakers otherId={chat.other.id} otherName={chat.other.display_name} open={ice} onClose={() => setIce(false)} onSent={() => q.refetch()} />}
     </KeyboardAvoidingView>
+    </Pair>
   );
 }
 
@@ -289,7 +292,7 @@ const styles = StyleSheet.create({
   bubble: { paddingHorizontal: 16, paddingVertical: 10 },
   plain: { paddingVertical: 3 },
   preview: { flexDirection: "row", gap: 12, paddingRight: 14, alignItems: "center", borderWidth: 2, width: 290, maxWidth: "100%" },
-  composer: { borderTopWidth: 2, paddingHorizontal: 12, paddingTop: 10, gap: 6 },
+  composer: { borderTopWidth: 1, paddingHorizontal: 12, paddingTop: 10, gap: 6 },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   send: { minHeight: 46, paddingHorizontal: 18 },
   input: { flex: 1, minHeight: 46, maxHeight: 140, borderWidth: 2, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 16 },

@@ -2,6 +2,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { scoreLabel, TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { ApiError } from "@/api/client";
 import { useMember, usePeople } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
@@ -39,34 +40,38 @@ export default function MemberScreen() {
   const dna = m.dna;
   const theirs = [...(dna?.shelfArt.map((a) => a.url) ?? []), ...m.playlists.map((x) => x.cover_url)].filter((u): u is string => !!u && u !== mine);
   const name = firstName(p.display_name);
+  const hero = (
+    <View style={styles.hero}>
+      <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={96} />
+      <Text variant="display" size={58} numberOfLines={3} accessibilityRole="header">
+        {p.display_name}
+      </Text>
+      <Text size={17} tone="soft">
+        {[dna?.personality.name, p.city, p.age].filter(Boolean).join(", ") || "On TuneMate"}
+      </Text>
+      {p.bio ? <Text size={17}>{p.bio}</Text> : null}
+      <View style={styles.actions}>
+        <View style={styles.flex}>
+          <ConnectAction otherId={p.id} state={m.connection} />
+        </View>
+        {m.canSendTape && <Button kind="ghost" label="Make a mixtape" onPress={() => router.push({ pathname: "/mixtapes/new", params: { to: p.id } })} style={styles.flex} />}
+      </View>
+    </View>
+  );
   return (
     <Screen
       art={d ? [mine, theirs[0]] : [theirs[0], theirs[1]]}
+      pair={pairOf(p.id)}
+      seed={p.id}
+      hero={hero}
       right={<Safety otherId={p.id} otherName={p.display_name} connectionId={m.connection.kind === "connected" ? m.connection.connectionId : undefined} />}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
     >
-      <View style={styles.hero}>
-        <Avatar name={p.display_name} url={p.avatar_url} size={96} />
-        <Text variant="display" size={40} numberOfLines={3} accessibilityRole="header">
-          {p.display_name}
-        </Text>
-        <Text size={17} tone="soft">
-          {[dna?.personality.name, p.city, p.age].filter(Boolean).join(", ") || "On TuneMate"}
-        </Text>
-        {p.bio ? <Text size={17}>{p.bio}</Text> : null}
-        <View style={styles.actions}>
-          <View style={styles.flex}>
-            <ConnectAction otherId={p.id} state={m.connection} />
-          </View>
-          {m.canSendTape && <Button kind="ghost" label="Make a mixtape" onPress={() => router.push({ pathname: "/mixtapes/new", params: { to: p.id } })} style={styles.flex} />}
-        </View>
-      </View>
-
       {d && (
         <View style={styles.gap}>
           <View style={styles.score}>
-            <Text variant="display" size={64} accessibilityLabel={`${d.score}% in tune`}>
+            <Text variant="display" size={92} accessibilityLabel={`${d.score}% in tune`}>
               {d.score}%
             </Text>
             <Text variant="title" size={18} style={styles.scoreWord}>

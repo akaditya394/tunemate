@@ -1,4 +1,4 @@
-/** Buttons, icon buttons and chips: square, solid ink or a hard outline. */
+/** Buttons, icon buttons and chips: square, solid colour or a hard outline. */
 import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
@@ -24,7 +24,7 @@ interface Props {
 export function Button({ label, onPress, kind = "primary", loading, loadingLabel, disabled, icon, style }: Props) {
   const t = useTheme();
   const off = disabled || loading;
-  const look = { primary: { bg: t.c.accent, edge: t.c.accent, tone: "onAccent", fg: t.c.onAccent }, ghost: { bg: t.c.paper, edge: t.c.accent, tone: "accent", fg: t.c.accent }, danger: { bg: t.c.dangerWash, edge: "transparent", tone: "danger", fg: t.c.danger } } as const;
+  const look = { primary: { bg: t.c.accent, edge: t.c.accent, tone: "onAccent", fg: t.c.onAccent }, ghost: { bg: "transparent", edge: t.c.ink, tone: "ink", fg: t.c.ink }, danger: { bg: t.c.dangerWash, edge: "transparent", tone: "danger", fg: t.c.danger } } as const;
   const { bg, edge, tone, fg } = look[kind];
   return (
     <Pressable
@@ -98,7 +98,7 @@ export function Chip({ label, on, role = "button", onPress, count, a11y }: { lab
       style={({ pressed }) => [styles.chip, { backgroundColor: on ? t.c.accent : "transparent", borderColor: on ? t.c.accent : t.c.line }, pressed && styles.pressed]}
     >
       {count ? (
-        <Text variant="title" size={14} tone="accent">
+        <Text variant="title" size={14}>
           {count}
         </Text>
       ) : null}

@@ -8,6 +8,7 @@ import { Head } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading } from "@/ui/States";
 import { TapeCard } from "@/ui/TapeCard";
+import { SECTION } from "@/ui/theme";
 
 const newTape = () => router.push("/mixtapes/new");
 
@@ -18,6 +19,8 @@ export default function MixtapesScreen() {
   const covers = [...(d?.received ?? []), ...(d?.sent ?? [])].map((m) => m.covers.find((c) => c.art_url)?.art_url).slice(0, 3);
   return (
     <Screen
+      section={SECTION.discover}
+      pair={0}
       title="Mixtapes"
       standfirst="Five to ten songs, a title and a note, made for one person."
       back="/community"

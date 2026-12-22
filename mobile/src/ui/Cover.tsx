@@ -6,10 +6,11 @@ import { useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { videoId } from "@tunemate/core/music/video-id";
-import { Inked, largeArt } from "./Print";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { Head } from "./Row";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
+import { largeArt } from "./Wall";
 
 export interface Song {
   title: string;
@@ -34,23 +35,22 @@ export function playSong(s: Pick<Song, "art" | "url">) {
 
 /**
  * A cover, square. Artwork is stored small: big covers show the stored picture at once, then the large one when the
- * video has it. It's printed in the page's ink, and comes up in its own colours while you touch it (`lit`).
- * Without art it shows the title.
+ * video has it. Without art it shows the title, in its own colours.
  */
-export function Cover({ url, seed, label, size, big, lit, style }: { url: string | null | undefined; seed: string; label?: string; size?: number; big?: boolean; lit?: boolean; style?: StyleProp<ViewStyle> }) {
-  const t = useTheme();
+export function Cover({ url, seed, label, size, big, style }: { url: string | null | undefined; seed: string; label?: string; size?: number; big?: boolean; style?: StyleProp<ViewStyle> }) {
+  const t = useTheme(pairOf(seed));
   const [sharp, setSharp] = useState(false);
   const large = big ? largeArt(url) : null;
   const box: ViewStyle = size ? { width: size, height: size } : { width: "100%", aspectRatio: 1 };
   if (!url) {
     return (
-      <View style={[styles.cover, box, { backgroundColor: t.c.wash }, style]}>
+      <View style={[styles.cover, box, { backgroundColor: t.c.pop }, style]}>
         {size && size < 90 ? (
-          <Text variant="title" size={size * 0.4} style={styles.letter}>
+          <Text variant="title" size={size * 0.4} style={[styles.letter, { color: t.c.black }]}>
             {[...seed.trim()][0]?.toUpperCase()}
           </Text>
         ) : (
-          <Text variant="title" size={15} numberOfLines={3} style={styles.name}>
+          <Text variant="title" size={15} numberOfLines={3} style={[styles.name, { color: t.c.black }]}>
             {label ?? seed}
           </Text>
         )}
@@ -58,7 +58,7 @@ export function Cover({ url, seed, label, size, big, lit, style }: { url: string
     );
   }
   return (
-    <Inked off={lit} style={[styles.cover, box, { backgroundColor: t.c.raised }, style]}>
+    <View style={[styles.cover, box, { backgroundColor: t.c.wash }, style]}>
       <Image source={{ uri: url }} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessible={false} accessibilityIgnoresInvertColors />
       {large ? (
         <Image
@@ -71,7 +71,7 @@ export function Cover({ url, seed, label, size, big, lit, style }: { url: string
           accessibilityIgnoresInvertColors
         />
       ) : null}
-    </Inked>
+    </View>
   );
 }
 
@@ -95,7 +95,7 @@ export function SongCover({ song, big = true, named, style }: { song: Song; big?
       {({ pressed }) => (
         <>
           <View>
-            <Cover url={song.art} seed={song.title + song.artist} label={song.title} big={big} lit={pressed} />
+            <Cover url={song.art} seed={song.title + song.artist} label={song.title} big={big} />
             {can && named ? (
               <View style={[styles.badge, { backgroundColor: t.c.accent }]}>
                 <PlayIcon size={15} color={t.c.onAccent} />
@@ -132,7 +132,7 @@ export function SongRow({ song, index, trail, children }: { song: Song; index?: 
                 {index + 1}
               </Text>
             ) : null}
-            <Cover url={song.art} seed={song.title + song.artist} size={50} lit={pressed} />
+            <Cover url={song.art} seed={song.title + song.artist} size={50} />
             <View style={styles.words}>
               <Text variant="title" numberOfLines={1}>
                 {song.title}

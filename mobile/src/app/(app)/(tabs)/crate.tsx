@@ -16,7 +16,7 @@ import { Screen } from "@/ui/Screen";
 import { Sheet } from "@/ui/Sheet";
 import { Empty, ErrorState, errorMessage, Loading, Note } from "@/ui/States";
 import { Text } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
+import { SECTION, useTheme } from "@/ui/theme";
 import { YouTubeAccount } from "@/ui/YouTubeAccount";
 
 const PLATFORM: Record<Platform, string> = { spotify: "Spotify", youtube: "YouTube Music", apple: "Apple Music", demo: "Demo", manual: "Song list" };
@@ -43,7 +43,7 @@ function AddForm() {
 
   return (
     <Panel>
-      <Head title="Paste links" size={20} />
+      <Head title="Paste links" size={29} />
         <Field
           label="Playlist links, one per line, up to 5"
           value={links}
@@ -114,7 +114,7 @@ function SongListForm() {
 
   return (
     <Panel>
-      <Head title="Type songs you love" size={20} />
+      <Head title="Type songs you love" size={29} />
       <Field label="List name" value={title} onChangeText={setTitle} maxLength={80} placeholder="My favourites" />
       <Field
         label={`Songs, one per line (up to ${MAX_SONGS_PER_LIST})`}
@@ -160,7 +160,7 @@ function PlaylistRow({ p }: { p: PlaylistSummary }) {
         lead={<Cover url={p.cover_url} seed={p.id} label={p.title} size={60} />}
         title={p.title}
         subtitle={[PLATFORM[p.platform], `${p.track_count} songs`, p.hidden ? "hidden" : null].filter(Boolean).join(", ")}
-        trail={<Icon name="more" color={t.c.accent} />}
+        trail={<Icon name="more" color={t.c.ink} />}
       />
       <Sheet open={open} onClose={() => setOpen(false)}>
         <View style={styles.sheetHead}>
@@ -212,6 +212,7 @@ export default function Playlists() {
   return (
     <Screen
       tab
+      section={SECTION.playlists}
       title="Playlists"
       standfirst={lists.length ? `${lists.length} ${lists.length === 1 ? "playlist" : "playlists"}, ${total} songs. They decide who you're matched with.` : undefined}
       art={[covers[0], covers.find((c) => c !== covers[0])]}

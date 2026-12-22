@@ -16,7 +16,9 @@ import { Head } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
+import { SECTION, useTheme } from "@/ui/theme";
+import { Poster } from "@/ui/Wall";
+import { PAIRS } from "@tunemate/core/tokens/tiles";
 
 const MAX_RECIPIENTS = 10;
 
@@ -121,7 +123,7 @@ function TrackPicker({ value, onChange }: { value: LibrarySong[]; onChange: (s: 
 }
 
 export default function NewMixtape() {
-  const t = useTheme();
+  const t = useTheme(SECTION.discover);
   const { to: preselect } = useLocalSearchParams<{ to?: string }>();
   const people = useSendable();
   const create = useCreateMixtape();
@@ -152,7 +154,7 @@ export default function NewMixtape() {
     }
   }
 
-  const header = { title: "Make a mixtape", back: "/mixtapes" as const, art: songs.map((s) => s.art_url).filter(Boolean).slice(0, 2) };
+  const header = { title: "Make a mixtape", section: SECTION.discover, pair: 0, back: "/mixtapes" as const, art: songs.map((s) => s.art_url).filter(Boolean).slice(0, 2) };
   if (people.isPending)
     return (
       <Screen {...header}>
@@ -177,17 +179,21 @@ export default function NewMixtape() {
   return (
     <Screen {...header} standfirst="Pick 5 to 10 songs from your playlists, put them in order and say why.">
       <View style={styles.card}>
-        <Head title="What is it for?" size={22} />
+        <Head title="What is it for?" size={32} />
         <View style={styles.themes} accessibilityRole="radiogroup">
-          {MIXTAPE_THEMES.map((th) => {
+          {MIXTAPE_THEMES.map((th, i) => {
             const on = theme === th.id;
-            return <Chip key={th.id} role="radio" label={th.label} on={on} onPress={() => setTheme(th.id)} />;
+            return (
+              <Poster key={th.id} pair={i % PAIRS.length}>
+                <Chip role="radio" label={th.label} on={on} onPress={() => setTheme(th.id)} />
+              </Poster>
+            );
           })}
         </View>
       </View>
 
       <View style={styles.card}>
-        <Head title="Name it" size={22} />
+        <Head title="Name it" size={32} />
         <Field label="Title" value={title} onChangeText={setTitle} maxLength={80} placeholder="e.g. For the drive to Goa" />
         <Field
           label="A note (optional)"
@@ -202,12 +208,12 @@ export default function NewMixtape() {
       </View>
 
       <View style={styles.card}>
-        <Head title="The songs" caption={`${MIXTAPE_MIN} to ${MIXTAPE_MAX}, in order`} size={22} />
+        <Head title="The songs" caption={`${MIXTAPE_MIN} to ${MIXTAPE_MAX}, in order`} size={32} />
         <TrackPicker value={songs} onChange={setSongs} />
       </View>
 
       <View style={styles.card}>
-        <Head title="Send it to" caption={to.length ? `${to.length} chosen` : undefined} size={22} />
+        <Head title="Send it to" caption={to.length ? `${to.length} chosen` : undefined} size={32} />
         {list!.map((p) => {
           const on = to.includes(p.id);
           const meta = [p.connected ? "Connected" : "", p.score !== null ? `${p.score}%` : ""].filter(Boolean).join(", ");
@@ -223,7 +229,7 @@ export default function NewMixtape() {
               <View style={[styles.box, { borderColor: on ? t.c.accent : t.c.muted, backgroundColor: on ? t.c.accent : "transparent" }]}>
                 {on && <Icon name="check" size={16} color={t.c.onAccent} />}
               </View>
-              <Avatar name={p.display_name} url={p.avatar_url} size={44} />
+              <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={44} />
               <Text variant="title" numberOfLines={1} style={styles.flex}>
                 {p.display_name}
               </Text>

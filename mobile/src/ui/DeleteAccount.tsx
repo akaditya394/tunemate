@@ -43,7 +43,7 @@ export function DeleteAccount() {
     <>
       <Button kind="danger" label="Delete account…" onPress={() => setOpen(true)} />
       <Sheet open={open} onClose={close}>
-        <Text variant="display" size={26} accessibilityRole="header">
+        <Text variant="display" size={38} accessibilityRole="header">
           Delete your account?
         </Text>
         <Text tone="soft">

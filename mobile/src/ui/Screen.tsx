@@ -1,17 +1,16 @@
-/** A tab or stack page: the bar, the page's picture printed right under it, the title, and pull to refresh. */
+/** A tab or stack page: the bar, then a poster with the page's covers and title in its colours, the content, and pull to refresh. */
 import { router, type Href } from "expo-router";
 import { useRef, type ReactNode, type RefObject } from "react";
-import { RefreshControl, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewInstance } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { IconButton } from "./Button";
 import { Logo } from "./Logo";
-import { Print } from "./Print";
 import { ProfileButton } from "./ProfileButton";
 import { Text } from "./Text";
-import { useTheme } from "./theme";
+import { SECTION, useTheme } from "./theme";
+import { Pair, Poster, Wall } from "./Wall";
 
 export const TAB_BAR_SPACE = 88;
-const BAND = 158;
 
 /** Back to the last page, or to `to` when this one was opened from a link. */
 export const goBack = (to: Href = "/") => (router.canGoBack() ? router.back() : router.replace(to));
@@ -20,13 +19,21 @@ export const goBack = (to: Href = "/") => (router.canGoBack() ? router.back() : 
 export function TopBar({ children }: { children: ReactNode }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  return <View style={[styles.bar, { paddingTop: insets.top + 6, backgroundColor: t.c.paper, borderBottomColor: t.c.accent }]}>{children}</View>;
+  return <View style={[styles.bar, { paddingTop: insets.top + 6, backgroundColor: t.c.paper, borderBottomColor: t.c.line }]}>{children}</View>;
 }
 
 interface Props {
   title?: string;
   standfirst?: string;
-  /** Covers printed across the top: one fills it, more are spliced. */
+  /** Which part of the app this is, for the accent. */
+  section?: number;
+  /** The poster's own pair, when it's about someone or something. */
+  pair?: number;
+  /** What the poster's pattern grows from: an id where there is one. */
+  seed?: string;
+  /** More for the poster, under the title. With neither, there's no poster. */
+  hero?: ReactNode;
+  /** Up to two covers for the top of the poster. */
   art?: (string | null | undefined)[];
   /** A main tab: the logo and your picture are in the bar, and the page leaves room for the tab bar. */
   tab?: boolean;
@@ -39,10 +46,17 @@ interface Props {
   children: ReactNode;
 }
 
-export function Screen({ title, standfirst, art = [], tab, back = "/", right, refreshing, onRefresh, scroller, children }: Props) {
+export function Screen({ section = SECTION.people, ...props }: Props) {
+  return (
+    <Pair pair={section}>
+      <Page {...props} section={section} />
+    </Pair>
+  );
+}
+
+function Page({ title, standfirst, art, section, pair = section, seed = title ?? "tunemate", hero, tab, back = "/", right, refreshing, onRefresh, scroller, children }: Props & { section: number }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const own = useRef<ScrollViewInstance>(null);
   return (
     <View style={[styles.fill, { backgroundColor: t.c.paper }]}>
@@ -59,23 +73,24 @@ export function Screen({ title, standfirst, art = [], tab, back = "/", right, re
         refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.c.accent} colors={[t.c.accent]} progressBackgroundColor={t.c.raised} /> : undefined}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.top}>
-          {art.some(Boolean) ? (
-            <View style={[styles.band, { borderBottomColor: t.c.accent }]}>
-              <Print art={art} width={width} height={BAND} />
+        {title || hero ? (
+          <Poster pair={pair} style={styles.poster}>
+            <Wall art={art} seed={seed} />
+            <View style={styles.words}>
+              {title ? (
+                <Text variant="display" size={50} accessibilityRole="header">
+                  {title}
+                </Text>
+              ) : null}
+              {standfirst ? (
+                <Text size={17} tone="soft" style={styles.stand}>
+                  {standfirst}
+                </Text>
+              ) : null}
+              {hero}
             </View>
-          ) : null}
-          {title ? (
-            <Text variant="display" size={38} accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
-          ) : null}
-          {standfirst ? (
-            <Text size={17} tone="soft" style={styles.stand}>
-              {standfirst}
-            </Text>
-          ) : null}
-        </View>
+          </Poster>
+        ) : null}
         {children}
       </ScrollView>
     </View>
@@ -84,10 +99,9 @@ export function Screen({ title, standfirst, art = [], tab, back = "/", right, re
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingBottom: 6, minHeight: 54, borderBottomWidth: 2, zIndex: 2 },
+  bar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingHorizontal: 20, paddingBottom: 6, minHeight: 54, borderBottomWidth: 1, zIndex: 2 },
   right: { flexDirection: "row", alignItems: "center", gap: 10 },
-  top: { gap: 10 },
-  band: { height: BAND + 2, marginHorizontal: -20, borderBottomWidth: 2 },
-  title: { marginTop: 14 },
+  poster: { marginHorizontal: -20 },
+  words: { paddingHorizontal: 20, paddingTop: 24, paddingBottom: 28, gap: 10 },
   stand: { maxWidth: 520 },
 });

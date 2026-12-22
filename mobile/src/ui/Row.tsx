@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "rea
 import { Text } from "./Text";
 import { useTheme } from "./theme";
 
-export function Head({ title, caption, right, size = 22 }: { title: string; caption?: string; right?: ReactNode; size?: number }) {
+export function Head({ title, caption, right, size = 29 }: { title: string; caption?: string; right?: ReactNode; size?: number }) {
   return (
     <View style={styles.head}>
       <View style={styles.text}>
