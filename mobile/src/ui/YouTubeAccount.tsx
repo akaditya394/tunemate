@@ -16,7 +16,7 @@ import { Cover } from "./Cover";
 import { Head, Panel } from "./Row";
 import { errorMessage, Loading, Note as Message } from "./States";
 import { Text } from "./Text";
-import { radius, useTheme } from "./theme";
+import { useTheme } from "./theme";
 
 // Everything that follows your playlists: taste, matches, the community hub, the profile.
 const CRATE_DEPENDENTS = [["playlists"], ["taste"], ["people"], ["community"], ["me"]];
@@ -198,7 +198,7 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
             onPress={() => toggle(p.id)}
             style={[styles.row, { backgroundColor: chosen.has(p.id) ? t.c.wash : "transparent", opacity: p.imported ? 0.55 : 1 }]}
           >
-            <View style={[styles.box, { borderColor: on ? t.c.ink : t.c.muted, backgroundColor: on ? t.c.ink : "transparent" }]}>
+            <View style={[styles.box, { borderColor: on ? t.c.accent : t.c.muted, backgroundColor: on ? t.c.accent : "transparent" }]}>
               {on && <Icon name="check" size={16} color={t.c.paper} />}
             </View>
             <Cover url={p.coverUrl} seed={p.id} label={p.title} size={46} />
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   pick: { gap: 8 },
   pickHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 7, marginHorizontal: -7, borderRadius: radius.art },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 7, marginHorizontal: -7 },
   status: { maxWidth: "50%" },
-  box: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  box: { width: 22, height: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
 });

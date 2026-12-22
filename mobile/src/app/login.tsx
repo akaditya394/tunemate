@@ -9,11 +9,11 @@ import { describePasswordError } from "@tunemate/core/auth/errors";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
-import { Light } from "@/ui/Light";
+import { Logo, Mark } from "@/ui/Logo";
+import { TopBar } from "@/ui/Screen";
 import { Text } from "@/ui/Text";
 import { openPolicy } from "@/ui/PolicyLinks";
 import { useTheme } from "@/ui/theme";
-import { ROSE } from "@tunemate/core/tokens/stage";
 
 function GoogleMark() {
   return (
@@ -75,16 +75,19 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: t.c.paper }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
-        <Light glow={ROSE} height={560 + insets.top} />
-        <Text variant="display" size={24} accessibilityLabel="TuneMate">
-          TuneMate
-        </Text>
-        <View style={styles.words}>
-          <Text variant="display" size={42} accessibilityRole="header">
+      <TopBar>
+        <Logo />
+      </TopBar>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
+        {/* No covers to print before you're signed in, so the poster is the mark itself, run off the edge. */}
+        <View style={[styles.poster, { backgroundColor: t.c.accent }]}>
+          <View style={styles.mark} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+            <Mark size={250} color={t.c.wash} />
+          </View>
+          <Text variant="display" size={38} tone="onAccent" accessibilityRole="header">
             {signup ? "Find people who listen like you" : "Welcome back"}
           </Text>
-          <Text size={17} tone="soft">
+          <Text size={17} weight={500} tone="onAccent">
             {signup ? "Takes under a minute. Bring a playlist." : "Log in to see who's in tune with you."}
           </Text>
         </View>
@@ -188,7 +191,8 @@ const styles = StyleSheet.create({
   forgot: { alignSelf: "flex-end", paddingVertical: 8 },
   fill: { flex: 1 },
   scroll: { paddingHorizontal: 20, gap: 28 },
-  words: { gap: 10, marginTop: 40 },
+  poster: { marginHorizontal: -20, paddingHorizontal: 20, paddingTop: 96, paddingBottom: 22, gap: 10, overflow: "hidden" },
+  mark: { position: "absolute", right: -28, top: -34 },
   or: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 18 },
   rule: { flex: 1, borderTopWidth: 1, },
   form: { gap: 16 },

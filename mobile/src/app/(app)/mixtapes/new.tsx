@@ -152,7 +152,7 @@ export default function NewMixtape() {
     }
   }
 
-  const header = { title: "Make a mixtape", room: "discover" as const, back: "/mixtapes" as const, light: songs.map((s) => s.art_url).filter(Boolean).slice(0, 2) };
+  const header = { title: "Make a mixtape", back: "/mixtapes" as const, art: songs.map((s) => s.art_url).filter(Boolean).slice(0, 2) };
   if (people.isPending)
     return (
       <Screen {...header}>
@@ -220,10 +220,10 @@ export default function NewMixtape() {
               onPress={() => toggle(p.id)}
               style={[styles.person, { backgroundColor: on ? t.c.wash : "transparent" }]}
             >
-              <View style={[styles.box, { borderColor: on ? t.c.ink : t.c.muted, backgroundColor: on ? t.c.ink : "transparent" }]}>
-                {on && <Icon name="check" size={16} color={t.c.paper} />}
+              <View style={[styles.box, { borderColor: on ? t.c.accent : t.c.muted, backgroundColor: on ? t.c.accent : "transparent" }]}>
+                {on && <Icon name="check" size={16} color={t.c.onAccent} />}
               </View>
-              <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={44} />
+              <Avatar name={p.display_name} url={p.avatar_url} size={44} />
               <Text variant="title" numberOfLines={1} style={styles.flex}>
                 {p.display_name}
               </Text>
@@ -261,7 +261,7 @@ const styles = StyleSheet.create({
   results: { gap: 2 },
   result: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
   dim: { opacity: 0.5 },
-  person: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, marginHorizontal: -8, borderRadius: 10 },
-  box: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  person: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, marginHorizontal: -8 },
+  box: { width: 22, height: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   center: { textAlign: "center" },
 });

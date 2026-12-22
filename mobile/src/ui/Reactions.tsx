@@ -54,7 +54,7 @@ export function Reactions({ counts, mine, compact, ...target }: Props) {
               accessibilityState={{ selected: on }}
               hitSlop={4}
               onPress={() => choose(r.emoji)}
-              style={[styles.chip, { borderRadius: 999, borderColor: on ? t.c.accent : "transparent", backgroundColor: on ? t.c.accentWash : "transparent" }]}
+              style={[styles.chip, { borderColor: on ? t.c.accent : "transparent", backgroundColor: on ? t.c.accentWash : "transparent" }]}
             >
               <Text size={15}>{r.emoji}</Text>
               {n > 0 && (

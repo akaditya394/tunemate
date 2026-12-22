@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { Text } from "./Text";
-import { font, radius, useTheme } from "./theme";
+import { font, useTheme } from "./theme";
 
 interface Props extends TextInputProps {
   label: string;
@@ -23,7 +23,7 @@ export function Field({ label, hint, style, ...input }: Props) {
         {...input}
         onFocus={(e) => (setFocus(true), input.onFocus?.(e))}
         onBlur={(e) => (setFocus(false), input.onBlur?.(e))}
-        style={[styles.input, { backgroundColor: t.c.wash, borderColor: focus ? t.c.ink : "transparent", color: t.c.ink, fontFamily: font() }, style]}
+        style={[styles.input, { backgroundColor: t.c.paper, borderColor: focus ? t.c.accent : t.c.line, color: t.c.ink, fontFamily: font() }, style]}
       />
       {hint ? (
         <Text variant="small" tone="muted" style={styles.hint}>
@@ -37,6 +37,6 @@ export function Field({ label, hint, style, ...input }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
   label: { marginLeft: 2 },
-  input: { minHeight: 50, paddingHorizontal: 16, fontSize: 16, borderWidth: 1.5, borderRadius: radius.field },
+  input: { minHeight: 50, paddingHorizontal: 16, fontSize: 16, borderWidth: 2 },
   hint: { marginLeft: 2 },
 });

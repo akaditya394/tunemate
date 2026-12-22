@@ -15,7 +15,8 @@ import { installGlobalErrorReporting, reportError } from "@/lib/report";
 import { startAuth, useAuth } from "@/state/auth";
 import { Button } from "@/ui/Button";
 import { Text } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
+import { MAST, useTheme } from "@/ui/theme";
+import anybody from "@/fonts/Anybody-Mast.ttf";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -42,7 +43,7 @@ export default function RootLayout() {
   const [queryClient] = useState(makeClient);
   const { ready, session } = useAuth();
   const t = useTheme();
-  const [fontsLoaded, fontError] = useFonts({ SchibstedGrotesk_400Regular, SchibstedGrotesk_500Medium, SchibstedGrotesk_600SemiBold, SchibstedGrotesk_700Bold, SchibstedGrotesk_800ExtraBold });
+  const [fontsLoaded, fontError] = useFonts({ SchibstedGrotesk_400Regular, SchibstedGrotesk_500Medium, SchibstedGrotesk_600SemiBold, SchibstedGrotesk_700Bold, SchibstedGrotesk_800ExtraBold, [MAST]: anybody });
 
   // Signing out wipes every cached answer, so the next member never sees the last one's data.
   useEffect(() => startAuth(() => queryClient.clear()), [queryClient]);

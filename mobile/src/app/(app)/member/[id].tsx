@@ -1,7 +1,6 @@
 /** A member's profile: how in tune you are, what you share, how they listen, their mixtapes and playlists (GET /api/v1/members/:id). */
 import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { glowFor } from "@tunemate/core/tokens/stage";
 import { scoreLabel, TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import { ApiError } from "@/api/client";
 import { useMember, usePeople } from "@/api/queries";
@@ -25,7 +24,7 @@ export default function MemberScreen() {
 
   if (q.isPending)
     return (
-      <Screen glow={glowFor(id)}>
+      <Screen>
         <Loading />
       </Screen>
     );
@@ -42,15 +41,13 @@ export default function MemberScreen() {
   const name = firstName(p.display_name);
   return (
     <Screen
-      glow={glowFor(p.id)}
-      light={d ? [mine, theirs[0]] : [theirs[0], theirs[1]]}
-      reach={560}
+      art={d ? [mine, theirs[0]] : [theirs[0], theirs[1]]}
       right={<Safety otherId={p.id} otherName={p.display_name} connectionId={m.connection.kind === "connected" ? m.connection.connectionId : undefined} />}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
     >
       <View style={styles.hero}>
-        <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={104} />
+        <Avatar name={p.display_name} url={p.avatar_url} size={96} />
         <Text variant="display" size={40} numberOfLines={3} accessibilityRole="header">
           {p.display_name}
         </Text>

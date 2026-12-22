@@ -30,7 +30,7 @@ function Request({ c }: { c: InboxEntry }) {
   };
   return (
     <Row
-      lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} size={54} />}
+      lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} size={54} />}
       title={c.other.display_name}
       subtitle={c.score !== null ? `${c.score}% in tune, wants to connect` : "Wants to connect"}
       onPress={() => openMember(c.other.id)}
@@ -55,9 +55,8 @@ export default function Chats() {
   return (
     <Screen
       tab
-      room="chats"
       title="Chats"
-      light={[art?.[0]?.url]}
+      art={art?.slice(0, 2).map((a) => a.url)}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
     >
@@ -82,7 +81,7 @@ export default function Chats() {
               <Row
                 key={c.connectionId}
                 onPress={() => router.push({ pathname: "/chat/[id]", params: { id: c.connectionId } })}
-                lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} size={54} />}
+                lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} size={54} />}
                 title={c.other.display_name}
                 subtitle={c.last ? `${c.last.mine ? "You: " : ""}${c.last.body}` : "You both said yes. Say hi."}
                 trail={
@@ -99,7 +98,7 @@ export default function Chats() {
             <View style={styles.gap}>
               <Head title="Waiting on them" />
               {inbox!.outgoing.map((c) => (
-                <Row key={c.connectionId} onPress={() => openMember(c.other.id)} lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} seed={c.other.id} size={54} />} title={c.other.display_name} subtitle="Request sent" />
+                <Row key={c.connectionId} onPress={() => openMember(c.other.id)} lead={<Avatar name={c.other.display_name} url={c.other.avatar_url} size={54} />} title={c.other.display_name} subtitle="Request sent" />
               ))}
             </View>
           )}

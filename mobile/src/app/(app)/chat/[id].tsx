@@ -10,7 +10,6 @@ import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextIn
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MESSAGE_MAX, checkMessage, type Chat, type ChatMessage } from "@tunemate/core/api/people";
 import { ago } from "@tunemate/core/format";
-import { glowFor } from "@tunemate/core/tokens/stage";
 import { ApiError } from "@/api/client";
 import { useSendIcebreaker, useSendMessage } from "@/api/mutations";
 import { useChat, useIcebreakers } from "@/api/queries";
@@ -18,13 +17,12 @@ import { supabase } from "@/lib/supabase";
 import { Avatar } from "@/ui/Avatar";
 import { Button, IconButton } from "@/ui/Button";
 import { Cover, PlayIcon } from "@/ui/Cover";
-import { Light } from "@/ui/Light";
 import { Safety } from "@/ui/Safety";
 import { Sheet } from "@/ui/Sheet";
 import { ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
-import { goBack } from "@/ui/Screen";
-import { font, radius, useTheme } from "@/ui/theme";
+import { goBack, TopBar } from "@/ui/Screen";
+import { font, useTheme } from "@/ui/theme";
 
 /** Messages shown before the server confirms them carry a temporary id with this prefix. */
 const PENDING = "pending:";
@@ -48,10 +46,10 @@ function useLiveMessages(connectionId: string) {
 /** Same rule as the website: http(s) addresses in a message open in the browser; everything else stays text. */
 const URL_SPLIT = /(https?:\/\/[^\s<>"]+)/g;
 
-function Linkified({ text }: { text: string }) {
+function Linkified({ text, mine }: { text: string; mine: boolean }) {
   return text.split(URL_SPLIT).map((part, i) =>
     /^https?:\/\//.test(part) ? (
-      <Text key={i} accessibilityRole="link" onPress={() => Linking.openURL(part)} style={styles.link}>
+      <Text key={i} size={17} tone={mine ? "onAccent" : "ink"} accessibilityRole="link" onPress={() => Linking.openURL(part)} style={styles.link}>
         {part}
       </Text>
     ) : (
@@ -68,15 +66,15 @@ function Bubble({ m, mine, time }: { m: ChatMessage; mine: boolean; time: boolea
     <View style={[styles.bubbleWrap, mine ? styles.right : styles.left, sending && styles.sending]} accessibilityState={{ busy: sending }}>
       {/* A message that is only a song link shows just the song. */}
       {p && m.body.trim() === p.url ? null : (
-        <View style={mine ? [styles.bubble, { backgroundColor: t.c.wash }] : styles.plain}>
-          <Text size={17} selectable>
-            <Linkified text={m.body} />
+        <View style={mine ? [styles.bubble, { backgroundColor: t.c.accent }] : styles.plain}>
+          <Text size={17} tone={mine ? "onAccent" : "ink"} selectable>
+            <Linkified text={m.body} mine={mine} />
           </Text>
         </View>
       )}
       {p && (
-        <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={({ pressed }) => [styles.preview, { backgroundColor: t.c.raised }, pressed && { opacity: 0.8 }]}>
-          <Cover url={p.imageUrl} seed={p.title} size={64} style={styles.previewArt} />
+        <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={({ pressed }) => [styles.preview, { borderColor: t.c.accent }, pressed && { opacity: 0.8 }]}>
+          <Cover url={p.imageUrl} seed={p.title} size={64} />
           <View style={styles.flex}>
             <Text variant="title" size={15} numberOfLines={2}>
               {p.title}
@@ -194,12 +192,11 @@ export default function ChatScreen() {
 
   return (
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: t.c.paper }]} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <Light glow={glowFor(chat?.other.id ?? id)} height={insets.top + 170} />
-      <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
+      <TopBar>
         <IconButton name="back" label="Back" onPress={() => goBack("/chats")} />
         {chat ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Open ${chat.other.display_name}'s profile`} onPress={() => router.push({ pathname: "/member/[id]", params: { id: chat.other.id } })} style={styles.who}>
-            <Avatar name={chat.other.display_name} url={chat.other.avatar_url} seed={chat.other.id} size={38} />
+            <Avatar name={chat.other.display_name} url={chat.other.avatar_url} size={38} />
             <View style={styles.flex}>
               <Text variant="title" size={18} numberOfLines={1}>
                 {chat.other.display_name}
@@ -215,7 +212,7 @@ export default function ChatScreen() {
           <View style={styles.flex} />
         )}
         {chat && <Safety otherId={chat.other.id} otherName={chat.other.display_name} connectionId={id} />}
-      </View>
+      </TopBar>
 
       {q.isPending ? (
         <Loading />
@@ -248,7 +245,7 @@ export default function ChatScreen() {
       )}
 
       {chat && (
-        <View style={[styles.composer, { paddingBottom: insets.bottom + 10 }]}>
+        <View style={[styles.composer, { borderTopColor: t.c.accent, paddingBottom: insets.bottom + 10 }]}>
           {error && (
             <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
               {error}
@@ -265,7 +262,7 @@ export default function ChatScreen() {
               multiline
               maxLength={MESSAGE_MAX}
               accessibilityLabel="Message"
-              style={[styles.input, { color: t.c.ink, fontFamily: font(), backgroundColor: t.c.wash }]}
+              style={[styles.input, { color: t.c.ink, fontFamily: font(), borderColor: t.c.line }]}
             />
             <Button label="Send" disabled={!draft.trim()} onPress={submit} style={styles.send} />
           </View>
@@ -282,7 +279,6 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   flex: { flex: 1, gap: 2 },
   pad: { padding: 20 },
-  head: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingBottom: 10 },
   who: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
   list: { padding: 16, gap: 10 },
   empty: { gap: 10, paddingVertical: 24 },
@@ -290,13 +286,12 @@ const styles = StyleSheet.create({
   left: { alignSelf: "flex-start" },
   right: { alignSelf: "flex-end" },
   timeRight: { textAlign: "right" },
-  bubble: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 10 },
+  bubble: { paddingHorizontal: 16, paddingVertical: 10 },
   plain: { paddingVertical: 3 },
-  preview: { flexDirection: "row", gap: 12, paddingRight: 14, alignItems: "center", borderRadius: radius.art, overflow: "hidden", width: 290, maxWidth: "100%" },
-  previewArt: { borderRadius: 0 },
-  composer: { paddingHorizontal: 12, paddingTop: 10, gap: 6 },
+  preview: { flexDirection: "row", gap: 12, paddingRight: 14, alignItems: "center", borderWidth: 2, width: 290, maxWidth: "100%" },
+  composer: { borderTopWidth: 2, paddingHorizontal: 12, paddingTop: 10, gap: 6 },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   send: { minHeight: 46, paddingHorizontal: 18 },
-  input: { flex: 1, minHeight: 46, maxHeight: 140, borderRadius: 23, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, fontSize: 16 },
+  input: { flex: 1, minHeight: 46, maxHeight: 140, borderWidth: 2, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 16 },
   ice: { paddingVertical: 10, gap: 3 },
 });

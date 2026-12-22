@@ -16,14 +16,14 @@ function Level({ delay }: { delay: number }) {
     if (!still) v.value = withDelay(delay, withRepeat(withTiming(1, { duration: 420, easing: Easing.inOut(Easing.quad) }), -1, true));
   }, [still, delay, v]);
   const style = useAnimatedStyle(() => ({ transform: [{ scaleY: v.value }] }));
-  return <Animated.View style={[styles.level, { backgroundColor: t.c.ink }, style]} />;
+  return <Animated.View style={[styles.level, { backgroundColor: t.c.accent }, style]} />;
 }
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
     <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={label}>
       <View style={styles.levels}>
-        {[0, 240, 120].map((d) => (
+        {[0, 240, 120, 360].map((d) => (
           <Level key={d} delay={d} />
         ))}
       </View>
@@ -48,7 +48,7 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   );
 }
 
-/** Sits straight on the page, in its light. */
+/** Sits straight on the page. */
 export function Empty({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   return (
     <View style={styles.empty}>
@@ -74,8 +74,8 @@ export function Note({ ok, children }: { ok?: boolean; children: ReactNode }) {
 
 const styles = StyleSheet.create({
   center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64, gap: 14 },
-  levels: { flexDirection: "row", alignItems: "flex-end", gap: 5, height: 30 },
-  level: { width: 5, height: 30, borderRadius: 3, transformOrigin: "bottom" },
+  levels: { flexDirection: "row", alignItems: "flex-end", gap: 3, height: 30 },
+  level: { width: 7, height: 30, transformOrigin: "bottom" },
   empty: { gap: 10, paddingVertical: 12, maxWidth: 520 },
   actions: { marginTop: 8, gap: 10, alignItems: "flex-start" },
   start: { alignSelf: "flex-start" },

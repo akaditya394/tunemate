@@ -50,7 +50,7 @@ export default function Discover() {
     ...(hub?.latestTake ? { takes: `/community/takes/${hub.latestTake.id}` } : {}),
   };
   return (
-    <Screen tab room="discover" title="Discover" standfirst="Matching finds your people. This is where you actually swap songs with them." light={covers.slice(0, 2)} refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen tab title="Discover" standfirst="Matching finds your people. This is where you actually swap songs with them." art={covers.slice(0, 3)} refreshing={q.isRefetching} onRefresh={q.refetch}>
       {q.isPending ? (
         <Loading />
       ) : q.isError ? (
@@ -71,7 +71,7 @@ export default function Discover() {
                     accessibilityRole={href ? "button" : "link"}
                     accessibilityHint={href ? undefined : "Opens on the TuneMate website"}
                     accessibilityLabel={[tile.kicker, tile.title, tile.note, tile.badge].filter(Boolean).map((x) => x!.replace(/[.!?]$/, "")).join(". ")}
-                    style={({ pressed }) => [styles.tile, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.c.faint }, pressed && { opacity: 0.6 }]}
+                    style={({ pressed }) => [styles.tile, i > 0 && { borderTopWidth: 2, borderTopColor: t.c.line }, pressed && { opacity: 0.6 }]}
                   >
                     <View style={styles.words}>
                       <View style={styles.kicker}>
@@ -93,7 +93,7 @@ export default function Discover() {
                         {tile.note}
                       </Text>
                     </View>
-                    <Icon name="next" color={t.c.muted} />
+                    <Icon name="next" color={t.c.accent} />
                   </Pressable>
                 );
               })}
@@ -110,5 +110,5 @@ const styles = StyleSheet.create({
   tile: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 20 },
   words: { flex: 1, gap: 4 },
   kicker: { flexDirection: "row", alignItems: "center", gap: 8 },
-  badge: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 1 },
+  badge: { paddingHorizontal: 9, paddingVertical: 1 },
 });

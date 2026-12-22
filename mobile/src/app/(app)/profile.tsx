@@ -33,9 +33,8 @@ export default function Profile() {
 
   return (
     <Screen
-      room="me"
       title="You"
-      light={art.slice(0, 2).map((a) => a.url)}
+      art={art.slice(0, 2).map((a) => a.url)}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
     >
@@ -50,7 +49,7 @@ export default function Profile() {
           ) : (
             <>
               <View style={styles.row}>
-                <Avatar name={me!.display_name} url={me!.avatar_url} seed={me!.id} size={72} />
+                <Avatar name={me!.display_name} url={me!.avatar_url} size={72} />
                 <View style={styles.flex}>
                   <Text variant="display" size={26} numberOfLines={2}>
                     {me!.display_name}

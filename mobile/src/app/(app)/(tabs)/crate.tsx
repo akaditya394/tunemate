@@ -160,7 +160,7 @@ function PlaylistRow({ p }: { p: PlaylistSummary }) {
         lead={<Cover url={p.cover_url} seed={p.id} label={p.title} size={60} />}
         title={p.title}
         subtitle={[PLATFORM[p.platform], `${p.track_count} songs`, p.hidden ? "hidden" : null].filter(Boolean).join(", ")}
-        trail={<Icon name="more" color={t.c.muted} />}
+        trail={<Icon name="more" color={t.c.accent} />}
       />
       <Sheet open={open} onClose={() => setOpen(false)}>
         <View style={styles.sheetHead}>
@@ -212,10 +212,9 @@ export default function Playlists() {
   return (
     <Screen
       tab
-      room="songs"
       title="Playlists"
       standfirst={lists.length ? `${lists.length} ${lists.length === 1 ? "playlist" : "playlists"}, ${total} songs. They decide who you're matched with.` : undefined}
-      light={[covers[0], covers.find((c) => c !== covers[0])]}
+      art={[covers[0], covers.find((c) => c !== covers[0])]}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
     >

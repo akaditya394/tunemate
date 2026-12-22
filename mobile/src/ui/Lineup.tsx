@@ -1,16 +1,16 @@
 /**
- * Your people, as on the website: the closest match opens the page and lights it, your covers on one side and theirs
- * on the other. Everyone else is one row below: tap a face and the whole top changes to them.
+ * Your people, as on the website: the closest match opens the page, with your covers and theirs spliced above
+ * them (see Screen). Everyone else is one row below: tap a face and the whole top changes to them.
  */
 import { router } from "expo-router";
-import { Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import * as Haptics from "expo-haptics";
 import type { RankedMatch } from "@tunemate/core/api/people";
 import { scoreLabel } from "@tunemate/core/taste/summary";
 import { Avatar } from "./Avatar";
 import { Button } from "./Button";
 import { ConnectAction } from "./ConnectAction";
-import { CoverGrid, SongShelf, type Song } from "./Cover";
+import { CoverRow, SongShelf, type Song } from "./Cover";
 import { Head } from "./Row";
 import { Text } from "./Text";
 import { useTheme } from "./theme";
@@ -37,18 +37,18 @@ export function Lineup({ people, index, onPick, twinId }: { people: RankedMatch[
   const m = people[index]!;
   const songs = songsOf(m);
   const score = Math.round(m.score);
+  const page = useWindowDimensions().width - 40;
   const place = [m.city, m.age].filter(Boolean).join(", ");
   return (
     <>
       <View style={styles.lead}>
-        <CoverGrid key={m.userId} songs={songs} />
         <View style={styles.words} accessibilityLiveRegion="polite">
           <Text variant="title" tone="soft">
             {m.userId === twinId ? "Your taste twin" : scoreLabel(m.score)}
           </Text>
           <View style={styles.who}>
-            <Avatar name={m.displayName} url={m.avatarUrl} seed={m.userId} size={56} />
-            <Text variant="display" size={36} numberOfLines={2} style={styles.flex} accessibilityRole="header">
+            <Avatar name={m.displayName} url={m.avatarUrl} size={56} />
+            <Text variant="display" size={34} room={page - 70} numberOfLines={3} style={styles.flex} accessibilityRole="header">
               {m.displayName}
             </Text>
           </View>
@@ -64,6 +64,7 @@ export function Lineup({ people, index, onPick, twinId }: { people: RankedMatch[
             </Text>
           ) : null}
         </View>
+        <CoverRow key={m.userId} songs={songs} />
         <View style={styles.actions}>
           <View style={styles.flex}>
             <ConnectAction key={m.userId} otherId={m.userId} state={m.connection} />
@@ -91,7 +92,7 @@ export function Lineup({ people, index, onPick, twinId }: { people: RankedMatch[
                   style={({ pressed }) => [styles.face, pressed && { transform: [{ scale: 0.95 }] }]}
                 >
                   <View style={[styles.ring, { borderColor: on ? t.c.accent : "transparent" }]}>
-                    <Avatar name={p.displayName} url={p.avatarUrl} seed={p.userId} size={76} />
+                    <Avatar name={p.displayName} url={p.avatarUrl} size={76} />
                   </View>
                   <Text variant="title" size={15} numberOfLines={1}>
                     {firstName(p.displayName)}

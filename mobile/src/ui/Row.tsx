@@ -2,9 +2,9 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Text } from "./Text";
-import { radius, useTheme } from "./theme";
+import { useTheme } from "./theme";
 
-export function Head({ title, caption, right, size = 24 }: { title: string; caption?: string; right?: ReactNode; size?: number }) {
+export function Head({ title, caption, right, size = 22 }: { title: string; caption?: string; right?: ReactNode; size?: number }) {
   return (
     <View style={styles.head}>
       <View style={styles.text}>
@@ -68,8 +68,8 @@ export function Row({ lead, title, subtitle, trail, onPress, children }: Props) 
 
 const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
-  text: { flex: 1, gap: 2 },
-  panel: { borderRadius: radius.panel, padding: 18, gap: 14 },
-  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingVertical: 8, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: radius.art },
+  text: { flex: 1, gap: 3 },
+  panel: { padding: 18, gap: 14 },
+  row: { flexDirection: "row", alignItems: "center", gap: 14, minHeight: 64, paddingVertical: 8, paddingHorizontal: 8, marginHorizontal: -8 },
   extra: { paddingTop: 6, paddingBottom: 10, gap: 8 },
 });

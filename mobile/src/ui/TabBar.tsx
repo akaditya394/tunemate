@@ -19,7 +19,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
   const t = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8), backgroundColor: t.c.paper, borderTopColor: t.c.line }]}>
+    <View style={[styles.bar, { paddingBottom: insets.bottom, backgroundColor: t.c.paper, borderTopColor: t.c.accent }]}>
       {state.routes.map((route, i) => {
         const focused = state.index === i;
         const label = (descriptors[route.key]!.options.title ?? route.name) as string;
@@ -36,12 +36,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
                 navigateToTab(route.key);
               }
             }}
-            style={({ pressed }) => [styles.tab, pressed && { transform: [{ scale: 0.94 }] }]}
+            style={({ pressed }) => [styles.tab, focused && { backgroundColor: t.c.accent }, pressed && { transform: [{ scale: 0.94 }] }]}
           >
             <Svg width={24} height={24} viewBox="0 0 24 24">
-              <Path d={ICONS[route.name] ?? ""} fill="none" stroke={focused ? t.c.ink : t.c.muted} strokeWidth={focused ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
+              <Path d={ICONS[route.name] ?? ""} fill="none" stroke={focused ? t.c.onAccent : t.c.ink} strokeWidth={focused ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
-            <Text variant="small" size={12} weight={focused ? 700 : 500} tone={focused ? "ink" : "muted"} numberOfLines={1}>
+            <Text variant="small" size={12} weight={focused ? 700 : 500} tone={focused ? "onAccent" : "ink"} numberOfLines={1}>
               {label}
             </Text>
           </Pressable>
@@ -53,6 +53,6 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
 
 const styles = StyleSheet.create({
   // Android's native screen views draw over later siblings unless this is lifted: without it the page covered the bar.
-  bar: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10, flexDirection: "row", borderTopWidth: 1, paddingTop: 8, paddingHorizontal: 6 },
-  tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 48, gap: 3 },
+  bar: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 10, elevation: 10, flexDirection: "row", borderTopWidth: 2 },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: 58, gap: 3 },
 });

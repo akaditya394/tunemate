@@ -66,8 +66,8 @@ export function ShareBar({ name, share, caps }: { name: string; share: number; c
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
   between: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12 },
-  track: { height: 4, borderRadius: 2, marginVertical: 4 },
-  fill: { position: "absolute", left: 0, top: 0, bottom: 0, borderRadius: 2 },
-  knob: { position: "absolute", top: -4, width: 12, height: 12, marginLeft: -6, borderRadius: 6 },
+  track: { height: 8, marginVertical: 5 },
+  fill: { position: "absolute", left: 0, top: 0, bottom: 0 },
+  knob: { position: "absolute", top: -5, width: 5, height: 18, marginLeft: -2.5 },
   caps: { textTransform: "capitalize" },
 });

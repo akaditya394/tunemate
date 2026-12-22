@@ -6,7 +6,7 @@ import { NOSTALGIA_YEARS } from "@tunemate/core/taste/profile";
 import { usePeople, useTaste } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
-import { CoverGrid, Shelf, SongShelf } from "@/ui/Cover";
+import { Shelf, SongShelf } from "@/ui/Cover";
 import { DialStrip, ShareBar } from "@/ui/DialStrip";
 import { Head } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
@@ -52,7 +52,7 @@ export default function Taste() {
   const families = (p?.topFamilies ?? []).slice(0, 5);
   const other = 1 - families.reduce((n, f) => n + f.share, 0);
   return (
-    <Screen tab room="taste" title="Taste" light={[repeats[0]?.art ?? art[0]?.url, repeats[1]?.art ?? art[1]?.url]} reach={560} refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen tab title={p ? undefined : "Taste"} art={[repeats[0]?.art ?? art[0]?.url, repeats[1]?.art ?? art[1]?.url]} refreshing={q.isRefetching} onRefresh={q.refetch}>
       {q.isPending ? (
         <Loading />
       ) : q.isError ? (
@@ -64,7 +64,6 @@ export default function Taste() {
       ) : (
         <>
           <View style={styles.intro}>
-            <CoverGrid songs={repeats} />
             <Text variant="display" size={42} accessibilityRole="header">
               {dna ? p.personality.name : p.vibe.label}
             </Text>
@@ -85,7 +84,7 @@ export default function Taste() {
             <Shelf title="Heavy rotation" caption="By songs in your playlists">
               {p.topArtists.slice(0, 10).map((a) => (
                 <View key={a.key} style={styles.artist}>
-                  <Avatar name={a.name} url={a.imageUrl ?? null} seed={a.key} size={112} />
+                  <Avatar name={a.name} url={a.imageUrl ?? null} size={104} quiet />
                   <Text variant="title" size={15} numberOfLines={2} style={styles.center}>
                     {a.name}
                   </Text>
@@ -156,11 +155,11 @@ export default function Taste() {
 
 const styles = StyleSheet.create({
   center: { textAlign: "center" },
-  intro: { gap: 14 },
+  intro: { gap: 14, marginTop: -6 },
   artist: { width: 116, alignItems: "center", gap: 6 },
   dials: { gap: 24 },
   bars: { gap: 18 },
   eras: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
   era: { flex: 1, alignItems: "center", gap: 6 },
-  column: { alignSelf: "stretch", borderTopLeftRadius: 5, borderTopRightRadius: 5 },
+  column: { alignSelf: "stretch" },
 });

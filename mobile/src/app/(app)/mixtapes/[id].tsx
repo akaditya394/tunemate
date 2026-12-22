@@ -8,7 +8,6 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { authorOf, type MixtapeDetail } from "@tunemate/core/api/community";
 import { countBy, themeOf } from "@tunemate/core/community/shared";
-import { tapeGlow } from "@tunemate/core/tokens/stage";
 import { ago } from "@tunemate/core/format";
 import { useDeleteTape, useReplyToTape, useSetTapeSaved } from "@/api/mutations";
 import { useMixtape } from "@/api/queries";
@@ -23,7 +22,6 @@ import { Head, Panel } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
-import { radius } from "@/ui/theme";
 
 /** For the person the tape was sent to: keep it on their shelf, and write back. */
 function RecipientPanel({ id, creatorName, saved, response }: { id: string; creatorName: string; saved: boolean; response: string | null }) {
@@ -114,7 +112,7 @@ function CreatorPanel({ d }: { d: MixtapeDetail }) {
           <View key={r.recipient_id} style={styles.recipient}>
             <View style={styles.between}>
               <View style={styles.who}>
-                <Avatar name={a.display_name} url={a.avatar_url} seed={a.id} size={30} />
+                <Avatar name={a.display_name} url={a.avatar_url} size={30} />
                 <Text weight={600}>{a.display_name}</Text>
               </View>
               <Text variant="small" tone="muted">
@@ -146,13 +144,13 @@ export default function MixtapeScreen() {
 
   if (q.isPending)
     return (
-      <Screen room="discover" back="/mixtapes">
+      <Screen back="/mixtapes">
         <Loading />
       </Screen>
     );
   if (q.isError)
     return (
-      <Screen room="discover" back="/mixtapes">
+      <Screen back="/mixtapes">
         {q.error instanceof ApiError && q.error.status === 404 ? <Empty title="Not here any more" body="It may have been deleted by whoever made it." /> : <ErrorState error={q.error} onRetry={q.refetch} />}
       </Screen>
     );
@@ -165,12 +163,12 @@ export default function MixtapeScreen() {
   const four = tracks.slice(0, 4);
 
   return (
-    <Screen glow={tapeGlow(tape.theme)} light={[tracks[0]?.art_url, tracks[1]?.art_url]} reach={600} back="/mixtapes" refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen art={tracks.slice(0, 3).map((s) => s.art_url)} back="/mixtapes" refreshing={q.isRefetching} onRefresh={q.refetch}>
       <View style={styles.lead}>
         <View style={styles.sleeve}>
           {four.map((s) => (
             <View key={s.position} style={styles.quarter}>
-              <Cover url={s.art_url} seed={s.title + s.artist} label={s.title} style={styles.square} />
+              <Cover url={s.art_url} seed={s.title + s.artist} label={s.title} />
             </View>
           ))}
         </View>
@@ -179,7 +177,7 @@ export default function MixtapeScreen() {
           {tape.title}
         </Text>
         <View style={styles.who}>
-          <Avatar name={authorOf(d.authors, tape.creator_id).display_name} url={authorOf(d.authors, tape.creator_id).avatar_url} seed={tape.creator_id} size={30} />
+          <Avatar name={authorOf(d.authors, tape.creator_id).display_name} url={authorOf(d.authors, tape.creator_id).avatar_url} size={30} />
           <Text variant="small" size={15} tone="soft">
             from {maker}, {ago(tape.created_at)}
           </Text>
@@ -213,9 +211,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   between: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" },
   lead: { gap: 10 },
-  sleeve: { flexDirection: "row", flexWrap: "wrap", width: 220, borderRadius: radius.art, overflow: "hidden", marginBottom: 8 },
+  sleeve: { flexDirection: "row", flexWrap: "wrap", width: 220, marginBottom: 8 },
   quarter: { width: 110 },
-  square: { borderRadius: 0 },
   songs: { gap: 8 },
   actions: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
   area: { minHeight: 90, paddingTop: 12, textAlignVertical: "top" },

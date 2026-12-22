@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import { deskCopy, type DeskItem, type DeskKind, type Discovery } from "@tunemate/core/api/people";
 import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
-import { glowFor } from "@tunemate/core/tokens/stage";
 import { useDiscovery } from "@/api/mutations";
 import { usePeople } from "@/api/queries";
 import { env } from "@/lib/env";
@@ -57,7 +56,7 @@ function DiscoveryCard({ d }: { d: Discovery }) {
   return (
     <Panel style={styles.card}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${d.displayName}, ${Math.round(d.score)}% in tune. ${common(d) ?? d.details.explanation}`} onPress={() => openMember(d.userId)} style={({ pressed }) => [styles.person, pressed && { opacity: 0.7 }]}>
-        <Avatar name={d.displayName} url={d.avatarUrl} seed={d.userId} size={72} />
+        <Avatar name={d.displayName} url={d.avatarUrl} size={72} />
         <Text variant="title" size={18} numberOfLines={1}>
           {d.displayName}
         </Text>
@@ -95,7 +94,7 @@ export default function People() {
     scroller.current?.scrollTo({ y: 0, animated: true });
   };
   return (
-    <Screen tab title="People" scroller={scroller} reach={m ? 640 : 440} glow={m ? glowFor(m.userId) : undefined} light={m ? [mine, theirArt(m, mine)] : [mine]} refreshing={q.isRefetching} onRefresh={q.refetch}>
+    <Screen tab title={m ? undefined : "People"} scroller={scroller} art={m ? [mine, theirArt(m, mine)] : [mine]} refreshing={q.isRefetching} onRefresh={q.refetch}>
       {p && <Desk items={p.desk} />}
       {q.isPending ? (
         <Loading />
@@ -128,7 +127,7 @@ export default function People() {
                 <Row
                   key={x.userId}
                   onPress={() => pick(n)}
-                  lead={<Avatar name={x.displayName} url={x.avatarUrl} seed={x.userId} />}
+                  lead={<Avatar name={x.displayName} url={x.avatarUrl} />}
                   title={x.displayName}
                   subtitle={common(x) ?? x.details.explanation}
                   trail={
@@ -152,11 +151,11 @@ export default function People() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   gap: { gap: 12 },
-  bleed: { marginHorizontal: -20, marginTop: -10 },
+  bleed: { marginHorizontal: -20, marginTop: -8 },
   desk: { gap: 8, paddingHorizontal: 20 },
   card: { width: 236, justifyContent: "space-between" },
   person: { gap: 8 },
   decided: { paddingVertical: 11 },
-  small: { minHeight: 44, paddingHorizontal: 16 },
+  small: { minHeight: 44, paddingHorizontal: 14 },
   pair: { flexDirection: "row", gap: 8 },
 });

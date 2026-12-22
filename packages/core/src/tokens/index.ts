@@ -1,5 +1,5 @@
 /**
- * Shared design-token types, depth, and helpers. The colours themselves are in ./stage.
+ * Shared design-token types, depth, and helpers. The colours themselves are in ./print.
  *
  * Web: tailwind.config.ts turns them into CSS variables and Tailwind theme values.
  * Android: mobile/src/ui/theme.ts reads the same objects for React Native styles.

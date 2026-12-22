@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   pair: { flexDirection: "row", gap: 10 },
   reasons: { gap: 2 },
   reason: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  dot: { width: 10, height: 10, borderRadius: 5 },
+  radio: { width: 20, height: 20, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  dot: { width: 10, height: 10 },
   details: { minHeight: 70, paddingTop: 10, textAlignVertical: "top" },
 });

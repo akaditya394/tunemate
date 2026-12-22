@@ -1,4 +1,4 @@
-/** Pills: buttons, round icon buttons, and chips. */
+/** Buttons, icon buttons and chips: square, solid ink or a hard outline. */
 import * as Haptics from "expo-haptics";
 import type { ReactNode } from "react";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
@@ -24,8 +24,8 @@ interface Props {
 export function Button({ label, onPress, kind = "primary", loading, loadingLabel, disabled, icon, style }: Props) {
   const t = useTheme();
   const off = disabled || loading;
-  const look = { primary: { bg: t.c.ink, tone: "paper", fg: t.c.paper }, ghost: { bg: t.c.wash, tone: "ink", fg: t.c.ink }, danger: { bg: t.c.dangerWash, tone: "danger", fg: t.c.danger } } as const;
-  const { bg, tone, fg } = look[kind];
+  const look = { primary: { bg: t.c.accent, edge: t.c.accent, tone: "onAccent", fg: t.c.onAccent }, ghost: { bg: t.c.paper, edge: t.c.accent, tone: "accent", fg: t.c.accent }, danger: { bg: t.c.dangerWash, edge: "transparent", tone: "danger", fg: t.c.danger } } as const;
+  const { bg, edge, tone, fg } = look[kind];
   return (
     <Pressable
       accessibilityRole="button"
@@ -33,7 +33,7 @@ export function Button({ label, onPress, kind = "primary", loading, loadingLabel
       accessibilityState={{ disabled: !!off, busy: !!loading }}
       disabled={off}
       onPress={() => (tick(), onPress())}
-      style={({ pressed }) => [styles.base, { backgroundColor: bg }, pressed && styles.pressed, off && styles.off, style]}
+      style={({ pressed }) => [styles.base, { backgroundColor: bg, borderColor: edge }, pressed && styles.pressed, off && styles.off, style]}
     >
       <View style={styles.row}>
         {loading ? <ActivityIndicator size="small" color={fg} /> : icon}
@@ -61,7 +61,7 @@ export function Icon({ name, size = 22, color }: { name: IconName; size?: number
   const t = useTheme();
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path d={ICONS[name]} fill="none" stroke={color ?? t.c.ink} strokeWidth={name === "more" ? 3 : 2.2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d={ICONS[name]} fill="none" stroke={color ?? t.c.ink} strokeWidth={name === "more" ? 3 : 2.2} strokeLinecap="square" strokeLinejoin="miter" />
     </Svg>
   );
 }
@@ -77,7 +77,7 @@ export function IconButton({ name, label, onPress, disabled, plain, size = 40 }:
       disabled={disabled}
       hitSlop={4}
       onPress={() => (tick(), onPress())}
-      style={({ pressed }) => [styles.icon, { width: size, height: size, borderRadius: size / 2, backgroundColor: plain && !pressed ? "transparent" : t.c.wash }, disabled && { opacity: 0.35 }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.icon, { width: size, height: size, backgroundColor: plain && !pressed ? "transparent" : t.c.wash }, disabled && { opacity: 0.35 }, pressed && styles.pressed]}
     >
       <Icon name={name} size={size * 0.55} />
     </Pressable>
@@ -95,14 +95,14 @@ export function Chip({ label, on, role = "button", onPress, count, a11y }: { lab
       accessibilityState={onPress ? (role === "radio" ? { checked: !!on } : { selected: !!on }) : undefined}
       hitSlop={{ top: 5, bottom: 5 }}
       onPress={() => (tick(), onPress?.())}
-      style={({ pressed }) => [styles.chip, { backgroundColor: on ? t.c.ink : t.c.wash }, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.chip, { backgroundColor: on ? t.c.accent : "transparent", borderColor: on ? t.c.accent : t.c.line }, pressed && styles.pressed]}
     >
       {count ? (
         <Text variant="title" size={14} tone="accent">
           {count}
         </Text>
       ) : null}
-      <Text variant="small" weight={600} tone={on ? "paper" : "ink"} numberOfLines={1}>
+      <Text variant="small" weight={600} tone={on ? "onAccent" : "ink"} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>
@@ -110,10 +110,10 @@ export function Chip({ label, on, role = "button", onPress, count, a11y }: { lab
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 48, paddingHorizontal: 20, justifyContent: "center", borderRadius: 24 },
+  base: { minHeight: 48, paddingHorizontal: 20, justifyContent: "center", borderWidth: 2 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   pressed: { transform: [{ scale: 0.96 }] },
   off: { opacity: 0.5 },
   icon: { alignItems: "center", justifyContent: "center" },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 36, paddingHorizontal: 14, borderRadius: 18 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 38, paddingHorizontal: 13, borderWidth: 2 },
 });

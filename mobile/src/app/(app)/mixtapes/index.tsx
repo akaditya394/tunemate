@@ -15,14 +15,13 @@ export default function MixtapesScreen() {
   const q = useMixtapes();
   const d = q.data;
   const name = (id: string) => (d ? authorOf(d.authors, id).display_name : "");
-  const covers = [...(d?.received ?? []), ...(d?.sent ?? [])].map((m) => m.covers.find((c) => c.art_url)?.art_url).slice(0, 2);
+  const covers = [...(d?.received ?? []), ...(d?.sent ?? [])].map((m) => m.covers.find((c) => c.art_url)?.art_url).slice(0, 3);
   return (
     <Screen
       title="Mixtapes"
-      room="discover"
       standfirst="Five to ten songs, a title and a note, made for one person."
       back="/community"
-      light={covers}
+      art={covers}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
     >
