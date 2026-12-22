@@ -44,7 +44,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 34 }}>
           <span style={{ fontSize: 28, color: C.dim }}>{blind}</span>
-          <span style={{ ...MAST, fontSize: theme.length > 30 ? 72 : 102, lineHeight: 0.92, marginTop: 8 }}>{theme}</span>
+          <span style={{ ...MAST, fontSize: theme.length > 44 ? 58 : theme.length > 18 ? 72 : 102, lineHeight: 0.92, marginTop: 8 }}>{theme}</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 24, flex: 1 }}>
           {rows.map((r) => (

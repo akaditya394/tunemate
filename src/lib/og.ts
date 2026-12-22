@@ -10,7 +10,7 @@ export const OG = {
 };
 
 /** A headline: the tall heavy face, in capitals. */
-export const MAST = { fontFamily: "Anybody", fontWeight: 900, textTransform: "uppercase", letterSpacing: 2, color: OG.ink } as const;
+export const MAST = { fontFamily: "Anybody", fontWeight: 900, textTransform: "uppercase", color: OG.ink } as const;
 
 /** Loads just the glyphs needed from Google Fonts (free, no key). Returns null if offline. */
 async function googleFont(family: string, axes: string, text: string): Promise<ArrayBuffer | null> {
@@ -33,7 +33,8 @@ export async function brandFonts(text: string) {
   const faces = [
     { name: "Schibsted", weight: 500, family: "Schibsted Grotesk", axes: "wght@500" },
     { name: "Schibsted", weight: 800, family: "Schibsted Grotesk", axes: "wght@800" },
-    { name: "Anybody", weight: 900, family: "Anybody", axes: "wdth,wght@62,900" },
+    // Google rounds the width to a cut it has ready: 70 gives 62.5%, the website's width; 62 would give 50%.
+    { name: "Anybody", weight: 900, family: "Anybody", axes: "wdth,wght@70,900" },
   ] as const;
   const files = await Promise.all(faces.map(async (f) => ({ ...f, data: await googleFont(f.family, f.axes, letters) })));
   const fonts = files.flatMap(({ name, weight, data }) => (data ? [{ name, data, weight, style: "normal" as const }] : []));
