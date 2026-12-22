@@ -2,7 +2,7 @@
 
 export function SkeletonMasthead() {
   return (
-    <div className="stock bleed top pb-10" aria-hidden>
+    <div className="stock bleed top !pt-[202px] pb-10 md:min-h-[400px] md:!pt-14" aria-hidden>
       <div className="h-14 w-[420px] max-w-full rounded-art animate-pulse bg-ink/15" />
       <div className="mt-5 h-5 w-64 max-w-full rounded-art animate-pulse bg-ink/15" />
     </div>

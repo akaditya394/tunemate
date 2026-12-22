@@ -2,7 +2,7 @@ import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import type { TasteProfile } from "@tunemate/core/taste/profile";
 import { dedupe } from "@/components/ArtMosaic";
 import { Bar } from "@/components/DialStrip";
-import { Light } from "@/components/Light";
+import { Wall } from "@/components/Wall";
 import { SectionHead } from "@/components/SectionHead";
 import { Shelf } from "@/components/Shelf";
 import { SongColumns } from "@/components/SongColumns";
@@ -23,7 +23,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
   return (
     <div className="space-y-16 md:space-y-20">
       <header className="stock bleed top pb-10 md:pb-14">
-        <Light left={covers[0]?.url} right={covers[1]?.url} />
+        <Wall art={[covers[0]?.url, covers[1]?.url]} seed={p.version === 2 ? p.personality.name : p.vibe.label} />
         <DnaIntro p={p} shareable={shareable} counts={counts} />
       </header>
 
@@ -33,7 +33,7 @@ export function TasteView({ p, shareable = false }: { p: TasteProfile; shareable
         </Shelf>
       )}
 
-      <DnaScores p={p} />
+      <DnaScores p={p} seed={covers[0]?.seed ?? p.vibe.label} />
 
       <div className="grid gap-x-14 gap-y-14 md:grid-cols-2">
         <section aria-labelledby="rotation-heading" className="min-w-0">

@@ -1,27 +1,25 @@
 import Link from "next/link";
-import { Splice } from "./Light";
 import { Logo } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
+import { Wall } from "./Wall";
 
-/** Sign-in, sign-up and password pages: the form, over a splice of two covers people here share. */
+/** Sign-in, sign-up and password pages: the form, over a wall of pattern and covers people here share. */
 export function AuthStage({ lines, intro, art = [], children }: { lines: string[]; intro: string; art?: string[]; children: React.ReactNode }) {
   return (
-    <main className="stock !bg-paper flex min-h-dvh flex-col px-4 md:px-8">
-      <Splice art={art} />
-      <div className="flex -mx-4 h-[var(--bar)] items-center justify-between border-b-2 border-accent bg-paper px-4 md:-mx-8 md:px-8">
+    <main className="relative isolate flex min-h-dvh flex-col px-4 md:px-8">
+      <Wall art={art} seed="door" wide />
+      <div className="flex -mx-4 h-[var(--bar)] items-center justify-between border-b border-ink bg-paper px-4 md:-mx-8 md:px-8">
         <Link href="/" aria-label="TuneMate home">
           <Logo />
         </Link>
         <ThemeToggle />
       </div>
-      <div className="mx-auto grid w-full max-w-[1080px] flex-1 content-center items-center gap-x-20 gap-y-8 py-10 lg:grid-cols-[minmax(0,1fr)_430px]">
-        <div>
-          <h1 className="display text-[38px] sm:text-[60px] lg:text-[72px] !leading-[1.13]">
-            <span className="cut">{lines.join(" ")}</span>
-          </h1>
-          <p className="mt-5 w-fit max-w-[40ch] bg-paper px-3 py-2 text-[18px] leading-snug sm:text-[20px]">{intro}</p>
+      <div className="mx-auto grid w-full max-w-[1080px] flex-1 content-center gap-0 py-10 max-lg:max-w-[560px] lg:grid-cols-[minmax(0,1fr)_430px]">
+        <div className="stock flex flex-col justify-end p-6 sm:p-9">
+          <h1 className="display text-[56px] sm:text-[88px] lg:text-[104px]">{lines.join(" ")}</h1>
+          <p className="mt-4 max-w-[40ch] text-[18px] font-medium leading-snug sm:text-[20px]">{intro}</p>
         </div>
-        <div className="w-full max-w-[430px] border-2 border-accent bg-paper p-5 sm:p-7">{children}</div>
+        <div className="w-full bg-paper p-5 sm:p-7">{children}</div>
       </div>
     </main>
   );

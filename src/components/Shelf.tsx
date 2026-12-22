@@ -24,7 +24,7 @@ export function Shelf({ title, caption, action, children, id, className = "", qu
       <div className="flex items-end justify-between gap-6">
         <div className="min-w-0">
           {caption && <p className="eyebrow mb-1.5">{caption}</p>}
-          <h2 id={id} className="display text-[26px] sm:text-[32px]">
+          <h2 id={id} className="display text-[38px] sm:text-[47px]">
             {title}
           </h2>
         </div>

@@ -39,12 +39,12 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.night, color: C.light, fontFamily: "Schibsted", fontWeight: 500, padding: 56 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34 }}>
-          <span style={MAST}>TuneMate</span>
+          <span style={{ ...MAST, fontSize: 50 }}>TuneMate</span>
           <span style={{ color: C.dim, fontSize: 28 }}>Exquisite corpse</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 34 }}>
           <span style={{ fontSize: 28, color: C.dim }}>{blind}</span>
-          <span style={{ ...MAST, fontSize: theme.length > 30 ? 50 : 70, lineHeight: 1, marginTop: 8 }}>{theme}</span>
+          <span style={{ ...MAST, fontSize: theme.length > 30 ? 72 : 102, lineHeight: 0.92, marginTop: 8 }}>{theme}</span>
         </div>
         <div style={{ display: "flex", flexDirection: "column", marginTop: 24, flex: 1 }}>
           {rows.map((r) => (

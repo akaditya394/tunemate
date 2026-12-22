@@ -7,7 +7,8 @@ import { timeAgo } from "@tunemate/core/format";
 import { deleteSongOfDay, deleteSongReply } from "@/app/actions/community";
 import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { EmptyState } from "@/components/EmptyState";
-import { Light } from "@/components/Light";
+import { Weave } from "@/components/Weave";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { Frame } from "@/components/Frame";
 import { SongRow, Byline } from "@/components/community/SongCard";
 import { ReactionBar } from "@/components/community/ReactionBar";
@@ -73,13 +74,15 @@ export default async function SongOfTheDayPage({ searchParams }: { searchParams:
             return (
               <li key={p.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
                 <article>
-                  <div className="stock overflow-hidden p-5">
-                    <Light left={p.art_url} />
+                  <div className={`stock group overflow-hidden p-5 pt-[60px] pair-${pairOf(p.user_id)}`}>
+                    <span className="absolute inset-x-0 top-0 block h-10">
+                      <Weave seed={p.user_id} cols={36} rows={3} />
+                    </span>
                     <Byline author={author(p.user_id)} when={timeAgo(p.created_at)} />
                     <div className="mt-4 flex items-start gap-5">
                       <Frame url={p.art_url} seed={p.title + p.artist} label={p.title} play={{ title: p.title, artist: p.artist, url: p.url }} className="w-28 shrink-0 sm:w-40" />
                       <div className="min-w-0 flex-1">
-                        <h3 className="display line-clamp-3 break-words text-[24px] sm:text-[30px]">{p.title}</h3>
+                        <h3 className="display line-clamp-3 break-words text-[35px] sm:text-[44px]">{p.title}</h3>
                         <p className="mt-1 text-[17px] text-ink-soft">{p.artist}</p>
                         {p.note && <p className="mt-3 text-[17px] leading-snug">{p.note}</p>}
                       </div>

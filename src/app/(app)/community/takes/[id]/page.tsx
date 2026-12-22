@@ -64,7 +64,7 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
 
   return (
     <div className="space-y-10">
-      <article className="stock bleed top pb-9">
+      <article className="stock bleed top pair-0 pb-9">
         <Link href="/community/takes" className="link mb-6 inline-block text-[16px]">
           All hot takes
         </Link>
@@ -86,7 +86,7 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
       </article>
 
       <section className="max-w-[760px] space-y-5">
-        <h2 className="display text-[26px] sm:text-[32px]">The argument</h2>
+        <h2 className="display text-[38px] sm:text-[47px]">The argument</h2>
         <CommentForm kind="take" targetId={id} placeholder="Agree? Disagree? Say why…" />
         {top.length === 0 ? (
           <p className="text-[18px] text-ink-muted">No one&apos;s weighed in yet. Start the debate.</p>

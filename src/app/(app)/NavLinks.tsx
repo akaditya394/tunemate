@@ -39,9 +39,10 @@ export function NavLinks({ variant, badge, communityBadge = 0 }: { variant: "top
           <li key={l.href}>
             <Link
               href={l.href}
+              data-tab={l.label.toLowerCase()}
               title={l.hint}
               aria-current={active ? "page" : undefined}
-              className={`relative flex items-center justify-center whitespace-nowrap ${top ? "min-h-[44px] gap-1.5 px-3 text-[16px] font-bold" : "h-[60px] flex-col gap-0.5 text-[12px] font-semibold"} ${active ? "bg-accent text-accent-on" : "text-ink-soft hover:text-accent"}`}
+              className={`relative flex items-center justify-center whitespace-nowrap ${top ? "min-h-[44px] gap-1.5 px-3 text-[16px] font-bold" : "h-[60px] flex-col gap-0.5 text-[12px] font-semibold"} ${active ? "bg-accent text-accent-on" : "text-ink-soft hover:text-ink"}`}
             >
               {!top && (
                 <span className="relative">

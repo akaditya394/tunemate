@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { initials } from "@tunemate/core/format";
 
 /** Song art at small sizes, in whatever shape the caller gives it. For large art use <Frame>. */
@@ -11,7 +12,7 @@ export function CoverArt({ url, seed, alt = "", className = "", label }: { url: 
     );
   }
   return (
-    <div role={alt ? "img" : undefined} aria-label={alt || undefined} className={`grid place-items-center overflow-hidden bg-paper-dark text-accent ${className}`}>
+    <div role={alt ? "img" : undefined} aria-label={alt || undefined} className={`grid place-items-center overflow-hidden bg-[rgb(var(--pop))] text-vinyl pair-${pairOf(seed)} ${className}`}>
       <span aria-hidden={!!alt} className={`headline ${label ? "line-clamp-3 px-[8%] text-center text-[0.85em]" : "text-[1.2em]"}`}>
         {label ?? [...seed.trim()][0]?.toUpperCase()}
       </span>
@@ -19,9 +20,7 @@ export function CoverArt({ url, seed, alt = "", className = "", label }: { url: 
   );
 }
 
-const FILL = ["bg-accent text-accent-on", "bg-paper-dark text-accent", "bg-ink text-paper"];
-
-/** A member: round, so people never look like covers. Their picture in the page's ink, or their initials. */
+/** A member: round, so people never look like covers. Their picture, or their initials in their own colours. */
 export function Avatar({ url, name, seed, className = "h-10 w-10" }: { url: string | null | undefined; name: string; seed: string; className?: string }) {
   if (url) {
     return (
@@ -31,7 +30,7 @@ export function Avatar({ url, name, seed, className = "h-10 w-10" }: { url: stri
     );
   }
   return (
-    <span aria-hidden className={`grid shrink-0 place-items-center overflow-hidden rounded-full font-extrabold tracking-tight ${FILL[[...seed].reduce((n, c) => n + c.charCodeAt(0), 0) % FILL.length]} ${className}`}>
+    <span aria-hidden className={`grid shrink-0 place-items-center overflow-hidden rounded-full font-extrabold tracking-tight initials pair-${pairOf(seed)} ${className}`}>
       <span className="text-[0.86em]">{initials(name)}</span>
     </span>
   );

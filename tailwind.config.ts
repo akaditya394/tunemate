@@ -1,15 +1,17 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin";
 import { channels, paletteVars, shadowCss, shadows } from "./packages/core/src/tokens";
-import { onPrintInk, printDay, printInk, printNight, printTint } from "./packages/core/src/tokens/print";
+import { onPoster, PAIRS, tileDay, tileNight } from "./packages/core/src/tokens/tiles";
 
 export default {
   content: ["./src/**/*.{ts,tsx}"],
+  // Pairs are picked from a seed at run time, so their names never appear whole in the source.
+  safelist: PAIRS.map((_, n) => `pair-${n}`),
   darkMode: "class",
   theme: {
     extend: {
       colors: {
-        // Values come from the shared print tokens (packages/core/src/tokens/print.ts) as CSS variables,
+        // Values come from the shared tile tokens (packages/core/src/tokens/tiles.ts) as CSS variables,
         // so dark mode can swap them.
         paper: {
           DEFAULT: "rgb(var(--paper) / <alpha-value>)",
@@ -140,9 +142,33 @@ export default {
   plugins: [
     // Theme colours as CSS variables, generated from the shared tokens (day on :root, night on .dark).
     plugin(({ addBase }) => {
-      for (const [sel, theme, palette] of [[":root", "day", printDay], [".dark", "night", printNight]] as const) {
-        addBase({ [sel]: { ...paletteVars(palette), "--accent": channels(printInk[theme]), "--accent-on": channels(onPrintInk[theme]), "--tint": channels(printTint[theme]) } });
-      }
+      const pair = (n: number) => ({ "--deep": channels(PAIRS[n]!.deep), "--pop": channels(PAIRS[n]!.pop) });
+      const all = PAIRS.map((_, n) => `.pair-${n}`).join(", ");
+      addBase({ ":root": { ...paletteVars(tileDay), ...pair(0) }, ".dark": paletteVars(tileNight) });
+      for (const n of PAIRS.keys()) addBase({ [`.pair-${n}`]: pair(n) });
+      // The page takes the pair of the section you're in (the current link in the menu says which).
+      for (const [tab, n] of [["discover", 1], ["playlists", 2], ["taste", 3], ["chats", 4]] as const) addBase({ [`html:has([data-tab="${tab}"][aria-current])`]: pair(n) });
+      // The accent is the pair's deep colour on a light page and its bright one on a dark page.
+      addBase({
+        [`:root, ${all}`]: { "--accent": "var(--deep)", "--accent-on": "255 255 255" },
+        [`.dark, .dark :is(${all})`]: { "--accent": "var(--pop)", "--accent-on": channels(onPoster.ink) },
+        // On a poster everything is black on the bright colour, in both themes.
+        ".stock.stock": {
+          "--paper": "var(--pop)",
+          "--paper-light": "255 255 255",
+          "--paper-dark": "var(--deep)",
+          "--ink": channels(onPoster.ink),
+          "--ink-soft": channels(onPoster.soft),
+          "--ink-muted": channels(onPoster.muted),
+          "--ink-faint": channels(onPoster.muted),
+          "--line": channels(onPoster.ink),
+          "--line-a": "1",
+          "--accent": channels(onPoster.ink),
+          "--accent-on": "var(--pop)",
+          "--riso-red-dark": channels(onPoster.danger),
+          "--riso-green": channels(onPoster.ink),
+        },
+      });
     }),
   ],
 } satisfies Config;

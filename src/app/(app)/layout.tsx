@@ -43,7 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Credits className="mx-auto w-full max-w-[1360px] px-4 py-6 md:px-8" />
       </footer>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t-2 border-accent bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
         <NavLinks variant="bottom" badge={incoming ?? 0} communityBadge={myTurns ?? 0} />
       </nav>
     </div>

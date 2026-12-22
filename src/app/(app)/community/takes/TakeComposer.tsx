@@ -40,7 +40,7 @@ export function TakeComposer() {
       }}
       className="sheet px-4 py-5 sm:px-6"
     >
-      <label htmlFor="take" className="display block text-[24px] sm:text-[28px]">
+      <label htmlFor="take" className="display block text-[35px] sm:text-[41px]">
         Say the quiet part loud
       </label>
       <textarea

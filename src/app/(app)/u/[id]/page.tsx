@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { getMember } from "@/server/services/people";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { isUuid } from "@tunemate/core/validate";
 import { ConnectButton } from "@/components/ConnectButton";
 import { Bar, DialStrip } from "@/components/DialStrip";
 import { dedupe } from "@/components/ArtMosaic";
 import { Avatar } from "@/components/Art";
-import { Light } from "@/components/Light";
+import { Wall } from "@/components/Wall";
+import { Weave } from "@/components/Weave";
 import { Shelf } from "@/components/Shelf";
 import { Frame } from "@/components/Frame";
 import { MixtapeCard } from "@/components/community/MixtapeCard";
@@ -34,13 +36,13 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
 
   return (
     <div className="space-y-16">
-      <header className="stock bleed top pb-10 md:pb-14">
-        <Light left={shelf[0]?.url} right={shelf[1]?.url} />
+      <header className={`stock bleed top pb-10 md:pb-14 pair-${pairOf(profile.id)}`}>
+        <Wall art={[shelf[0]?.url, shelf[1]?.url]} seed={profile.id} />
         <div className="flex flex-wrap items-end gap-x-9 gap-y-6">
           <Avatar url={profile.avatar_url} name={profile.display_name} seed={profile.id} className="h-32 w-32 text-[52px] sm:h-52 sm:w-52 sm:text-[84px]" />
           <div className="min-w-0 flex-1 basis-[320px]">
             <p className="text-[17px] text-ink-soft">{[profile.city, profile.age].filter(Boolean).join(", ") || "Listener"}</p>
-            <h1 className="display mt-1 break-words text-[40px] sm:text-[72px]">{profile.display_name}</h1>
+            <h1 className="display mt-1 break-words text-[58px] sm:text-[105px]">{profile.display_name}</h1>
             {dna && <p className="mt-2 text-[19px] font-bold">{dna.personality.name}</p>}
             {profile.bio && <p className="mt-3 max-w-[56ch] text-[17px] leading-snug text-ink-soft sm:text-[19px]">{profile.bio}</p>}
             <div className="mt-6 flex flex-wrap items-center gap-2.5">
@@ -95,12 +97,14 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
       )}
 
       {todaySong && (
-        <section className="stock flex flex-wrap items-center gap-x-8 gap-y-5 overflow-hidden p-5 sm:p-8">
-          <Light left={todaySong.art_url} />
+        <section className="stock flex flex-wrap items-center gap-x-8 gap-y-5 overflow-hidden p-5 pt-16 sm:p-8 sm:pt-[72px]">
+          <span className="absolute inset-x-0 top-0 block h-10">
+            <Weave seed={todaySong.title} cols={60} rows={2} />
+          </span>
           <Frame url={todaySong.art_url} seed={todaySong.title + todaySong.artist} label={todaySong.title} play={{ title: todaySong.title, artist: todaySong.artist, url: todaySong.url }} className="group w-32 sm:w-48" />
           <div className="min-w-0 flex-1 basis-[240px]">
             <h2 className="text-[16px] text-ink-soft">Their song of the day</h2>
-            <p className="display mt-1 line-clamp-3 break-words text-[28px] sm:text-[40px]">{todaySong.title}</p>
+            <p className="display mt-1 line-clamp-3 break-words text-[41px] sm:text-[58px]">{todaySong.title}</p>
             <p className="mt-1 text-[18px] text-ink-soft">{todaySong.artist}</p>
             {todaySong.note && <p className="mt-3 max-w-[50ch] text-[18px] leading-snug">“{todaySong.note}”</p>}
           </div>

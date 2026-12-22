@@ -10,7 +10,8 @@ import { deleteMixtape } from "@/app/actions/community";
 import { SongRow, Byline } from "@/components/community/SongCard";
 import { ReactionBar } from "@/components/community/ReactionBar";
 import { ConfirmAction } from "@/components/community/ConfirmAction";
-import { Light } from "@/components/Light";
+import { Wall } from "@/components/Wall";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { Frame } from "@/components/Frame";
 import { RecipientPanel } from "./RecipientPanel";
 
@@ -30,20 +31,20 @@ export default async function MixtapePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-12">
-      <header className="stock bleed top pb-10">
-        <Light left={list[0]?.art_url} right={list[1]?.art_url} />
+      <header className={`stock bleed top pb-10 pair-${pairOf(id)}`}>
+        <Wall art={list.slice(4).map((s) => s.art_url)} seed={id} />
         <Link href="/community/mixtapes" className="link text-[16px]">
           All mixtapes
         </Link>
         <div className="mt-6 flex flex-wrap items-end gap-x-9 gap-y-6">
-          <div className="grid w-48 grid-cols-2 overflow-hidden rounded-art sm:w-64" aria-hidden>
+          <div className="grid w-48 grid-cols-2 overflow-hidden rounded-art sm:w-52" aria-hidden>
             {list.slice(0, 4).map((s) => (
               <Frame key={s.position} url={s.art_url} seed={s.title + s.artist} label={s.title} className="!rounded-none" />
             ))}
           </div>
           <div className="min-w-0 flex-1 basis-[320px]">
             <p className="text-[17px] text-ink-soft">{t.label}</p>
-            <h1 className={`display mt-1 break-words ${long ? "text-[34px] sm:text-[48px]" : "text-[44px] sm:text-[72px]"}`}>{tape.title}</h1>
+            <h1 className={`display mt-1 break-words ${long ? "text-[50px] sm:text-[70px]" : "text-[64px] sm:text-[105px]"}`}>{tape.title}</h1>
             <Byline author={author(tape.creator_id)} when={ago(tape.created_at)} className="mt-3" />
             {tape.description && <blockquote className="mt-4 max-w-[56ch] whitespace-pre-line text-[18px] leading-snug sm:text-[20px]">{tape.description}</blockquote>}
           </div>

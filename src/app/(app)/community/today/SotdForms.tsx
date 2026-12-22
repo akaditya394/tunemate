@@ -30,7 +30,7 @@ export function SotdComposer() {
       className="sheet grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
     >
       <div>
-        <h2 className="display text-[32px]">What&apos;s today sound like?</h2>
+        <h2 className="display text-[47px]">What&apos;s today sound like?</h2>
         <div className="mt-4">
           <TrackPicker value={song} onChange={setSong} max={1} label="Pick one song" />
         </div>

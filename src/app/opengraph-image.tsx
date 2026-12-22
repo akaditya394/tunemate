@@ -15,10 +15,10 @@ export default async function OpenGraphImage() {
   const covers = (await Promise.all((await getFrontSongs()).slice(0, 6).map((s) => ogCover(s.art)))).filter((c): c is string => !!c);
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: OG.night, color: OG.light, fontFamily: "Schibsted", fontWeight: 500, paddingTop: 56 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: OG.night, color: OG.light, fontFamily: "Schibsted", fontWeight: 500, paddingTop: 44 }}>
         <div style={{ display: "flex", flexDirection: "column", padding: "0 72px" }}>
-          <span style={{ ...MAST, fontSize: 34 }}>TuneMate</span>
-          <span style={{ ...MAST, marginTop: 34, width: 1060, fontSize: 70, lineHeight: 1 }}>{headline}</span>
+          <span style={{ ...MAST, fontSize: 50 }}>TuneMate</span>
+          <span style={{ ...MAST, marginTop: 18, width: 1000, fontSize: 126, lineHeight: 0.9 }}>{headline}</span>
           <span style={{ marginTop: 20, fontSize: 30, color: OG.dim }}>{sub}</span>
         </div>
         <div style={{ display: "flex", height: 200, overflow: "hidden" }}>

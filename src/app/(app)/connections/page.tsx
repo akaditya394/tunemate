@@ -28,7 +28,7 @@ export default async function ConnectionsPage() {
                   <span>{c.score !== null ? `${c.score}% in tune` : "Wants to connect"}</span>
                   <span>{ago(c.created_at)}</span>
                 </p>
-                <Link href={`/u/${c.other.id}`} className="display mt-2 block truncate text-[30px] hover:underline">
+                <Link href={`/u/${c.other.id}`} className="display mt-2 block truncate text-[44px] hover:underline">
                   {c.other.display_name}
                 </Link>
                 <div className="mt-4">

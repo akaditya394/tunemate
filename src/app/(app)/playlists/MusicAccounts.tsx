@@ -42,7 +42,7 @@ function SyncedAgo({ iso }: { iso: string | null }) {
 export function MusicAccounts({ accounts, counts }: { accounts: AccountStatus[]; counts: Record<string, number> }) {
   return (
     <section aria-labelledby="sources-heading" className="space-y-3">
-      <h2 id="sources-heading" className="display text-[26px] sm:text-[32px]">
+      <h2 id="sources-heading" className="display text-[38px] sm:text-[47px]">
         Where your music lives
       </h2>
       <div className="grid gap-4">

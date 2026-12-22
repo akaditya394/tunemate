@@ -1,16 +1,16 @@
 /** Shared helpers for generated share images (next/og). */
 
-/** The site's dark look (packages/core/src/tokens/print), as hex for Satori. */
+/** A share card is a poster: black on pink (packages/core/src/tokens/tiles), as hex for Satori. */
 export const OG = {
-  night: "#0a0708",
-  light: "#ffe8ee",
-  dim: "#c498a6",
-  track: "#2e1b22",
-  ink: "#ff6292",
+  night: "#ffa0ec",
+  light: "#110f12",
+  dim: "#2c262e",
+  track: "#e67ad0",
+  ink: "#110f12",
 };
 
-/** A headline: the wide heavy face, in capitals, in the site's ink. */
-export const MAST = { fontFamily: "Anybody", fontWeight: 900, textTransform: "uppercase", letterSpacing: -1, color: OG.ink } as const;
+/** A headline: the tall heavy face, in capitals. */
+export const MAST = { fontFamily: "Anybody", fontWeight: 900, textTransform: "uppercase", letterSpacing: 2, color: OG.ink } as const;
 
 /** Loads just the glyphs needed from Google Fonts (free, no key). Returns null if offline. */
 async function googleFont(family: string, axes: string, text: string): Promise<ArrayBuffer | null> {
@@ -33,7 +33,7 @@ export async function brandFonts(text: string) {
   const faces = [
     { name: "Schibsted", weight: 500, family: "Schibsted Grotesk", axes: "wght@500" },
     { name: "Schibsted", weight: 800, family: "Schibsted Grotesk", axes: "wght@800" },
-    { name: "Anybody", weight: 900, family: "Anybody", axes: "wdth,wght@125,900" },
+    { name: "Anybody", weight: 900, family: "Anybody", axes: "wdth,wght@62,900" },
   ] as const;
   const files = await Promise.all(faces.map(async (f) => ({ ...f, data: await googleFont(f.family, f.axes, letters) })));
   const fonts = files.flatMap(({ name, weight, data }) => (data ? [{ name, data, weight, style: "normal" as const }] : []));

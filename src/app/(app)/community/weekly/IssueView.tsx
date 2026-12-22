@@ -1,3 +1,4 @@
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import Link from "next/link";
 import { Bar } from "@/components/DialStrip";
 import type { Author } from "@tunemate/core/community/shared";
@@ -21,7 +22,7 @@ function Kicker({ children, className = "" }: { children: React.ReactNode; class
 function Stat({ n, label }: { n: number; label: string }) {
   return (
     <div>
-      <p className="display text-[32px] sm:text-[40px] tabular-nums">{n.toLocaleString()}</p>
+      <p className="display text-[47px] sm:text-[58px] tabular-nums">{n.toLocaleString()}</p>
       <p className="text-[15px] text-ink-muted">{label}</p>
     </div>
   );
@@ -59,7 +60,7 @@ export function IssueView({
           <span>{preview ? "Proof, not published" : formatWeek(issue.week_start, issue.week_end)}</span>
           <span>{preview ? formatWeek(issue.week_start, issue.week_end) : "Free, always"}</span>
         </div>
-        <h2 className="display mt-1 text-[36px] sm:text-[54px]">
+        <h2 className="display mt-1 text-[53px] sm:text-[79px]">
           {issue.issue_no && !preview ? `Issue ${issue.issue_no}` : "The proof"}
         </h2>
         <p className="mt-2 max-w-[52ch] text-[17px] text-ink-soft leading-snug">The week in songs, swaps, fights and finds, from what members actually did.</p>
@@ -95,7 +96,7 @@ export function IssueView({
                   />
                                   </div>
                 <div className="min-w-0">
-                  <h3 className="display break-words text-[28px] sm:text-[36px]">{(s(sotw).song as SongSnap).title}</h3>
+                  <h3 className="display break-words text-[41px] sm:text-[53px]">{(s(sotw).song as SongSnap).title}</h3>
                   <p className="mt-1 text-xl text-ink-soft">by {(s(sotw).song as SongSnap).artist}</p>
                   {typeof s(sotw).note === "string" && (s(sotw).note as string).length > 0 && (
                     <blockquote className="mt-4 text-[18px] leading-snug">&ldquo;{s(sotw).note as string}&rdquo;</blockquote>
@@ -168,7 +169,7 @@ export function IssueView({
                     const theme = MIXTAPE_THEMES.find((t) => t.id === s(f).theme) ?? MIXTAPE_THEMES[0];
                     return (
                       <li key={f.target_id}>
-                        <Link href={`/community/mixtapes/${f.target_id}`} className="stock block p-4">
+                        <Link href={`/community/mixtapes/${f.target_id}`} className={`stock block p-4 pair-${pairOf(f.target_id)}`}>
                           <p className="headline text-[21px]">{s(f).title as string}</p>
                           <p className="mt-1 text-[15px] opacity-80">
                             {theme.label}, {plural(Number(s(f).tracks), "song")}, {plural(Number(s(f).reactions), "reaction")}

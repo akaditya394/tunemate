@@ -35,7 +35,7 @@ export default async function ChallengesPage() {
       </p>
 
       <section>
-        <h2 className="display mb-4 text-[26px] sm:text-[32px]">Open now</h2>
+        <h2 className="display mb-4 text-[38px] sm:text-[47px]">Open now</h2>
         {active.length ? (
           <ul className="grid gap-6">
             {active.map((c, i) => (
@@ -48,7 +48,7 @@ export default async function ChallengesPage() {
                     <span>{left(c.ends_at)}</span>
                     {entered.has(c.id) && <span className="bg-accent px-2.5 py-0.5 text-[15px] font-bold text-accent-on">You&apos;re in</span>}
                   </div>
-                  <h3 className="display mt-2 break-words text-[30px] sm:text-[42px]">{c.title}</h3>
+                  <h3 className="display mt-2 break-words text-[44px] sm:text-[61px]">{c.title}</h3>
                   {c.description && <p className="mt-2 max-w-[52ch] text-[17px] leading-snug text-ink-soft">{c.description}</p>}
                   <div className="mt-6 flex items-end justify-between gap-6">
                     <span className="grid max-w-[420px] flex-1 grid-cols-5 gap-2" aria-hidden>
@@ -73,7 +73,7 @@ export default async function ChallengesPage() {
 
       {upcoming.length > 0 && (
         <section>
-          <h2 className="display mb-4 text-[26px] sm:text-[32px]">Coming up</h2>
+          <h2 className="display mb-4 text-[38px] sm:text-[47px]">Coming up</h2>
           <ul className="flex flex-wrap gap-2">
             {upcoming.slice(0, 50).map((c) => (
               <li key={c.id} className="chip gap-2 py-1">
@@ -87,7 +87,7 @@ export default async function ChallengesPage() {
 
       {past.length > 0 && (
         <section>
-          <h2 className="display mb-4 text-[26px] sm:text-[32px]">Past challenges</h2>
+          <h2 className="display mb-4 text-[38px] sm:text-[47px]">Past challenges</h2>
           <ul className="divide-y divide-ink">
             {past.map((c) => (
               <li key={c.id}>

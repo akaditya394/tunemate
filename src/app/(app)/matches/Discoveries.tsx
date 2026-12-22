@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Avatar } from "@/components/Art";
 import { Frame } from "@/components/Frame";
-import { Light } from "@/components/Light";
+import { Weave } from "@/components/Weave";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { Score } from "@/components/Score";
 import { SectionHead } from "@/components/SectionHead";
 import { discoveryInterested, discoverySkip } from "@/app/actions/discovery";
@@ -43,8 +44,10 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
           const pics = art(p).slice(0, 3);
           return (
             <li key={p.userId} className={`w-[84vw] max-w-[380px] md:w-[380px] ${s === "skipped" ? "opacity-60" : ""}`}>
-              <article className="stock flex h-full flex-col overflow-hidden p-5">
-                <Light left={pics[0]?.url} />
+              <article className={`stock group flex h-full flex-col overflow-hidden p-5 pt-[60px] pair-${pairOf(p.userId)}`}>
+                <span className="absolute inset-x-0 top-0 block h-10">
+                  <Weave seed={p.userId} cols={36} rows={3} />
+                </span>
                 <div className="flex items-center gap-3">
                   <Avatar url={p.avatarUrl} name={p.displayName} seed={p.userId} className="h-14 w-14 text-[20px]" />
                   <h3 className="min-w-0 flex-1">

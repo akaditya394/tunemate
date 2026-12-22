@@ -10,7 +10,7 @@ import { isUuid } from "@tunemate/core/validate";
 import { ago } from "@tunemate/core/format";
 import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { Avatar } from "@/components/Art";
-import { Light } from "@/components/Light";
+import { Weave } from "@/components/Weave";
 import { Frame } from "@/components/Frame";
 import { Byline, PlayLink, SongRow } from "@/components/community/SongCard";
 import { ConfirmAction } from "@/components/community/ConfirmAction";
@@ -68,7 +68,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
         <Progress taken={game.turns_taken} status={game.status} />
         <section className="grid items-end gap-x-10 gap-y-6 md:grid-cols-12">
           <div className="min-w-0 md:col-span-6">
-            <h2 className="display text-[28px] sm:text-[36px]">
+            <h2 className="display text-[41px] sm:text-[53px]">
               The whole chain
             </h2>
             <p className="mt-3 max-w-[40ch] text-[17px] leading-snug text-ink-soft">Nobody saw more than the song before theirs. This is what you made together.</p>
@@ -102,7 +102,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
               <div className="group flex items-center gap-6 sm:gap-8">
                 <Frame url={t.art_url} seed={t.title + t.artist} label={t.title} play={{ title: t.title, artist: t.artist, url: t.url }} className="w-28 shrink-0 sm:w-44" />
                 <div className="min-w-0 flex-1">
-                  <h3 className="display line-clamp-3 break-words text-[24px] sm:text-[34px]">{t.title}</h3>
+                  <h3 className="display line-clamp-3 break-words text-[35px] sm:text-[50px]">{t.title}</h3>
                   <p className="mt-1 truncate text-[17px] text-ink-soft">{t.artist}</p>
                   <Byline author={who(t.user_id)} className="mt-3" />
                 </div>
@@ -161,13 +161,15 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
 
       {myTurn && prev && possible && (
         <section className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="stock self-start overflow-hidden p-5">
-            <Light left={prev.art_url} />
+          <div className="stock pair-2 self-start overflow-hidden p-5 pt-[60px]">
+            <span className="absolute inset-x-0 top-0 block h-10">
+              <Weave seed={game.id} cols={36} rows={3} />
+            </span>
             <p className="text-[17px] font-semibold">The song before yours</p>
             <div className="mt-3 space-y-4">
               <Frame url={prev.art_url} seed={prev.title + prev.artist} label={prev.title} className="w-full" />
               <div className="min-w-0">
-                <p className="display line-clamp-3 text-[26px]">{prev.title}</p>
+                <p className="display line-clamp-3 text-[38px]">{prev.title}</p>
                 <p className="mt-1 truncate text-ink-soft">by {prev.artist}</p>
                 <p className="mt-2 text-[15px] text-ink-muted">
                   {[prev.genres.slice(0, 2).join(", "), prev.release_year].filter(Boolean).join(", ") || "No genre or year on file"}

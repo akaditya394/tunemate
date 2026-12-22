@@ -87,7 +87,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
       <div className="scroll-thin flex-1 overflow-y-auto overflow-x-hidden px-0.5 py-4 pr-2" aria-live="polite">
         {messages.length === 0 && (
           <div className="mt-6">
-            <p className="display text-[34px] sm:text-[48px]">You both said yes</p>
+            <p className="display text-[50px] sm:text-[70px]">You both said yes</p>
             <p className="mt-4 max-w-[44ch] text-[20px] leading-snug text-ink-soft">
               Say hi to {otherName}, or open with a song. Paste a YouTube or Spotify link and it plays right here.
             </p>

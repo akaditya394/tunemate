@@ -4,7 +4,6 @@ import { useState } from "react";
 import type { LinkPreview } from "@tunemate/core/music/links";
 import { videoId } from "@/lib/player";
 import { Frame } from "./Frame";
-import { Light } from "./Light";
 import { PlayIcon } from "./PlayButton";
 
 const PLATFORM: Record<LinkPreview["platform"], string> = {
@@ -34,7 +33,6 @@ export function LinkPreviewCard({ preview, mine }: { preview: LinkPreview; mine:
   }
   return (
     <div className={`stock mt-2 flex w-[420px] max-w-full items-center gap-4 overflow-hidden p-3 text-left ${mine ? "ml-auto" : ""}`}>
-      <Light left={preview.imageUrl} />
       <span className="group relative w-24 shrink-0 sm:w-28">
         <Frame url={preview.imageUrl} seed={preview.url} label={preview.title} play={song} className="w-full" />
         {!song && preview.embedUrl && (

@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /*
- * Theme colours come from the print tokens (packages/core/src/tokens/print.ts), which tailwind.config.ts
+ * Theme colours come from the tile tokens (packages/core/src/tokens/tiles.ts), which tailwind.config.ts
  * writes out as RGB-channel CSS variables for :root (day), .dark (night) so
  * Tailwind's /alpha modifiers keep working.
  */
@@ -97,15 +97,14 @@ details[open]::details-content {
   .mast {
     font-family: var(--font-display), var(--font-sans), sans-serif;
     font-weight: 900;
-    font-stretch: 125%;
+    font-stretch: 62%;
     text-transform: uppercase;
-    letter-spacing: -0.015em;
+    letter-spacing: 0.004em;
   }
   .display {
-    line-height: 0.98;
+    line-height: 0.92;
     text-wrap: balance;
     overflow-wrap: break-word;
-    color: rgb(var(--accent));
   }
   .headline {
     font-weight: 700;
@@ -113,54 +112,89 @@ details[open]::details-content {
     letter-spacing: -0.018em;
   }
 
-  /* ------------------------------------------------------------------ print */
-  /* A block with a picture printed in it (see components/Light.tsx). */
+  /* ------------------------------------------------------------------ posters */
+  /* A block of solid colour with black on it (its variables are set in tailwind.config.ts). */
   .stock {
     position: relative;
     isolation: isolate;
-    background-color: rgb(var(--paper-light));
+    background-color: rgb(var(--pop));
+    color: rgb(var(--ink));
   }
-  .stock.bleed {
-    background-color: transparent;
-  }
-  .print {
+  /* Its picture side: covers in their own colours, set among tiles of pattern (components/Wall.tsx). */
+  .wall {
     position: absolute;
-    inset: 0;
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    isolation: isolate;
-    opacity: 0.34;
+    display: grid;
+    inset: 0 0 auto;
+    height: 176px;
+    grid-template: 1fr 1fr / 3fr 2fr 3fr;
   }
-  .print::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgb(var(--tint));
-    mix-blend-mode: multiply;
+  .wall > * {
+    min-width: 0;
+    min-height: 0;
   }
-  /* The photocopier: no colour, hard contrast, and grain that eats into the mid-tones. */
-  .print-ink {
-    position: absolute;
-    inset: 0;
-    filter: grayscale(1) brightness(1.5) contrast(1.7);
+  .wall:not(.wide) > :nth-child(1) {
+    grid-area: 1 / 1 / 3 / 2;
   }
-  .print-ink::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23g)'/%3E%3C/svg%3E");
-    mix-blend-mode: overlay;
-    opacity: 0.75;
+  .wall:not(.wide) > :nth-child(2) {
+    grid-area: 1 / 2;
   }
-  /* YouTube puts a square cover in a wide picture with bars either side: big enough that the square alone fills the block. */
-  .print-cover {
-    position: absolute;
+  .wall:not(.wide) > :nth-child(3) {
+    grid-area: 2 / 2;
+  }
+  .wall:not(.wide) > :nth-child(4) {
+    display: none;
+  }
+  .wall:not(.wide) > :nth-child(5) {
+    grid-area: 1 / 3 / 3 / 4;
+  }
+  @media (min-width: 768px) {
+    .wall:not(.wide) {
+      inset: 0 0 0 60%;
+      height: auto;
+      grid-template: repeat(12, 1fr) / repeat(6, 1fr);
+    }
+    .wall:not(.wide) > :nth-child(1) {
+      grid-area: 1 / 1 / 8 / 5;
+    }
+    .wall:not(.wide) > :nth-child(2) {
+      grid-area: 1 / 5 / 6 / 7;
+    }
+    .wall:not(.wide) > :nth-child(3) {
+      grid-area: 6 / 5 / 8 / 7;
+    }
+    .wall:not(.wide) > :nth-child(4) {
+      display: block;
+      grid-area: 8 / 1 / 13 / 3;
+    }
+    .wall:not(.wide) > :nth-child(5) {
+      grid-area: 8 / 3 / 13 / 7;
+    }
+    .bleed:has(> .wall:not(.wide)) > :not(.wall, .span) {
+      max-width: 57%;
+    }
+  }
+  .wall.wide {
     inset: 0;
+    height: auto;
+    grid-template: repeat(6, 1fr) / repeat(3, 1fr);
+  }
+  @media (min-width: 768px) {
+    .wall.wide {
+      grid-template: repeat(3, 1fr) / repeat(6, 1fr);
+    }
+  }
+  /* YouTube puts a square cover in a wide picture with bars either side: big enough that the square alone fills the tile. */
+  .wall-cover {
+    position: relative;
     overflow: hidden;
     container-type: size;
+    background: rgb(var(--deep));
+    animation: fade-in 0.4s ease both;
   }
-  .print-cover img {
+  .wall-cover img {
     --side: max(100cqw, 100cqh);
     position: absolute;
     left: 50%;
@@ -171,57 +205,54 @@ details[open]::details-content {
     translate: -50% -50%;
     object-fit: cover;
   }
-  .print.wide {
-    opacity: 1;
+
+  /* A tile of pattern. Its rows slide in from either side, and shuffle along when you point at the thing it's on. */
+  .weave {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: rgb(var(--deep));
+    fill: rgb(var(--pop));
   }
-  .splice {
-    -webkit-mask-image: repeating-linear-gradient(90deg, transparent 0 12.5%, #000 12.5% 25%);
-    mask-image: repeating-linear-gradient(90deg, transparent 0 12.5%, #000 12.5% 25%);
+  .weave path {
+    --by: 40px;
+    animation: weave-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    transition: translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  /* Words over a picture: each line sits on its own cut-out strip. */
-  .cut {
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    padding: 0.06em 0.14em;
-    background-color: rgb(var(--paper));
+  .weave path:nth-child(even) {
+    --by: -40px;
   }
-  .cut-ink {
-    background-color: rgb(var(--accent));
-    color: rgb(var(--accent-on));
+  .group:hover .weave path,
+  .weave:hover path {
+    translate: var(--by) 0;
   }
-  /* At the top of a page the picture has its own space: a band above the words on phones, the right-hand side on
-     bigger screens. The words keep to their side unless they're marked `span`. */
-  .bleed > .print:not(.wide) {
-    bottom: auto;
-    height: 168px;
-    opacity: 1;
-    border-bottom: 2px solid rgb(var(--accent));
-  }
-  @media (min-width: 768px) {
-    .bleed > .print:not(.wide) {
-      bottom: 0;
-      left: 58%;
-      height: auto;
-      border-bottom: 0;
+  @keyframes weave-in {
+    from {
+      transform: translateX(var(--by));
     }
-    .bleed:has(> .print:not(.wide)) > :not(.print, .span) {
-      max-width: 56%;
-    }
+  }
+  /* A strip of pattern along the top edge of a card. */
+  .edge {
+    height: 40px;
+    flex: none;
   }
 
   /* The first thing on a page: a poster that starts right under the bar. */
   .stock.top {
     padding-top: 36px;
-    border-bottom: 2px solid rgb(var(--accent));
   }
   @media (min-width: 768px) {
     .stock.top {
       padding-top: 56px;
     }
+    .stock.top:has(> .wall:not(.wide)) {
+      min-height: 400px;
+    }
   }
   @media (max-width: 767px) {
-    .stock.top:has(> .print:not(.wide)) {
-      padding-top: 192px;
+    .stock.top:has(> .wall:not(.wide)) {
+      padding-top: 202px;
     }
   }
   :root {
@@ -238,10 +269,10 @@ details[open]::details-content {
     padding-inline: calc(50vw - 50%);
   }
 
-  /* The top bar is solid, with one hard edge, so nothing prints through the menu. */
+  /* The top bar is solid, with one hard edge, so nothing shows through the menu. */
   .topbar {
     background-color: rgb(var(--paper));
-    border-bottom: 2px solid rgb(var(--accent));
+    border-bottom: 1px solid rgb(var(--line) / var(--line-a));
   }
 
   /* ------------------------------------------------------------------ surfaces */
@@ -267,16 +298,16 @@ details[open]::details-content {
   }
   .btn-primary:not(:disabled):hover,
   .btn-ink:not(:disabled):hover {
-    background-color: rgb(var(--ink));
-    color: rgb(var(--paper));
+    background-color: rgb(var(--deep));
+    color: #fff;
   }
   .btn-ghost {
-    @apply btn bg-paper text-accent;
-    border-color: rgb(var(--accent));
+    @apply btn text-ink;
+    border-color: rgb(var(--ink));
   }
   .btn-ghost:not(:disabled):hover {
-    background-color: rgb(var(--accent));
-    color: rgb(var(--accent-on));
+    background-color: rgb(var(--ink));
+    color: rgb(var(--paper));
   }
   .btn-danger {
     @apply btn text-riso-redDark;
@@ -343,8 +374,7 @@ details[open]::details-content {
     background-size: 200% 100%;
   }
 
-  /* A cover, printed in the page's ink. It comes up in full colour when it's touched, focused or playing.
-     YouTube's wide pictures of a song are the square cover with bars either side, so a centre crop is the cover. */
+  /* A cover. YouTube's wide pictures of a song are the square cover with bars either side, so a centre crop is the cover. */
   .duo {
     position: relative;
     display: block;
@@ -354,28 +384,15 @@ details[open]::details-content {
   }
   .duo > img {
     @apply h-full w-full object-cover;
-    filter: grayscale(1) brightness(1.3) contrast(1.25);
-    transition: filter 0.25s ease;
   }
-  .duo::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgb(var(--tint));
-    mix-blend-mode: multiply;
-    pointer-events: none;
-    transition: opacity 0.25s ease;
+  /* Initials in a person's own colour; the other way round on a poster, which may be that very colour. */
+  .initials {
+    background: rgb(var(--pop));
+    color: #110f12;
   }
-  .duo.bare::after {
-    display: none;
-  }
-  :is(.duo:hover, .group:hover .duo, .row:hover .duo, :focus-visible .duo, .duo:has(:focus-visible), .duo:has([data-current])) {
-    & > img {
-      filter: none;
-    }
-    &::after {
-      opacity: 0;
-    }
+  .stock .initials {
+    background: #110f12;
+    color: rgb(var(--pop));
   }
   .frame {
     aspect-ratio: 1;

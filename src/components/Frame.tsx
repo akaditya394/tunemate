@@ -2,21 +2,22 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useState, type CSSProperties } from "react";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { PlayButton } from "./PlayButton";
 
 const YT = /^https:\/\/i\.ytimg\.com\/vi\/([\w-]{6,})\//;
 
 /**
  * A cover, square. Our artwork is stored small: this shows the stored picture at once and swaps in the large one
- * when the video has it (YouTube answers a missing size with a 120px blank). Without art it shows the title in
- * the page's ink. Give it `play` to make the cover a play button.
+ * when the video has it (YouTube answers a missing size with a 120px blank). Without art it shows the title on
+ * a colour of its own. Give it `play` to make the cover a play button.
  */
 export function Frame({ url, seed, alt = "", label, className = "", style, play }: { url: string | null | undefined; seed: string; alt?: string; label?: string; className?: string; style?: CSSProperties; play?: { title: string; artist: string; url?: string | null } }) {
   const id = url?.match(YT)?.[1];
   const [big, setBig] = useState(false);
   if (!url) {
     return (
-      <span className={`frame duo bare text-accent ${className}`} style={style} role={alt ? "img" : undefined} aria-label={alt || undefined}>
+      <span className={`frame duo !bg-[rgb(var(--pop))] text-vinyl pair-${pairOf(seed)} ${className}`} style={style} role={alt ? "img" : undefined} aria-label={alt || undefined}>
         <span className="headline absolute inset-x-[8%] bottom-[8%] line-clamp-3 text-[clamp(13px,1.4vw,20px)]" aria-hidden={!!alt}>
           {label ?? seed}
         </span>

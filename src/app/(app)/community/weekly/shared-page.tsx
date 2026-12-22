@@ -33,7 +33,7 @@ export function BackIssues({ issues, current }: { issues: BackIssue[]; current: 
   if (issues.length < 2) return null;
   return (
     <section className="space-y-3">
-      <h2 className="display text-[26px] sm:text-[32px]">Back issues</h2>
+      <h2 className="display text-[38px] sm:text-[47px]">Back issues</h2>
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {issues.map((i) => (
           <li key={i.issue_no}>

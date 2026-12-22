@@ -3,6 +3,7 @@ import { NOSTALGIA_YEARS } from "@tunemate/core/taste/profile";
 import { writeBrief } from "@tunemate/core/taste/brief";
 import { Bar, DialStrip } from "@/components/DialStrip";
 import { SectionHead } from "@/components/SectionHead";
+import { Weave } from "@/components/Weave";
 import { DnaShareButton } from "./DnaShareButton";
 
 const LANGUAGE_MIN_COVERAGE = 0.2;
@@ -15,7 +16,7 @@ export function DnaIntro({ p, shareable, counts }: { p: TasteProfile; shareable:
     <div className="span md:grid md:min-h-[520px] md:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)] md:items-center">
       <div className="min-w-0 md:pr-12">
         <p className="text-[17px] font-semibold text-ink-soft">Your taste</p>
-        <h1 className="display mt-2 text-[42px] sm:text-[64px] lg:text-[80px]">{dna ? p.personality.name : p.vibe.label}</h1>
+        <h1 className="display mt-2 text-[61px] sm:text-[93px] lg:text-[117px]">{dna ? p.personality.name : p.vibe.label}</h1>
         <p className="mt-4 max-w-[46ch] text-[19px] font-semibold leading-snug sm:text-[21px]">{dna ? p.personality.reason : p.vibe.description}</p>
         {brief && <p className="mt-4 max-w-[60ch] text-[17px] leading-relaxed text-ink-soft">{brief}</p>}
         <p className="mt-4 text-[16px] text-ink-soft">{counts}</p>
@@ -29,14 +30,20 @@ export function DnaIntro({ p, shareable, counts }: { p: TasteProfile; shareable:
   );
 }
 
-/** The four scores behind it. */
-export function DnaScores({ p }: { p: TasteProfile }) {
+/** The four scores behind it, and the pattern they make. */
+export function DnaScores({ p, seed }: { p: TasteProfile; seed: string }) {
   if (p.version !== 2) return null;
   const { dna } = p;
   return (
     <section aria-labelledby="dna-heading">
       <SectionHead id="dna-heading" title="Your musical DNA" />
-      <div className="mt-7 grid gap-x-14 gap-y-10 md:grid-cols-2">
+      <figure className="mt-6">
+        <div className="h-[150px] sm:h-[210px]">
+          <Weave seed={seed} cols={48} rows={4} scores={[dna.diversity, dna.exploration, dna.nostalgia, dna.niche].filter((n): n is number => n !== null)} label="Your pattern, drawn from your scores" />
+        </div>
+        <figcaption className="eyebrow mt-2">Drawn from your scores, one row each: the higher the score, the wider its bands.</figcaption>
+      </figure>
+      <div className="mt-9 grid gap-x-14 gap-y-10 md:grid-cols-2">
         <DialStrip label="Diversity" value={dna.diversity} left="One lane" right="Everything" hint="How evenly your songs spread across genre families and different artists." />
         <DialStrip label="Exploration" value={dna.exploration} left="Comfort zone" right="Always digging" hint="Artists you have only one song by, plus how many eras and genres you reach." delay={60} />
         <DialStrip

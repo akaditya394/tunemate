@@ -17,7 +17,7 @@ function GameCard({ game, line, accent, delay }: { game: CorpseGame; line: React
   return (
     <Link href={`/community/corpse/${game.id}`} className={`sheet group flex min-h-[190px] animate-fade-up flex-col p-5 transition-colors duration-200 hover:bg-paper-dark ${accent ? "ring-2 ring-accent" : ""}`} style={{ animationDelay: `${delay}ms` }}>
       <span className="text-[15px] text-ink-muted">{mode.label}</span>
-      <span className="display mt-1 line-clamp-3 break-words text-[24px] sm:text-[28px]">{game.theme ?? "A blind chain"}</span>
+      <span className="display mt-1 line-clamp-3 break-words text-[35px] sm:text-[41px]">{game.theme ?? "A blind chain"}</span>
       <span className="mt-auto flex items-center gap-4 pt-6">
         <Folds taken={game.turns_taken} />
         <span className="shrink-0 text-[15px] tabular-nums text-ink-muted">
@@ -32,7 +32,7 @@ function GameCard({ game, line, accent, delay }: { game: CorpseGame; line: React
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-5">
-      <h2 className="display text-[26px] sm:text-[32px]">{title}</h2>
+      <h2 className="display text-[38px] sm:text-[47px]">{title}</h2>
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </section>
   );

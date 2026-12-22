@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Light } from "@/components/Light";
+import { Wall } from "@/components/Wall";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@tunemate/core/validate";
@@ -76,8 +76,8 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="space-y-12">
-      <header className="stock bleed top pb-10">
-        <Light left={lit[0]} right={lit[1]} />
+      <header className="stock bleed top pair-4 pb-10">
+        <Wall art={[lit[0], lit[1]]} seed={c.id} />
         <div className="flex flex-wrap items-center justify-between gap-x-6 text-[16px] text-ink-soft">
           <Link href="/community/challenges" className="link">
             All challenges
@@ -86,7 +86,7 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
             {open ? "Open now" : "Closed"}, {new Date(c.starts_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })} to {new Date(c.ends_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
           </span>
         </div>
-        <h1 className="display mt-5 break-words text-[38px] sm:text-[60px]">
+        <h1 className="display mt-5 break-words text-[55px] sm:text-[88px]">
           {c.title}
         </h1>
         {c.description && <p className="mt-3 max-w-[52ch] text-[17px] leading-snug text-ink-soft sm:text-[19px]">{c.description}</p>}
@@ -103,13 +103,13 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 
       {mine && (
         <section>
-          <h2 className="display mb-4 text-[26px] sm:text-[32px]">Your five</h2>
+          <h2 className="display mb-4 text-[38px] sm:text-[47px]">Your five</h2>
           <ul>{renderSubmission(mine, 0)}</ul>
         </section>
       )}
 
       <section>
-        <h2 className="display mb-4 text-[26px] sm:text-[32px]">{mine ? "Everyone else" : "Entries"}</h2>
+        <h2 className="display mb-4 text-[38px] sm:text-[47px]">{mine ? "Everyone else" : "Entries"}</h2>
         {others.length ? (
           <ul className="grid items-start gap-x-8 gap-y-12 lg:grid-cols-2">{others.map(renderSubmission)}</ul>
         ) : (

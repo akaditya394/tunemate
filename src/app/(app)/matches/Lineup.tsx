@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { RankedMatch } from "@tunemate/core/api/people";
+import { pairOf } from "@tunemate/core/tokens/tiles";
 import { scoreLabel } from "@tunemate/core/taste/summary";
 import { player, videoId, type PlayerSong } from "@/lib/player";
 import { Avatar } from "@/components/Art";
 import { ConnectButton } from "@/components/ConnectButton";
 import { Frame } from "@/components/Frame";
 import { Icebreakers } from "@/components/Icebreakers";
-import { Light } from "@/components/Light";
+import { Wall } from "@/components/Wall";
 import { PlayIcon } from "@/components/PlayButton";
 import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { Chevron, Shelf } from "@/components/Shelf";
@@ -28,7 +29,7 @@ function common(m: RankedMatch): string | null {
 const songsOf = (m: RankedMatch) => m.details.sharedTracks.map((t) => ({ title: t.name, artist: t.artist, art_url: t.art, url: null }));
 
 /**
- * Your people. The closest match opens the page: one of your covers and one of theirs, cut into strips and spliced. Everyone
+ * Your people. The closest match opens the page in their own colours, with one of your covers and one of theirs. Everyone
  * else is one row below: pick a face and the whole top changes to them. `people` is best match first; `order`
  * is the full list's own order.
  */
@@ -56,22 +57,23 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
 
   return (
     <>
-      <header ref={top} className="stock bleed top pb-10 md:pb-14">
-        <Light key={`light-${m.userId}`} left={myArt} right={theirs} />
+      <header ref={top} className={`stock bleed top pb-10 transition-colors duration-300 md:pb-14 pair-${pairOf(m.userId)}`}>
+        <Wall key={`wall-${m.userId}`} art={[myArt, theirs]} seed={m.userId} />
         {head}
         <h1 className="sr-only">Your people, closest first</h1>
 
-        <article key={m.userId} aria-label={`${m.displayName}, ${score}% in tune`} className="span mt-8 grid animate-wipe items-center gap-x-12 gap-y-9 md:min-h-[440px] md:mt-12 md:grid-cols-[minmax(0,1.32fr)_minmax(0,1fr)]">
+        <article key={m.userId} aria-label={`${m.displayName}, ${score}% in tune`} className="mt-7 animate-wipe md:mt-10">
           <div className="min-w-0" aria-live="polite">
             <p className="text-[17px] font-semibold text-ink-soft">{m.userId === twinId ? "Your taste twin" : scoreLabel(m.score)}</p>
-            <h2 className="mt-2 flex items-center gap-4">
+            <h2 className="mt-2 flex items-center gap-4 sm:gap-5">
               <Avatar url={m.avatarUrl} name={m.displayName} seed={m.userId} className="h-14 w-14 text-[22px] sm:h-[72px] sm:w-[72px] sm:text-[28px]" />
-              <span className="display min-w-0 break-words text-[clamp(26px,8vw,38px)] sm:text-[60px] lg:text-[72px]">{m.displayName}</span>
+              <span className="display min-w-0 break-words text-[clamp(38px,11.7vw,55px)] sm:text-[88px] lg:text-[105px]">{m.displayName}</span>
             </h2>
             <p className="mt-5 max-w-[46ch] text-[18px] leading-snug sm:text-[21px]">
               <span className="font-bold">{score}% in tune.</span> {sentence(m.details.highlight ?? m.details.explanation)} {common(m)}
             </p>
             {(m.city || m.age) && <p className="mt-2 text-[16px] text-ink-soft">{[m.city, m.age].filter(Boolean).join(", ")}</p>}
+            <Covers m={m} />
             <div className="mt-7 flex flex-wrap items-center gap-2.5">
               {songs.some((t) => videoId(t.art_url)) && (
                 <button type="button" onClick={playAll} className="btn-primary">
@@ -85,7 +87,6 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
               <ShareMatchButton score={m.score} name={m.displayName} explanation={m.details.explanation} />
             </div>
           </div>
-          <Covers m={m} />
         </article>
       </header>
 
@@ -93,7 +94,7 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
         id="closest-heading"
         title="Closest to you"
         queue={false}
-        className="pt-4"
+        className="pt-10 md:pt-12"
         action={
           <span className="flex items-center md:hidden">
             <button type="button" onClick={() => pick(i - 1, false)} disabled={i === 0} aria-label="Closer match" className="icon-btn">
@@ -111,7 +112,7 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
         {people.map((p, n) => (
           <li key={p.userId}>
             <button type="button" onClick={() => pick(n)} aria-pressed={n === i} aria-label={`${p.displayName}, ${Math.round(p.score)}% in tune`} className="group block w-[112px] text-center md:w-[148px]">
-              <span className={`block rounded-full p-1 ring-[3px] transition-shadow duration-200 ${n === i ? "ring-accent" : "ring-transparent group-hover:ring-ink/30"}`}>
+              <span className={`block rounded-full p-1 ring-[3px] transition-shadow duration-200 ${n === i ? "ring-ink" : "ring-transparent group-hover:ring-ink/30"}`}>
                 <Avatar url={p.avatarUrl} name={p.displayName} seed={p.userId} className="aspect-square w-full text-[34px] md:text-[44px]" />
               </span>
               <span className="mt-2.5 block truncate text-[16px] font-bold">{p.displayName}</span>
@@ -153,7 +154,7 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
 
       <section aria-labelledby="everyone-heading" className="pt-16">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
-          <h2 id="everyone-heading" className="display text-[26px] sm:text-[32px]">
+          <h2 id="everyone-heading" className="display text-[38px] sm:text-[47px]">
             Everyone
           </h2>
           {sort}
@@ -170,7 +171,7 @@ export function Lineup({ people, order, twinId, sort, head, myArt }: { people: R
                     <span className="block truncate text-[17px] font-bold">{p.displayName}</span>
                     <span className="block truncate text-[15px] text-ink-muted">{common(p) ?? p.details.explanation}</span>
                   </span>
-                  <span className="mast text-[17px] tabular-nums text-accent">{Math.round(p.score)}%</span>
+                  <span className="mast text-[25px] tabular-nums text-accent">{Math.round(p.score)}%</span>
                 </button>
               </li>
             );
@@ -194,12 +195,11 @@ function Covers({ m }: { m: RankedMatch }) {
   const artists = one((t) => t.artist);
   const songs = artists.length >= 3 ? artists : one((t) => t.art!);
   if (!songs.length) return null;
-  // Along the foot of the splice, so the picture behind stays whole.
   return (
-    <ul className="grid grid-cols-5 gap-2 self-end md:ml-auto md:w-full md:max-w-[560px]" data-queue>
+    <ul className="mt-6 grid max-w-[520px] grid-cols-5 gap-2" data-queue>
       {songs.slice(0, 5).map((t, n) => (
         <li key={t.art} className="group">
-          <Frame url={t.art} seed={t.name + t.artist} play={{ title: t.name, artist: t.artist }} className="animate-drop border-2 border-paper" style={{ animationDelay: `${n * 60}ms` }} />
+          <Frame url={t.art} seed={t.name + t.artist} play={{ title: t.name, artist: t.artist }} className="animate-drop" style={{ animationDelay: `${n * 60}ms` }} />
         </li>
       ))}
     </ul>

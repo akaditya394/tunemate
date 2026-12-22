@@ -46,7 +46,7 @@ export async function GET() {
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.night, color: C.light, fontFamily: "Schibsted", fontWeight: 500, padding: 56 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34 }}>
-          <span style={MAST}>TuneMate</span>
+          <span style={{ ...MAST, fontSize: 50 }}>TuneMate</span>
           <span style={{ color: C.dim, fontSize: 28 }}>My musical DNA</span>
         </div>
 
@@ -61,7 +61,7 @@ export async function GET() {
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 40 }}>
           <span style={{ fontSize: 30, color: C.dim }}>{name} is</span>
-          <span style={{ ...MAST, marginTop: 10, fontSize: p.personality.name.length > 18 ? 72 : 92, lineHeight: 0.98 }}>{p.personality.name}</span>
+          <span style={{ ...MAST, marginTop: 10, fontSize: p.personality.name.length > 18 ? 108 : 138, lineHeight: 0.9 }}>{p.personality.name}</span>
           <span style={{ marginTop: 24, fontSize: 32, lineHeight: 1.25 }}>{p.personality.reason}</span>
         </div>
 

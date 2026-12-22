@@ -52,14 +52,13 @@ export function MixtapeBuilder({ recipients, preselect }: { recipients: Recipien
           <legend className="sr-only">Theme</legend>
           <p className="label">Pick a theme</p>
           <div className="grid grid-cols-2 gap-2">
-            {MIXTAPE_THEMES.map((t) => (
+            {MIXTAPE_THEMES.map((t, i) => (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => setTheme(t.id)}
                 aria-pressed={theme === t.id}
-                className={`stock min-h-[60px] px-3 py-2 text-left text-[16px] font-bold leading-tight transition duration-200 ease-out ${theme === t.id ? "ring-2 ring-ink" : "opacity-75 hover:opacity-100"}`}
-               
+                className={`stock pair-${i % 6} min-h-[60px] border-[3px] px-3 py-2 text-left text-[16px] font-bold leading-tight transition duration-200 ease-out ${theme === t.id ? "border-[rgb(var(--pop))] !bg-vinyl !text-[rgb(var(--pop))]" : "border-transparent hover:border-ink"}`}
               >
                 {t.label}
               </button>
