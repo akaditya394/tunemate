@@ -41,7 +41,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             <Svg width={24} height={24} viewBox="0 0 24 24">
               <Path d={ICONS[route.name] ?? ""} fill="none" stroke={focused ? t.c.onAccent : t.c.ink} strokeWidth={focused ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
-            <Text variant="small" size={12} weight={focused ? 700 : 500} tone={focused ? "onAccent" : "ink"} numberOfLines={1}>
+            <Text variant="small" size={12} weight={focused ? 700 : 500} tone={focused ? "onAccent" : "ink"} numberOfLines={1} maxFontSizeMultiplier={1.1}>
               {label}
             </Text>
           </Pressable>

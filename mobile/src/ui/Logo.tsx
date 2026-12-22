@@ -24,7 +24,7 @@ export function Logo() {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 9 }} accessible accessibilityLabel="TuneMate">
       <Mark />
-      <Text variant="display" size={22} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+      <Text variant="display" size={22} numberOfLines={1} maxFontSizeMultiplier={1.15}>
         TuneMate
       </Text>
     </View>

@@ -33,28 +33,31 @@ interface Props {
   subtitle?: string;
   trail?: ReactNode;
   onPress?: () => void;
+  /** Where it leads, read out by screen readers when it isn't obvious. */
+  hint?: string;
   /** Extra content under the row (actions). */
   children?: ReactNode;
 }
 
-export function Row({ lead, title, subtitle, trail, onPress, children }: Props) {
+export function Row({ lead, title, subtitle, trail, onPress, hint, children }: Props) {
   const t = useTheme();
   return (
     <View>
       <Pressable
         disabled={!onPress}
         accessibilityRole={onPress ? "button" : undefined}
+        accessibilityHint={hint}
         accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
         onPress={onPress}
         style={({ pressed }) => [styles.row, pressed && { backgroundColor: t.c.wash }]}
       >
         {lead}
         <View style={styles.text}>
-          <Text variant="title" size={17} numberOfLines={1}>
+          <Text variant="title" size={17} numberOfLines={2}>
             {title}
           </Text>
           {subtitle ? (
-            <Text variant="small" size={15} tone="muted" numberOfLines={2}>
+            <Text variant="small" size={15} tone="muted" numberOfLines={3}>
               {subtitle}
             </Text>
           ) : null}

@@ -37,7 +37,7 @@ export function Button({ label, onPress, kind = "primary", loading, loadingLabel
     >
       <View style={styles.row}>
         {loading ? <ActivityIndicator size="small" color={fg} /> : icon}
-        <Text variant="title" tone={tone} numberOfLines={1}>
+        <Text variant="title" tone={tone} numberOfLines={1} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.75}>
           {loading && loadingLabel ? loadingLabel : label}
         </Text>
       </View>
@@ -110,7 +110,7 @@ export function Chip({ label, on, role = "button", onPress, count, a11y }: { lab
 }
 
 const styles = StyleSheet.create({
-  base: { minHeight: 48, paddingHorizontal: 20, justifyContent: "center", borderWidth: 2 },
+  base: { minHeight: 48, paddingHorizontal: 16, justifyContent: "center", borderWidth: 2 },
   row: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   pressed: { transform: [{ scale: 0.96 }] },
   off: { opacity: 0.5 },

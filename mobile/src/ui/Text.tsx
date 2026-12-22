@@ -21,18 +21,21 @@ interface Props extends TextProps {
   room?: number;
 }
 
+/** Headlines are big already, so they follow the phone's text size only this far. */
+const MAST_SCALE = 1.15;
+
 /** About how wide a word is in the headline face, as a share of its size. */
 const wide = (word: string) => [...word.toUpperCase()].reduce((n, c) => n + (c === "M" || c === "W" ? 0.76 : c === "N" || c === "%" ? 0.6 : c.codePointAt(0)! > 0x24f ? 0.7 : 0.5), 0);
 
 export function Text({ variant = "body", tone, size, weight, room, style, children, ...rest }: Props) {
   const t = useTheme();
-  const page = useWindowDimensions().width - 40;
+  const { width, fontScale } = useWindowDimensions();
   const r = ROLES[variant];
   let s = size ?? r.size;
   const mast = variant === "display";
   if (mast) {
     const words = (Array.isArray(children) ? children : [children]).filter((c) => typeof c === "string" || typeof c === "number").join("").split(/[\s-]+/);
-    s = Math.min(s, Math.floor((room ?? page) / (Math.max(0.5, ...words.map(wide)))));
+    s = Math.min(s, Math.floor((room ?? width - 40) / (Math.max(1, Math.min(fontScale, MAST_SCALE)) * Math.max(0.5, ...words.map(wide)))));
   }
   const color = tone ?? "ink";
   const base: TextStyle = {
@@ -44,7 +47,7 @@ export function Text({ variant = "body", tone, size, weight, room, style, childr
     ...(mast ? { textTransform: "uppercase" } : null),
   };
   return (
-    <RNText {...rest} style={[base, style]}>
+    <RNText maxFontSizeMultiplier={mast ? MAST_SCALE : undefined} {...rest} style={[base, style]}>
       {children}
     </RNText>
   );

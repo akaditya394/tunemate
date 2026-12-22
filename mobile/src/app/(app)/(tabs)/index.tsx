@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   gap: { gap: 12 },
   bleed: { marginHorizontal: -20, marginBottom: -4 },
   desk: { gap: 8, paddingHorizontal: 20 },
-  card: { width: 236 },
+  card: { width: 256 },
   strip: { height: 44 },
   inside: { flex: 1, justifyContent: "space-between", padding: 16, gap: 14 },
   person: { gap: 8 },
