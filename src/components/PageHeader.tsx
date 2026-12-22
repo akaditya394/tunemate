@@ -1,22 +1,17 @@
-/** Page heading: a small caption, the title, and an optional sentence. */
-export function PageHeader({
-  kicker,
-  title,
-  standfirst,
-  children,
-}: {
-  kicker: string;
-  title: React.ReactNode;
-  standfirst?: React.ReactNode;
-  scribble?: string;
-  children?: React.ReactNode;
-}) {
+import type { ArtItem } from "./ArtMosaic";
+import { Light } from "./Light";
+
+/** The top of a page: its title, lit from behind by the artwork on it (or by the room's own light). */
+export function PageHeader({ lines, standfirst, children, art = [] }: { lines: string[]; standfirst?: React.ReactNode; children?: React.ReactNode; art?: ArtItem[] }) {
+  const lit = art.filter((a) => a.url);
   return (
-    <header className="relative">
-      <p className="kicker">{kicker}</p>
-      <h1 className="headline mt-3 text-[40px] sm:text-[52px]">{title}</h1>
-      {standfirst && <p className="mt-3 max-w-xl text-lg leading-snug text-ink-soft sm:text-xl">{standfirst}</p>}
-      {children}
+    <header className="stock bleed top pb-10 md:pb-14">
+      <Light left={lit[0]?.url} right={lit[1]?.url} />
+      <h1 className="display max-w-[20ch] text-[38px] sm:text-[60px]">{lines.join(" ")}</h1>
+      <div className="mt-4 flex flex-wrap items-end justify-between gap-x-12 gap-y-5">
+        {standfirst && <p className="max-w-[52ch] text-[17px] leading-snug text-ink-soft sm:text-[19px]">{standfirst}</p>}
+        {children}
+      </div>
     </header>
   );
 }

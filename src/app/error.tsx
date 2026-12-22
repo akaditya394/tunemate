@@ -11,11 +11,12 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-[70dvh] max-w-md flex-col items-center justify-center px-5 text-center">
-      <p className="kicker">Error</p>
-      <h1 className="headline mt-1 text-5xl">The record skipped</h1>
-      <p className="mt-2 text-lg text-ink-soft">Something broke on this page. Your data is safe, and we&apos;ve been told.</p>
-      <div className="mt-7 flex flex-wrap justify-center gap-3">
+    <main data-room="chats" className="stock !rounded-none flex min-h-dvh flex-col justify-center px-4 py-12 md:px-10">
+      <h1 className="display text-[clamp(33px,4.9vw,64px)]">
+        That broke
+      </h1>
+      <p className="mt-5 max-w-[44ch] text-[20px] leading-snug">Something broke on this page. Your data is safe, and we&apos;ve been told.</p>
+      <div className="mt-7 flex flex-wrap gap-3">
         <button type="button" onClick={reset} className="btn-primary">
           Try again
         </button>

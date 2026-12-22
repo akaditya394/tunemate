@@ -49,19 +49,19 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
   return (
     <form action={action} className="sheet space-y-5 p-5">
       <div className="flex items-center gap-4">
-        <Avatar url={avatarUrl || null} name={name || "You"} seed={userId} className="h-24 w-24 text-2xl" />
+        <Avatar url={avatarUrl || null} name={name || "You"} seed={userId} className="h-28 w-28 text-[52px]" />
         <div className="space-y-1">
           <p className="headline text-3xl">{name || "You"}</p>
           <button type="button" onClick={() => fileRef.current?.click()} disabled={uploading} className="btn-ghost btn-sm">
             {uploading ? "Uploading…" : avatarUrl ? "Change photo" : "Add photo"}
           </button>
           {avatarUrl && (
-            <button type="button" onClick={() => setAvatarUrl("")} className="ml-2 text-[13px] text-ink-muted hover:text-riso-red">
+            <button type="button" onClick={() => setAvatarUrl("")} className="ml-2 text-[15px] text-ink-muted hover:text-accent">
               Remove
             </button>
           )}
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={onFile} />
-          {uploadError && <p className="text-[13px] text-riso-redDark">{uploadError}</p>}
+          {uploadError && <p className="text-[15px] text-riso-redDark">{uploadError}</p>}
         </div>
         <input type="hidden" name="avatar_url" value={avatarUrl} />
       </div>
@@ -78,7 +78,7 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
       <div>
         <label htmlFor="city" className="label">City (optional)</label>
         <input id="city" name="city" value={city} onChange={(e) => setCity(e.target.value)} maxLength={60} placeholder="e.g. Mumbai" className="input" />
-        <p className="mt-1 text-[13px] text-ink-muted">Only the city name is shown. We never ask for or show your exact location.</p>
+        <p className="mt-1 text-[15px] text-ink-muted">Only the city name is shown. We never ask for or show your exact location.</p>
       </div>
       <div>
         <label htmlFor="age" className="label">Age (optional)</label>
@@ -91,7 +91,7 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
           max={100}
           value={age}
           onChange={(e) => setAge(e.target.value)}
-          placeholder="—"
+          placeholder="18+"
           className="input"
         />
       </div>
@@ -100,12 +100,12 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
       {/* A switch button + hidden field rather than a checkbox: React resets a form's fields after a form
           action, which would flip a controlled checkbox back to its initial state while the label kept the
           new one (and the next save would silently undo the change). */}
-      <div className="flex items-start justify-between gap-4 rounded-2xl border border-ink p-4">
+      <div className="flex items-start justify-between gap-4 border-y border-ink py-4">
         <span>
-          <span id="discoverable-label" className="block font-semibold">{discoverable ? "On the air" : "Off the air"}</span>
-          <span id="discoverable-hint" className="block text-[13px] text-ink-muted">
+          <span id="discoverable-label" className="block font-semibold">{discoverable ? "People can find you" : "You're hidden"}</span>
+          <span id="discoverable-hint" className="block text-[15px] text-ink-muted">
             {discoverable
-              ? "Others can find you in Your People. You see your matches too."
+              ? "Others can see you in their matches. You see your matches too."
               : "Hidden from everyone's matches. People you're already connected with can still chat."}
           </span>
         </span>
@@ -117,18 +117,18 @@ export function ProfileForm({ userId, initial }: { userId: string; initial: Init
           aria-labelledby="discoverable-label"
           aria-describedby="discoverable-hint"
           onClick={() => setDiscoverable((d) => !d)}
-          className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full border border-ink transition focus-visible:shadow-[0_0_0_4px_#f5d547] focus-visible:outline-none ${discoverable ? "bg-riso-red" : "bg-paper-dark"}`}
+          className={`relative mt-0.5 h-8 w-14 shrink-0 rounded-full transition ${discoverable ? "bg-accent" : "bg-ink/20"}`}
         >
           <span
-            className={`absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full border border-ink bg-paper-light transition ${discoverable ? "translate-x-5" : ""}`}
+            className={`absolute left-1 top-1 h-6 w-6 rounded-full bg-ink transition ${discoverable ? "translate-x-6 !bg-accent-on" : ""}`}
           />
         </button>
       </div>
 
       <div className="flex items-center justify-between gap-3">
-        <div aria-live="polite" className="text-sm">
+        <div aria-live="polite" className="text-[15px]">
           {state?.error && <span className="text-riso-redDark">{state.error}</span>}
-          {state?.ok && <span className=" inline-block text-xl font-bold text-riso-green">saved ✓</span>}
+          {state?.ok && <span className="inline-block text-xl font-bold text-riso-green">Saved</span>}
         </div>
         <SubmitButton pendingText="Saving…">Save changes</SubmitButton>
       </div>

@@ -13,7 +13,7 @@ export function ReportButton({ type, targetId }: { type: ReportTarget; targetId:
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
-  if (done) return <span className="text-[13px] text-ink-muted">Reported · thanks</span>;
+  if (done) return <span className="text-[15px] text-ink-muted">Reported · thanks</span>;
 
   return (
     <span className="relative inline-block">
@@ -21,7 +21,7 @@ export function ReportButton({ type, targetId }: { type: ReportTarget; targetId:
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="text-[13px] text-ink-muted transition-colors hover:text-riso-red"
+        className="text-[15px] text-ink-muted transition-colors hover:text-accent"
       >
         ⚑ Report
       </button>
@@ -35,16 +35,16 @@ export function ReportButton({ type, targetId }: { type: ReportTarget; targetId:
               setDone(true);
             });
           }}
-          className="glass-float absolute right-0 z-30 mt-2 w-64 animate-fade-in space-y-2 rounded-2xl border border-ink bg-paper-light p-3"
+          className="glass-float absolute right-0 z-30 mt-2 w-64 animate-fade-in space-y-2 border border-ink bg-paper-light p-3"
         >
           <p className="label mb-0">What&apos;s wrong?</p>
           {REPORT_REASONS.map((r) => (
-            <label key={r.id} className="flex items-center gap-2 text-sm">
+            <label key={r.id} className="flex items-center gap-2 text-[15px]">
               <input type="radio" name="reason" value={r.id} checked={reason === r.id} onChange={() => setReason(r.id)} className="accent-ink" />
               {r.label}
             </label>
           ))}
-          <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={500} rows={2} placeholder="Anything else? (optional)" className="input text-sm" />
+          <textarea value={details} onChange={(e) => setDetails(e.target.value)} maxLength={500} rows={2} placeholder="Anything else? (optional)" className="input text-[15px]" />
           {error && <p className="note-err">{error}</p>}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setOpen(false)} className="btn-ghost btn-sm">

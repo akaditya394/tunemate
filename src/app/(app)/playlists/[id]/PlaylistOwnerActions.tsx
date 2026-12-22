@@ -55,7 +55,7 @@ export function PlaylistOwnerActions({
         </button>
         {canRefresh && (
           <button type="button" disabled={pending} onClick={() => run(() => refreshPlaylist(playlistId), "Tracks refreshed. Your DNA and matches are up to date.")} className="btn-ghost btn-sm">
-            ↻ Refresh tracks
+            Refresh tracks
           </button>
         )}
         <button
@@ -71,12 +71,12 @@ export function PlaylistOwnerActions({
         {pending && <span className="text-[15px] text-ink-muted">Re-tuning your matches…</span>}
       </div>
       {!included && (
-        <p className="text-[13px] text-ink-muted">
-          Not analysed: this playlist stays in your crate but doesn&apos;t shape your DNA or your matches. Handy for party mixes or someone else&apos;s music.
+        <p className="text-[15px] text-ink-muted">
+          Not analysed: this playlist stays in your list but doesn&apos;t shape your DNA or your matches. Handy for party mixes or someone else&apos;s music.
         </p>
       )}
       {included && hidden && (
-        <p className="text-[13px] text-ink-muted">
+        <p className="text-[15px] text-ink-muted">
           Hidden playlists aren&apos;t shown to others and don&apos;t count toward matches. They still shape your own DNA.
         </p>
       )}

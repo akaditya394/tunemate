@@ -33,7 +33,7 @@ export default async function ModerationPage() {
 
   return (
     <div className="space-y-8 animate-fade-up">
-      <PageHeader kicker="Community · Admin" title="Moderation" standfirst="Reported people, posts and comments. Hiding a post removes it for everyone except its author." />
+      <PageHeader lines={["Moderation"]} standfirst="Reported people, posts and comments. Hiding a post removes it for everyone except its author." />
       <section aria-labelledby="people-reports" className="space-y-4">
         <h2 id="people-reports" className="headline text-2xl">Reported people</h2>
         {!people.length ? (
@@ -42,7 +42,7 @@ export default async function ModerationPage() {
           <ul className="space-y-4">
             {people.map((p) => (
               <li key={p.id} className="sheet space-y-2 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-ink-muted">
                   <span>
                     {p.reason} · {p.connection_id ? "from a chat" : "from their profile"} · reported by {name(p.reporter_id)} · {timeAgo(p.created_at)}
                   </span>
@@ -50,9 +50,9 @@ export default async function ModerationPage() {
                     Open profile
                   </Link>
                 </div>
-                <p className="text-sm font-semibold">{name(p.reported_id)}</p>
-                {p.details && <p className="text-sm text-ink-soft">Note: {p.details}</p>}
-                <p className="text-[13px] text-ink-muted">To remove the account, delete the user in Supabase (Authentication → Users); everything they made goes with it.</p>
+                <p className="text-[15px] font-semibold">{name(p.reported_id)}</p>
+                {p.details && <p className="text-[15px] text-ink-soft">Note: {p.details}</p>}
+                <p className="text-[15px] text-ink-muted">To remove the account, delete the user in Supabase (Authentication Users); everything they made goes with it.</p>
                 <PersonReportButtons reportId={p.id} />
               </li>
             ))}
@@ -61,14 +61,14 @@ export default async function ModerationPage() {
       </section>
       <h2 className="headline text-2xl">Reported posts</h2>
       {!reports.length ? (
-        <EmptyState title="All quiet" body="No open reports. Nice crowd." scribble="nothing to see" />
+        <EmptyState title="All quiet" body="No open reports. Nice crowd." />
       ) : (
         <ul className="space-y-4">
           {reports.map((r) => {
             const item = r.item;
             return (
               <li key={r.id} className="sheet space-y-2 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-muted">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] text-ink-muted">
                   <span>
                     {r.target_type.replace(/_/g, " ")} · {r.reason} · reported by {name(r.reporter_id)} · {timeAgo(r.created_at)}
                   </span>
@@ -79,8 +79,8 @@ export default async function ModerationPage() {
                   )}
                 </div>
                 {item ? (
-                  <blockquote className="border-l-4 border-riso-red pl-3">
-                    <p className="text-sm font-semibold">{name(item.user_id)}</p>
+                  <blockquote className="border-l-4 border-accent pl-3">
+                    <p className="text-[15px] font-semibold">{name(item.user_id)}</p>
                     <p className="text-[16px]">
                       {item.text}
                     </p>
@@ -88,7 +88,7 @@ export default async function ModerationPage() {
                 ) : (
                   <p className="text-ink-muted">Already deleted.</p>
                 )}
-                {r.details && <p className="text-sm text-ink-soft">Note: {r.details}</p>}
+                {r.details && <p className="text-[15px] text-ink-soft">Note: {r.details}</p>}
                 <ModerateButtons reportId={r.id} />
               </li>
             );

@@ -1,21 +1,26 @@
 import { TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
+import { glowFor } from "@tunemate/core/tokens/stage";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
+import { glowVars } from "@/lib/inks";
 import { getMember } from "@/server/services/people";
 import { isUuid } from "@tunemate/core/validate";
-import { Avatar, CoverArt } from "@/components/Art";
-import { RecordSleeve } from "@/components/RecordSleeve";
-import { ScoreRing, scoreLabel } from "@/components/ScoreRing";
 import { ConnectButton } from "@/components/ConnectButton";
-import { SafetyMenu } from "@/components/SafetyMenu";
-import { ShareMatchButton } from "@/components/ShareMatchButton";
-import { ScoreBreakdown } from "@/components/ScoreBreakdown";
-import Link from "next/link";
-import { DialStrip } from "@/components/DialStrip";
+import { Bar, DialStrip } from "@/components/DialStrip";
+import { dedupe } from "@/components/ArtMosaic";
+import { Avatar } from "@/components/Art";
+import { Light } from "@/components/Light";
+import { Shelf } from "@/components/Shelf";
+import { Frame } from "@/components/Frame";
 import { MixtapeCard } from "@/components/community/MixtapeCard";
-import { PlayLink } from "@/components/community/SongCard";
-import { ArtMosaic } from "@/components/ArtMosaic";
+import { PlayLink, SongRow } from "@/components/community/SongCard";
+import { PlaylistCard } from "@/components/PlaylistCard";
+import { SafetyMenu } from "@/components/SafetyMenu";
+import { Score, scoreLabel } from "@/components/Score";
+import { ScoreBreakdown } from "@/components/ScoreBreakdown";
 import { SectionHead } from "@/components/SectionHead";
+import { ShareMatchButton } from "@/components/ShareMatchButton";
 
 export default async function UserProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -26,193 +31,165 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
   if (!member) notFound(); // hidden, blocked or nonexistent all look the same
   const { profile, connection, dna, todaySong, tapes, playlists } = member;
   const details = member.match?.details;
-  const meta = [profile.age ? `${profile.age}` : null, profile.city].filter(Boolean).join(" · ");
-  const shelfArt = dna?.shelfArt ?? [];
-  const sharedArt = details ? details.sharedTracks.filter((t) => t.art).map((t) => ({ url: t.art, seed: t.name + t.artist })) : [];
+  const shelf = dedupe([...(details?.sharedTracks ?? []).map((t) => ({ url: t.art, seed: t.name + t.artist })), ...(dna?.shelfArt ?? [])]).filter((x) => x.url);
+  const songs = (details?.sharedTracks ?? []).map((t) => ({ title: t.name, artist: t.artist, art_url: t.art, url: null }));
 
   return (
-    <div className="space-y-12">
-      <section className="relative grid gap-8 md:grid-cols-[1fr_auto] md:items-end">
-        <div className="relative min-w-0">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-5">
-            <Avatar url={profile.avatar_url} name={profile.display_name} seed={profile.id} className="h-24 w-24 shrink-0 text-2xl" />
-            <div className="min-w-0">
-              <p className="kicker">{meta || "Listener"}</p>
-              <h1 className="headline mt-1 break-words text-[34px] sm:text-[45px]">{profile.display_name}</h1>
-              {dna && (
-                <p className="mt-2 inline-block rounded-full bg-riso-yellow px-3 py-1 text-[14px] font-semibold text-vinyl">
-                  {dna.personality.name}
-                </p>
+    <div className="space-y-16">
+      <header className="stock bleed top pb-10 md:pb-14" style={glowVars(glowFor(profile.id))}>
+        <Light left={shelf[0]?.url} right={shelf[1]?.url} />
+        <div className="flex flex-wrap items-end gap-x-9 gap-y-6">
+          <Avatar url={profile.avatar_url} name={profile.display_name} seed={profile.id} className="h-32 w-32 text-[52px] shadow-art sm:h-52 sm:w-52 sm:text-[84px]" />
+          <div className="min-w-0 flex-1 basis-[320px]">
+            <p className="text-[17px] text-ink-soft">{[profile.city, profile.age].filter(Boolean).join(", ") || "Listener"}</p>
+            <h1 className="display mt-1 break-words text-[40px] sm:text-[72px]">{profile.display_name}</h1>
+            {dna && <p className="mt-2 text-[19px] font-bold">{dna.personality.name}</p>}
+            {profile.bio && <p className="mt-3 max-w-[56ch] text-[17px] leading-snug text-ink-soft sm:text-[19px]">{profile.bio}</p>}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5">
+              <ConnectButton otherId={profile.id} initial={connection} />
+              {member.canSendTape && (
+                <Link href={`/community/mixtapes/new?to=${id}`} className="btn-ghost">
+                  Make them a mixtape
+                </Link>
               )}
+              {details && <ShareMatchButton score={details.score} name={profile.display_name} explanation={details.explanation} />}
+              <SafetyMenu otherId={profile.id} otherName={profile.display_name} />
             </div>
           </div>
-          <SafetyMenu otherId={profile.id} otherName={profile.display_name} />
         </div>
-        {profile.bio && (
-          <p className="mt-5 max-w-xl text-xl leading-snug text-ink-soft">
-            {profile.bio}
-          </p>
-        )}
-        <div className="mt-5 flex flex-wrap gap-2">
-          <ConnectButton otherId={profile.id} initial={connection} />
-        </div>
-        </div>
-        {shelfArt.length >= 4 && (
-          <div className="relative w-full max-w-[260px] justify-self-center md:w-56 lg:w-64">
-            <ArtMosaic items={shelfArt} className="rounded-card" />
-          </div>
-        )}
-      </section>
+      </header>
 
       {details && (
-        <section className="sheet overflow-hidden">
-          <div className="flex flex-wrap items-center gap-6 p-6">
-            <ScoreRing score={details.score} size={116} />
-            <div className="min-w-0 flex-1">
-              <p className="kicker">{scoreLabel(details.score)}</p>
-              <p className="mt-2 text-2xl leading-snug">{details.explanation}</p>
-              <div className="mt-3">
-                <ShareMatchButton score={details.score} name={profile.display_name} explanation={details.explanation} />
-              </div>
-            </div>
-          </div>
-          <div className="border-t border-ink px-6 pb-5">
-            <p className="mt-4 text-[14px] text-ink-soft">{TUNEMATE_SCORE_NOTE}</p>
-            <ScoreBreakdown details={details} open />
-          </div>
-          {details.sharedArtists.length > 0 && (
-            <div className="border-t border-ink px-6 py-5">
-              <p className="eyebrow">You both play · {details.sharedArtistCount} artist{details.sharedArtistCount === 1 ? "" : "s"}</p>
-              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-4">
-                {details.sharedArtists.map((a, i) => (
-                  <li key={a.name} className="flex w-16 animate-fade-up flex-col items-center gap-1.5 text-center" style={{ animationDelay: `${i * 45}ms` }}>
-                    <Avatar url={a.imageUrl} name={a.name} seed={a.name} className="h-14 w-14 text-sm shadow-lift" />
-                    <span className="line-clamp-2 text-[13px] font-semibold leading-tight">{a.name}</span>
-                  </li>
-                ))}
-                {details.sharedArtistCount > details.sharedArtists.length && (
-                  <li className="grid h-14 w-14 place-items-center self-start rounded-full border border-ink text-[13px] text-ink-muted">
-                    +{details.sharedArtistCount - details.sharedArtists.length}
-                  </li>
-                )}
-              </ul>
-            </div>
-          )}
-          {sharedArt.length >= 3 && (
-            <div className="border-t border-ink">
-              <p className="eyebrow px-6 pt-4">The same songs in both your crates</p>
-              <ArtMosaic variant="strip" items={sharedArt} className="mt-3 h-20 sm:h-24" />
-            </div>
-          )}
-        </section>
-      )}
-
-      {dna && (
-        <section className="grid gap-8 md:grid-cols-3">
+        <section className="grid items-start gap-x-14 gap-y-8 md:grid-cols-2">
           <div className="min-w-0">
-            <SectionHead size="sm" title="Favourite artists" />
-            <ol className="mt-3">
-              {dna.topArtists.map((a, i) => (
-                <li key={a.key} className="flex items-center gap-3 py-1.5">
-                  <span className="w-5 text-[13px] text-ink-muted">{i + 1}</span>
-                  <span className="truncate font-semibold">{a.name}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="min-w-0">
-            <SectionHead size="sm" title="Genres" />
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {dna.topFamilies.map((f) => (
-                <span key={f.name} className="chip capitalize">
-                  {f.name} · {Math.round(f.share * 100)}%
+            <Score score={details.score} className="text-[72px] sm:text-[104px]" />
+            <h2 className="headline mt-3 text-[24px]">{scoreLabel(details.score)}</h2>
+            <p className="mt-2 max-w-[44ch] text-[18px] leading-snug text-ink-soft">{details.explanation}</p>
+            {details.sharedArtists.length > 0 && (
+              <p className="mt-5 max-w-[56ch] text-[17px] leading-relaxed">
+                <span className="font-bold">
+                  You both play {details.sharedArtistCount} artist{details.sharedArtistCount === 1 ? "" : "s"}:
+                </span>{" "}
+                <span className="text-ink-soft">
+                  {details.sharedArtists.map((a) => a.name).join(", ")}
+                  {details.sharedArtistCount > details.sharedArtists.length && ` and ${details.sharedArtistCount - details.sharedArtists.length} more`}
                 </span>
-              ))}
-              {!dna.topFamilies.length && <p className="text-[13px] text-ink-muted">No genre tags yet.</p>}
-            </div>
-            <div className="mt-6 space-y-5">
-              <DialStrip label="Diversity" value={dna.scores.diversity} />
-              <DialStrip label="Exploration" value={dna.scores.exploration} delay={60} />
-              <DialStrip label="Nostalgia" value={dna.scores.nostalgia} delay={120} />
-            </div>
+              </p>
+            )}
+            {songs.length > 0 && (
+              <div className="mt-8">
+                <SectionHead size="sm" title="You both have" caption={details.sharedTrackCount > songs.length ? `${songs.length} of ${details.sharedTrackCount} songs in common, rarest first` : undefined} />
+                <ul className="mt-3" data-queue>
+                  {songs.map((t, i) => (
+                    <li key={i}>
+                      <SongRow song={t} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
           <div className="min-w-0">
-            <SectionHead size="sm" title={dna.favouritesAreRepeats ? "On repeat" : "In the crate"} />
-            <ol className="mt-3 space-y-1.5">
-              {dna.favouriteTracks.map((t) => (
-                <li key={t.key} className="flex items-center gap-2 text-sm">
-                  <CoverArt url={t.art} seed={t.name + t.artist} className="h-10 w-10 shrink-0 rounded-art shadow-lift" />
-                  <span className="min-w-0 truncate">
-                    <span className="font-semibold">{t.name}</span> <span className="text-ink-muted">by {t.artist}</span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            {dna.favouritesAreRepeats && <p className="mt-2 text-[13px] text-ink-muted">Songs they put in more than one playlist.</p>}
+            <ScoreBreakdown details={details} open />
+            <p className="mt-3 text-[15px] text-ink-muted">{TUNEMATE_SCORE_NOTE}</p>
           </div>
         </section>
       )}
 
       {todaySong && (
-        <section className="flex items-center gap-4 rounded-card bg-riso-yellow p-4 text-vinyl">
-          <CoverArt url={todaySong.art_url} seed={todaySong.title + todaySong.artist} className="h-16 w-16 shrink-0 rounded-art border border-ink" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold">Their song of the day</p>
-            <p className="headline truncate text-2xl">{todaySong.title}</p>
-            <p className="truncate">
-              by {todaySong.artist}
-              {todaySong.note ? ` · “${todaySong.note}”` : ""}
-            </p>
+        <section className="stock flex flex-wrap items-center gap-x-8 gap-y-5 overflow-hidden p-5 sm:p-8">
+          <Light left={todaySong.art_url} />
+          <Frame url={todaySong.art_url} seed={todaySong.title + todaySong.artist} label={todaySong.title} play={{ title: todaySong.title, artist: todaySong.artist, url: todaySong.url }} className="group w-32 shadow-art sm:w-48" />
+          <div className="min-w-0 flex-1 basis-[240px]">
+            <h2 className="text-[16px] text-ink-soft">Their song of the day</h2>
+            <p className="display mt-1 line-clamp-3 break-words text-[28px] sm:text-[40px]">{todaySong.title}</p>
+            <p className="mt-1 text-[18px] text-ink-soft">{todaySong.artist}</p>
+            {todaySong.note && <p className="mt-3 max-w-[50ch] text-[18px] leading-snug">“{todaySong.note}”</p>}
           </div>
-          <PlayLink song={todaySong} />
+          <PlayLink song={todaySong} big />
         </section>
       )}
 
-      <section>
-        <SectionHead title="Mixtape shelf" className="mb-5">
-          {member.canSendTape && (
-            <Link href={`/community/mixtapes/new?to=${id}`} className="btn-ghost btn-sm mb-1">
-              Make them a tape
-            </Link>
-          )}
-        </SectionHead>
-        {tapes.length ? (
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {tapes.map((m) => {
-              return (
-                <li key={m.id}>
-                  <MixtapeCard
-                    id={m.id}
-                    title={m.title}
-                    theme={m.theme}
-                    creatorName={m.creatorName}
-                    trackCount={m.trackCount}
-                    covers={m.covers}
-                  />
+      {dna && (
+        <>
+          {dna.favouriteTracks.length > 0 && (
+            <Shelf id="favourites" title={dna.favouritesAreRepeats ? "On repeat" : "From their playlists"} caption={dna.favouritesAreRepeats ? "Songs they put in more than one playlist" : undefined}>
+              {dna.favouriteTracks.map((t) => (
+                <li key={t.key} className="group w-[42vw] max-w-[200px] md:w-[200px]">
+                  <Frame url={t.art} seed={t.name + t.artist} label={t.name} play={{ title: t.name, artist: t.artist }} className="w-full" />
+                  <p className="mt-2.5 line-clamp-2 text-[16px] font-bold leading-snug">{t.name}</p>
+                  <p className="truncate text-[15px] text-ink-muted">{t.artist}</p>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </Shelf>
+          )}
+          <section className="grid gap-x-14 gap-y-12 md:grid-cols-3">
+            <div className="min-w-0">
+              <SectionHead title="Artists" />
+              <ol className="mt-4 space-y-2.5">
+                {dna.topArtists.map((a, i) => (
+                  <li key={a.key} className="flex gap-4 text-[18px] font-semibold leading-snug">
+                    <span className="w-4 shrink-0 text-right font-normal tabular-nums text-ink-muted">{i + 1}</span>
+                    <span className="min-w-0 break-words">{a.name}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="min-w-0">
+              <SectionHead title="Genres" />
+              <ul className="mt-4 space-y-3.5">
+                {dna.topFamilies.map((f, i) => (
+                  <li key={f.name}>
+                    <p className="flex items-baseline justify-between gap-3 text-[17px]">
+                      <span className="font-semibold first-letter:uppercase">{f.name}</span>
+                      <span className="tabular-nums text-ink-muted">{Math.round(f.share * 100)}%</span>
+                    </p>
+                    <Bar value={f.share * 100} delay={i * 50} className="mt-2" />
+                  </li>
+                ))}
+              </ul>
+              {!dna.topFamilies.length && <p className="mt-2 text-ink-muted">No genre tags yet.</p>}
+            </div>
+            <div className="min-w-0">
+              <SectionHead title="How they listen" />
+              <div className="mt-4 space-y-6">
+                <DialStrip label="Diversity" value={dna.scores.diversity} />
+                <DialStrip label="Exploration" value={dna.scores.exploration} delay={60} />
+                <DialStrip label="Nostalgia" value={dna.scores.nostalgia} delay={120} />
+              </div>
+            </div>
+          </section>
+        </>
+      )}
+
+      <section aria-labelledby="kept">
+        {tapes.length ? (
+          <>
+            <SectionHead id="kept" title="Mixtapes they kept" />
+            <ul className="mt-6 grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {tapes.map((m) => (
+                <li key={m.id}>
+                  <MixtapeCard id={m.id} title={m.title} theme={m.theme} creatorName={m.creatorName} trackCount={m.trackCount} covers={m.covers} />
+                </li>
+              ))}
+            </ul>
+          </>
         ) : (
-          <p className="text-lg text-ink-muted">No tapes on the shelf yet.</p>
+          <SectionHead id="kept" title="Mixtapes they kept" caption="None on show yet." />
         )}
       </section>
 
-      <section>
-        <SectionHead title="Their crate" className="mb-6" />
-        {playlists.length ? (
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-4">
-            {playlists.map((p) => (
-              <li key={p.id} className="relative">
-                <RecordSleeve href={`/playlists/${p.id}`} id={p.id} title={p.title} coverUrl={p.cover_url} platform={p.platform} trackCount={p.track_count} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-lg text-ink-muted">Keeping their records private.</p>
-        )}
-      </section>
+      {playlists.length ? (
+        <Shelf id="their-playlists" title="Their playlists" queue={false}>
+          {playlists.map((p) => (
+            <li key={p.id} className="w-[44vw] max-w-[220px] md:w-[220px]">
+              <PlaylistCard href={`/playlists/${p.id}`} id={p.id} title={p.title} coverUrl={p.cover_url} platform={p.platform} trackCount={p.track_count} />
+            </li>
+          ))}
+        </Shelf>
+      ) : (
+        <SectionHead title="Their playlists" caption="They keep their playlists private." />
+      )}
     </div>
   );
 }

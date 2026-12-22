@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { getBinDig, getBinKept } from "@/server/services/bin-reads";
 import { BIN_FILTER_PARAMS as PARAM, type BinFilters } from "@tunemate/core/api/community";
 import { BIN_CATEGORIES, MIN_POOL_USERS, binCategory, capitalise } from "@tunemate/core/bins/classify";
-import { PageHeader } from "@/components/PageHeader";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { SongRow } from "@/components/community/SongCard";
 import { CommunityTabs } from "../CommunityTabs";
@@ -24,16 +24,14 @@ function hrefWith(f: BinFilters, change: Partial<BinFilters>) {
   return `/community/bins${s ? `?${s}` : ""}`;
 }
 
-/** A crate divider card: the bins are flipped through like a record shop's alphabet dividers. */
+/** One bin, with how many songs are in it. */
 function Divider({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
     <Link
       href={href}
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`relative flex shrink-0 items-center gap-1.5 rounded-t-[10px] border border-b-0 border-ink px-3.5 pb-2.5 pt-2 text-[13px] font-semibold transition-[transform,background-color,color] duration-300 ease-out ${
-        active ? "translate-y-0 bg-riso-yellow text-vinyl" : "translate-y-1.5 bg-paper-light text-ink-soft hover:translate-y-0.5 hover:text-ink dark:bg-white/[0.04]"
-      }`}
+      className={`chip shrink-0 gap-1.5 ${active ? "chip-on" : ""}`}
     >
       {children}
     </Link>
@@ -46,7 +44,7 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
       href={href}
       scroll={false}
       aria-current={active ? "true" : undefined}
-      className={`chip shrink-0 gap-1 py-1 text-[13px] font-semibold transition-colors duration-200 ${active ? "border-ink bg-ink text-paper-light" : "hover:bg-riso-yellow/50 dark:hover:bg-white/10"}`}
+      className={`chip shrink-0 gap-1 ${active ? "chip-on" : ""}`}
     >
       {children}
     </Link>
@@ -59,19 +57,13 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
   const view = sp.view === "kept" ? "kept" : "dig";
 
   const header = (
-    <PageHeader
-      kicker="Community · Dusty bins"
-      title={
-        <>
-          Dig the <span className="text-riso-red">dusty bins</span>
-        </>
-      }
-      standfirst="Songs that only one or two people on TuneMate have. Old records, deep cuts and artists nobody else has found yet. Owners stay anonymous."
-      scribble="crate diggers only"
+    <DiscoverHeader page="bins"
+      lines={["Dusty","bins"]}
+      standfirst="Songs that only one or two people on TuneMate have. Deep cuts, odd ones and artists nobody else has found yet. Owners stay anonymous."
     />
   );
   const tabs = (
-    <div className="flex items-center gap-2" role="tablist" aria-label="View">
+    <div className="flex items-center gap-6" role="tablist" aria-label="View">
       {(
         [
           ["dig", "/community/bins", "Dig"],
@@ -83,7 +75,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
           href={href}
           role="tab"
           aria-selected={view === id}
-          className={`-my-2 py-2.5 text-[13px] font-semibold ${view === id ? "text-riso-red underline decoration-2 underline-offset-4" : "text-ink-muted hover:text-ink"}`}
+          className={`min-h-[44px] content-center border-b-2 text-[17px] font-bold ${view === id ? "border-[rgb(var(--ink))]" : "border-transparent text-ink-muted hover:text-ink"}`}
         >
           {label}
         </Link>
@@ -102,10 +94,10 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
           <ol className="sheet divide-y divide-ink p-4 sm:p-5">
             {kept.map((k) => (
               <li key={k.track_key} className="py-3 first:pt-0 last:pb-0">
-                <SongRow song={{ track_id: null, title: k.title, artist: k.artist, art_url: k.art_url, url: k.url }}>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-muted">
-                    {k.saved && <span className="text-riso-red">★ Saved</span>}
-                    {k.interesting && <span className="text-riso-blue">✦ Interesting</span>}
+                <SongRow song={{ title: k.title, artist: k.artist, art_url: k.art_url, url: k.url }}>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px] text-ink-muted">
+                    {k.saved && <span className="text-accent">Saved</span>}
+                    {k.interesting && <span className="text-ink">Interesting</span>}
                     {k.saved && <UnkeepButton trackKey={k.track_key} mark="saved" label="Unsave" />}
                     {k.interesting && <UnkeepButton trackKey={k.track_key} mark="interesting" label="Unmark" />}
                   </p>
@@ -114,7 +106,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
             ))}
           </ol>
         ) : (
-          <EmptyState title="Nothing kept yet" body="Save songs or mark them interesting while you dig, and they'll wait for you here." href="/community/bins" cta="Start digging" scribble="crate: empty" />
+          <EmptyState title="Nothing kept yet" body="Save songs or mark them interesting while you dig, and they'll wait for you here." href="/community/bins" cta="Start digging" />
         )}
       </div>
     );
@@ -132,7 +124,7 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
       {tabs}
 
       <section aria-label="Filters" className="space-y-3">
-        <nav aria-label="Bins" className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto md:flex-wrap border-b border-ink px-1 pt-2">
+        <nav aria-label="Bins" className="no-scrollbar flex gap-2 overflow-x-auto md:flex-wrap">
           <Divider href={hrefWith(f, { category: null })} active={!f.category}>
             Every bin
           </Divider>
@@ -142,12 +134,12 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
             </Divider>
           ))}
         </nav>
-        <details className="sheet group p-4" open={filtered && !f.category ? true : undefined}>
-          <summary className="cursor-pointer list-none text-[13px] font-semibold text-ink-soft">
-            <span className="group-open:hidden">＋</span>
-            <span className="hidden group-open:inline">－</span> Narrow it down
+        <details className="sheet group px-4 py-1" open={filtered && !f.category ? true : undefined}>
+          <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-[17px] font-bold">
+            <span aria-hidden className="transition-transform group-open:rotate-45">+</span>
+            Narrow it down
           </summary>
-          <div className="mt-4 space-y-4">
+          <div className="mt-2 space-y-4 pb-4">
             {(
               [
                 ["Genre", "genre", facets.genres],
@@ -206,38 +198,37 @@ export default async function DustyBinsPage({ searchParams }: { searchParams: Pr
         </details>
       </section>
 
-      {failed && <p className="note-err">The bins couldn&apos;t be restocked just now, so you&apos;re seeing the last batch.</p>}
+      {failed && <p className="note-err">The bins couldn&apos;t be refreshed just now, so you&apos;re seeing the last batch.</p>}
 
       {tracks.length ? (
         <>
-          <p className="text-[13px] text-ink-muted">
-            {tracks.length} of {total} {f.category ? binCategory(f.category).label.toLowerCase() : "rare songs"} · from {status.pool_users} listeners&apos; crates
+          <p className="text-[15px] text-ink-muted">
+            {tracks.length} of {total} {f.category ? binCategory(f.category).label.toLowerCase() : "rare songs"}, from {status.pool_users} people&apos;s playlists
           </p>
-          <ul className="grid gap-5 sm:grid-cols-2">
+          <ul data-queue className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
             {tracks.map((t, i) => (
               <li key={t.track_key}>
                 <BinCard track={t} delay={Math.min(i, 8) * 40} />
               </li>
             ))}
           </ul>
-          <p className="text-center text-ink-muted">
-            Dug through these? Skip the ones that aren&apos;t for you and <Link href={hrefWith(f, {})} className="underline decoration-dotted underline-offset-4 hover:text-riso-red">reload</Link> for more.
+          <p className="text-[17px] text-ink-muted">
+            Dug through these? Skip the ones that aren&apos;t for you and <Link href={hrefWith(f, {})} className="underline underline-offset-4 hover:text-accent">reload</Link> for more.
           </p>
         </>
       ) : status.pool_users < MIN_POOL_USERS ? (
         <EmptyState
-          title="The bins are still filling up"
+          title="Still filling"
           body={`Rarity only means something once a few people share their playlists. Right now ${status.pool_users} ${status.pool_users === 1 ? "listener does" : "listeners do"}. Invite a friend or two.`}
           href="/playlists"
           cta="Add your playlists"
-          scribble="bins: filling"
         />
       ) : filtered ? (
-        <EmptyState title="Nothing in this corner" body="No rare songs match those filters. Try a wider decade, another genre or any artist." href="/community/bins" cta="Clear the filters" scribble="no dust here" />
+        <EmptyState title="No match here" body="No rare songs match those filters. Try a wider decade, another genre or any artist." href="/community/bins" cta="Clear the filters" />
       ) : anyRare ? (
-        <EmptyState title="You've dug through everything" body="You've kept or skipped every rare song for now. Come back after people add new playlists." href="/community/bins?view=kept" cta="See what you kept" scribble="bins: emptied" />
+        <EmptyState title="All dug up" body="You've kept or skipped every rare song for now. Come back after people add new playlists." href="/community/bins?view=kept" cta="See what you kept" />
       ) : (
-        <EmptyState title="Nothing rare yet" body="Every song here is in lots of crates. As more people share playlists, the deep cuts will turn up." href="/playlists" cta="Add your playlists" scribble="no dust yet" />
+        <EmptyState title="Nothing rare yet" body="Every song here is on lots of playlists. As more people share playlists, the deep cuts will turn up." href="/playlists" cta="Add your playlists" />
       )}
     </div>
   );

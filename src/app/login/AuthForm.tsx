@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { AuthStage } from "@/components/AuthStage";
 import { GoogleMark } from "@/components/GoogleMark";
 import { GOOGLE_AUTH_ENABLED as GOOGLE_ENABLED, authCallbackUrl, describeAuthError, describePasswordError } from "@/lib/google-auth";
 
-export function AuthForm() {
+export function AuthForm({ art }: { art: string[] }) {
   const params = useSearchParams();
   const router = useRouter();
   const initial = params.get("mode");
@@ -76,45 +77,29 @@ export function AuthForm() {
   }
 
   return (
-    <div className="relative animate-fade-up">
-      <span className="absolute -right-3 -top-5 z-10  border border-ink bg-riso-yellow px-2.5 py-1 text-[13px] font-semibold">
-        {mode === "signup" ? "Members wanted" : mode === "reset" ? "Locked out" : "Members only"}
-      </span>
-      <div className="sheet overflow-hidden">
-        <div className="flex items-end justify-between border-b border-ink bg-riso-red px-6 pb-4 pt-6 text-paper-light">
-          <div>
-            <p className="text-[13px] opacity-90">TuneMate listening club</p>
-            <h1 className="headline mt-1 text-[31px]">{mode === "signup" ? "Get your card" : mode === "reset" ? "Lost the key" : "Welcome back"}</h1>
-          </div>
-          <svg viewBox="0 0 40 40" className="mb-1 h-10 w-10 animate-spin-slow" aria-hidden>
-            <circle cx="20" cy="20" r="19" fill="#1b1915" />
-            <circle cx="20" cy="20" r="7" fill="#f5d547" />
-            <circle cx="20" cy="20" r="1.5" fill="#1b1915" />
-          </svg>
-        </div>
-        <div className="p-6">
-      <p className="text-[17px] text-ink-soft">
-        {mode === "signup" ? "Takes under a minute. Bring a playlist." : mode === "reset" ? "We'll email you a link to set a new password." : "Your people missed you. Probably."}
-      </p>
-
+    <AuthStage
+      art={art}
+      lines={mode === "signup" ? ["Come", "on in"] : mode === "reset" ? ["Locked", "out"] : ["Welcome", "back"]}
+      intro={mode === "signup" ? "Takes under a minute. Bring a playlist." : mode === "reset" ? "We'll email you a link to set a new password." : "Your people missed you. Probably."}
+    >
       {GOOGLE_ENABLED && mode !== "reset" && (
       <>
-      <button type="button" onClick={google} disabled={googleLoading} className="btn-ghost mt-6 w-full py-2.5">
+      <button type="button" onClick={google} disabled={googleLoading} className="btn-ghost min-h-[56px] w-full text-[17px]">
         <GoogleMark />
         {googleLoading ? "Opening Google…" : "Continue with Google"}
       </button>
 
-      <div className="my-5 flex items-center gap-3 text-[13px] text-ink-muted">
+      <div className="my-5 flex items-center gap-3 text-[15px] text-ink-muted">
         <div className="h-px flex-1 bg-ink/15" /> or <div className="h-px flex-1 bg-ink/15" />
       </div>
       </>
       )}
 
-      <form onSubmit={onSubmit} className={`space-y-4 ${GOOGLE_ENABLED && mode !== "reset" ? "" : "mt-6"}`}>
+      <form onSubmit={onSubmit} className="space-y-5">
         {mode === "signup" && (
           <div>
             <label className="label" htmlFor="display_name">
-              Name on the card
+              Your name
             </label>
             <input id="display_name" name="display_name" required maxLength={50} className="input" placeholder="What should people call you?" />
           </div>
@@ -124,7 +109,7 @@ export function AuthForm() {
             Email
           </label>
           <input id="email" name="email" type="email" required autoComplete="email" className="input" />
-          {mode === "signup" && <p className="mt-1 text-[13px] text-ink-muted">Never shown to other users.</p>}
+          {mode === "signup" && <p className="mt-1 text-[15px] text-ink-muted">Never shown to other users.</p>}
         </div>
         {mode !== "reset" && (
         <div>
@@ -133,7 +118,7 @@ export function AuthForm() {
             Password
           </label>
           {mode === "signin" && (
-            <button type="button" className="py-1 text-[13px] font-semibold text-riso-red underline underline-offset-4 hover:text-ink" onClick={() => { setMode("reset"); setError(null); setNotice(null); }}>
+            <button type="button" className="py-1 text-[15px] font-semibold text-accent underline underline-offset-4 hover:text-ink" onClick={() => { setMode("reset"); setError(null); setNotice(null); }}>
               Forgot it?
             </button>
           )}
@@ -147,11 +132,11 @@ export function AuthForm() {
             autoComplete={mode === "signup" ? "new-password" : "current-password"}
             className="input"
           />
-          {mode === "signup" && <p className="mt-1 text-[13px] text-ink-muted">At least 8 characters.</p>}
+          {mode === "signup" && <p className="mt-1 text-[15px] text-ink-muted">At least 8 characters.</p>}
         </div>
         )}
         {mode === "signup" && (
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[15px] text-ink-muted">
             By creating an account you confirm you&apos;re 18 or over and agree to the{" "}
             <Link href="/terms" className="underline underline-offset-2 hover:text-ink">Terms</Link>,{" "}
             <Link href="/privacy" className="underline underline-offset-2 hover:text-ink">Privacy Policy</Link> and{" "}
@@ -160,28 +145,27 @@ export function AuthForm() {
         )}
         {error && <p className="note-err" role="alert">{error}</p>}
         {notice && <p className="note-info">{notice}</p>}
-        <button type="submit" disabled={loading} className="btn-primary w-full py-3 text-[13px]">
-          {loading ? "Dropping the needle…" : mode === "signup" ? "Create account →" : mode === "reset" ? "Send reset link →" : "Log in →"}
+        <button type="submit" disabled={loading} className="btn-primary min-h-[56px] w-full text-[18px]">
+          {loading ? "One second…" : mode === "signup" ? "Create account" : mode === "reset" ? "Send reset link" : "Log in"}
         </button>
       </form>
 
       <div className="mt-6 h-px bg-ink/15" />
-      <p className="mt-4 text-center text-sm text-ink-soft">
+      <p className="mt-4 text-sm text-ink-soft">
         {mode === "signup" ? "Already a member?" : mode === "reset" ? "Remembered it?" : "New here?"}{" "}
         <button
           type="button"
-          className="font-semibold text-riso-red underline decoration-2 underline-offset-4 hover:text-ink"
+          className="font-semibold text-accent underline decoration-2 underline-offset-4 hover:text-ink"
           onClick={() => {
             setMode(mode === "signin" ? "signup" : "signin");
             setError(null);
             setNotice(null);
           }}
         >
-          {mode === "signin" ? "Get a card" : "Log in"}
+          {mode === "signin" ? "Join" : "Log in"}
         </button>
       </p>
-        </div>
-      </div>
-    </div>
+      <p className="mt-6 text-[15px] text-ink-muted">Your email is never shown to other members.</p>
+    </AuthStage>
   );
 }

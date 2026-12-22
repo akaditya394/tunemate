@@ -43,17 +43,17 @@ export function ChallengeEntryForm({ challengeId }: { challengeId: string }) {
         <ol className="space-y-2.5">
           {songs.map((s, i) => (
             <li key={s.track_id} className="flex animate-fade-in gap-2.5">
-              <span className="mt-2 w-5 text-[13px] font-bold text-riso-red">{i + 1}.</span>
-              <CoverArt url={s.art_url} seed={s.title + s.artist} className="mt-0.5 h-9 w-9 shrink-0 rounded-art border border-ink" />
+              <span className="mt-2 w-5 text-[15px] font-bold text-accent">{i + 1}.</span>
+              <CoverArt url={s.art_url} seed={s.title + s.artist} className="mt-0.5 h-9 w-9 shrink-0 rounded-art" />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold">{s.title}</p>
+                <p className="truncate text-[15px] font-semibold">{s.title}</p>
                 <input
                   value={notes[s.track_id] ?? ""}
                   onChange={(e) => setNotes((n) => ({ ...n, [s.track_id]: e.target.value }))}
                   maxLength={140}
                   placeholder="One line about it"
                   aria-label={`Note for ${s.title}`}
-                  className="input mt-1 py-1.5 text-sm"
+                  className="input mt-1 py-1.5 text-[15px]"
                 />
               </div>
             </li>

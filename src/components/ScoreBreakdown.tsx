@@ -1,5 +1,7 @@
 import { WEIGHTS, type MatchDetails, type Signal } from "@tunemate/core/taste/scoring";
 
+import { Bar } from "./DialStrip";
+
 const LABELS: Record<Signal, string> = {
   artists: "Artists",
   tracks: "Same songs",
@@ -18,23 +20,20 @@ export function ScoreBreakdown({ details, open = false }: { details: MatchDetail
   if (!signals.length && !details.reasons?.length) return null;
 
   return (
-    <details className="group mt-4 border-t border-ink pt-3" open={open}>
-      <summary className="flex cursor-pointer list-none items-center gap-2 text-[13px] font-semibold text-ink-soft hover:text-riso-red">
-        <span aria-hidden className="inline-block transition-transform group-open:rotate-90">
-          ▸
+    <details className="group border-t border-ink pt-2" open={open}>
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center gap-2 text-[18px] font-bold">
+        <span aria-hidden className="inline-block transition-transform group-open:rotate-45">
+          +
         </span>
         Why {details.score}%
       </summary>
 
-      {details.highlight && <p className="mt-3 text-[16px]">{details.highlight}</p>}
+      {details.highlight && <p className="mt-3 text-[17px]">{details.highlight}</p>}
 
       {!!details.reasons?.length && (
-        <ul className="mt-2 space-y-1 text-[14px]">
+        <ul className="mt-2 text-[16px] text-ink-soft">
           {details.reasons.map((r) => (
-            <li key={r} className="flex gap-2">
-              <span aria-hidden className="text-riso-green">
-                ✓
-              </span>
+            <li key={r} className="py-1">
               {r}
             </li>
           ))}
@@ -42,26 +41,25 @@ export function ScoreBreakdown({ details, open = false }: { details: MatchDetail
       )}
 
       {signals.length > 0 && (
-        <dl className="mt-3 grid grid-cols-[auto_1fr_auto] items-center gap-x-3 gap-y-1.5">
+        <dl className="mt-5 space-y-3.5">
           {signals.map((s) => {
             const v = details.components[s];
             const pct = v == null ? null : Math.round(v * 100);
             return (
-              <div key={s} className="contents">
-                <dt className="text-[13px] text-ink-soft">{LABELS[s]}</dt>
-                <dd className="h-2.5 border border-ink bg-paper-light">
-                  {pct !== null && <div className="h-full bg-riso-blue" style={{ width: `${Math.max(pct, 2)}%` }} />}
-                </dd>
-                <dd className="w-16 text-right text-[13px] tabular-nums text-ink-muted">
-                  {pct === null ? "skipped" : `${pct}`}
-                  <span className="text-ink-muted/70"> ×{Math.round(WEIGHTS[s] * 100)}</span>
-                </dd>
+              <div key={s} className={pct === null ? "opacity-60" : ""}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[16px] font-semibold">{LABELS[s]}</dt>
+                  <dd className="text-[15px] tabular-nums">
+                    {pct === null ? "skipped" : pct} <span className="text-ink-muted">counts {Math.round(WEIGHTS[s] * 100)}%</span>
+                  </dd>
+                </div>
+                <Bar value={pct ?? 0} className="mt-1.5" />
               </div>
             );
           })}
         </dl>
       )}
-      <p className="mt-2 text-[13px] text-ink-muted">
+      <p className="mt-3 max-w-[60ch] text-[15px] text-ink-muted">
         Rare artists you share count for more than chart-toppers. Genres, eras and style only count when you&apos;re more alike than most people here. Skipped signals don&apos;t pull the score down. Based on playlists, not play counts.
       </p>
     </details>

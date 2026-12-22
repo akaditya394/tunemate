@@ -1,23 +1,18 @@
 import Link from "next/link";
+import { Frame } from "@/components/Frame";
+import { Chevron, Shelf } from "@/components/Shelf";
 import { requireUser } from "@/lib/supabase/server";
 import { getHub } from "@/server/services/feeds";
-import { PageHeader } from "@/components/PageHeader";
-import { CoverArt } from "@/components/Art";
+import { getFrontSongs } from "@/server/services/frontpage";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { CommunityTabs } from "./CommunityTabs";
 import { hubTiles, type HubTile, type HubTileId } from "@tunemate/core/api/community";
 
-const LOOK: Record<HubTileId, { bg: string; dark?: boolean; wide?: boolean }> = {
-  weekly: { bg: "bg-cream", wide: true },
-  mixtapes: { bg: "bg-riso-pink" },
-  today: { bg: "bg-riso-yellow" },
-  challenge: { bg: "bg-riso-blue", dark: true },
-  takes: { bg: "bg-riso-red" },
-  bins: { bg: "bg-riso-green" },
-  corpse: { bg: "bg-vinyl ring-1 ring-inset ring-cream/15", dark: true },
-};
+/** Things people are doing together first, the reading matter last. */
+const ORDER: HubTileId[] = ["today", "mixtapes", "corpse", "takes", "challenge", "bins", "weekly"];
 
 export default async function CommunityPage() {
-  const hub = await getHub(await requireUser());
+  const [hub, common] = await Promise.all([getHub(await requireUser()), getFrontSongs()]);
   const songs = hub.songOfDay.songs;
   const ch = hub.challenge;
   const take = hub.latestTake;
@@ -33,82 +28,62 @@ export default async function CommunityPage() {
   const admin = hub.openReports !== null;
   const openReports = hub.openReports;
 
+  const tiles = hubTiles(hub).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+
   return (
-    <div className="space-y-8 animate-fade-up">
-      <PageHeader
-        kicker="Community"
-        title={
-          <>
-            The <span className="text-riso-red">listening room</span>
-          </>
-        }
-        standfirst="Matching finds your people. This is where you actually swap songs with them."
-        scribble="come in, it's loud"
-      />
+    <div>
+      <DiscoverHeader page="hub" lines={["Discover"]} standfirst="Matching finds your people. This is where you actually swap songs with them." art={songs.map((s) => ({ url: s.art_url, seed: s.id }))} />
       <CommunityTabs />
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {hubTiles(hub).map((t: HubTile, i) => (
-          <Tile key={t.id} href={href[t.id]} {...LOOK[t.id]} kicker={t.kicker} title={t.title} small={t.quote} delay={Math.max(0, i - 1) * 60}>
-            {t.id === "today" && songs.length ? (
-              <div className="flex items-center gap-3">
-                <div className="flex -space-x-3">
-                  {songs.slice(0, 5).map((s) => (
-                    <CoverArt key={s.id} url={s.art_url} seed={s.title + s.artist} className="h-11 w-11 rounded-art border border-ink" />
-                  ))}
-                </div>
-                <span className="text-[16px]">{t.note}</span>
-              </div>
-            ) : (
-              <p className="text-[16px]">{t.note}</p>
-            )}
-            {t.badge && (
-              <span className={`absolute right-4 top-4  rounded-full px-2.5 py-0.5 text-[13px] font-bold text-vinyl ${t.id === "corpse" ? "bg-riso-yellow" : "bg-cream"}`}>{t.badge}</span>
-            )}
-          </Tile>
+      {songs.length > 0 && (
+        <Shelf id="today-songs" title="Shared today" caption="Song of the Day" className="pt-10">
+          {songs.map((s) => (
+            <li key={s.id} className="group w-[42vw] max-w-[200px] md:w-[200px]">
+              <Frame url={s.art_url} seed={s.title + s.artist} label={s.title} play={{ title: s.title, artist: s.artist }} className="w-full" />
+              <p className="mt-2.5 line-clamp-2 text-[16px] font-bold leading-snug">{s.title}</p>
+              <p className="truncate text-[15px] text-ink-muted">{s.artist}</p>
+            </li>
+          ))}
+        </Shelf>
+      )}
+
+      {common.length >= 6 && (
+        <Shelf id="common-songs" title="Songs going round" caption="In more than one person's playlists" className="pt-10" queue>
+          {common.map((s) => (
+            <li key={s.art} className="group w-[38vw] max-w-[176px] md:w-[176px]">
+              <Frame url={s.art} seed={s.title + s.artist} label={s.title} play={{ title: s.title, artist: s.artist }} className="w-full" />
+              <p className="mt-2.5 line-clamp-2 text-[16px] font-bold leading-snug">{s.title}</p>
+              <p className="truncate text-[15px] text-ink-muted">{s.artist}</p>
+            </li>
+          ))}
+        </Shelf>
+      )}
+
+      <ul className="mt-8 grid gap-x-14 md:grid-cols-2">
+        {tiles.map((t: HubTile) => (
+          <li key={t.id} className="border-t border-ink md:[&:nth-child(-n+2)]:border-t-0">
+            <Link href={href[t.id]} className="group flex min-h-[132px] items-center gap-6 py-6">
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2.5 text-[15px] text-ink-muted">
+                  {t.kicker}
+                  {t.badge && <span className="rounded-full bg-accent px-2.5 py-0.5 font-bold text-accent-on">{t.badge}</span>}
+                </span>
+                <span className="display mt-1 line-clamp-3 break-words text-[25px] sm:text-[30px]">{t.title}</span>
+                <span className="mt-1.5 block max-w-[52ch] text-[16px] leading-snug text-ink-soft">{t.note}</span>
+              </span>
+              <span className="icon-btn bg-ink/10 transition-transform duration-200 group-hover:translate-x-1 group-hover:bg-ink/20">
+                <Chevron />
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
 
       {admin && (
-        <Link href="/community/admin" className="block rounded-card bg-ink/10 p-4 text-center text-[14px] font-semibold hover:bg-ink/20">
-          Moderation · {openReports ?? 0} open report{openReports === 1 ? "" : "s"} →
+        <Link href="/community/admin" className="btn-ghost mt-10 w-full">
+          Moderation: {openReports ?? 0} open report{openReports === 1 ? "" : "s"}
         </Link>
       )}
     </div>
-  );
-}
-
-function Tile({
-  href,
-  bg,
-  kicker,
-  title,
-  children,
-  dark = false,
-  small = false,
-  wide = false,
-  delay,
-}: {
-  wide?: boolean;
-  href: string;
-  bg: string;
-  kicker: string;
-  title: string;
-  children: React.ReactNode;
-  dark?: boolean;
-  small?: boolean;
-  delay: number;
-}) {
-  return (
-    <Link
-      href={href}
-      style={{ animationDelay: `${delay}ms` }}
-      className={`group relative block animate-fade-up overflow-hidden rounded-card ${wide ? "md:col-span-2" : ""} p-6 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.98] ${bg} ${dark ? "text-cream" : "text-vinyl"}`}
-    >
-      <p className="relative text-[13px] font-bold">{kicker}</p>
-      <h2 className={`headline relative mt-2 line-clamp-3 leading-none ${small ? "text-[22px]" : "text-[30px]"}`}>{title}</h2>
-      <div className="relative mt-3">{children}</div>
-      <span className="relative mt-4 inline-block text-[13px] font-bold transition-transform duration-300 group-hover:translate-x-1">Open →</span>
-    </Link>
   );
 }

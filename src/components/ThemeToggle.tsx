@@ -2,7 +2,7 @@
 
 /**
  * Day / night switch. The choice is saved in localStorage ("tm-theme"); with no saved choice the
- * site follows the system setting (see THEME_SCRIPT in app/layout.tsx, which runs before paint).
+ * site is dark (see THEME_SCRIPT in app/layout.tsx, which runs before paint).
  * Icons and labels swap with `dark:` classes, so nothing depends on React state and there's no
  * hydration flicker.
  */
@@ -17,7 +17,7 @@ export function ThemeToggle({ withLabel = false, className = "" }: { withLabel?:
     }
     const apply = () => {
       root.classList.toggle("dark", next === "dark");
-      document.querySelector('meta[name="theme-color"]:not([media])')?.setAttribute("content", next === "dark" ? "#12110e" : "#faf4e6");
+      document.querySelector('meta[name="theme-color"]:not([media])')?.setAttribute("content", next === "dark" ? "#0a0a0b" : "#ffffff");
     };
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
@@ -36,16 +36,16 @@ export function ThemeToggle({ withLabel = false, className = "" }: { withLabel?:
     <button
       type="button"
       onClick={toggle}
-      className={`group inline-flex items-center gap-2 text-[13px] font-semibold text-ink-muted hover:text-ink ${className}`}
+      className={`group inline-flex items-center gap-2 text-[15px] font-semibold ${className}`}
     >
-      <span className="relative grid h-8 w-8 place-items-center rounded-full border border-ink bg-paper-light text-ink transition-transform duration-300 ease-out group-hover:-rotate-12 group-active:scale-90">
+      <span className="relative grid h-9 w-9 place-items-center rounded-full text-ink group-hover:bg-ink/10 transition-transform duration-300 ease-out group-hover:-rotate-12 group-active:scale-90">
         {/* Sun (shown in dark mode: "go to day") */}
-        <svg viewBox="0 0 24 24" className="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className="hidden h-[18px] w-[18px] dark:block" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
         </svg>
         {/* Moon (shown in light mode: "go to night") */}
-        <svg viewBox="0 0 24 24" className="h-4 w-4 dark:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] dark:hidden" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
         </svg>
       </span>

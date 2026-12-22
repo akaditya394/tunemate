@@ -9,11 +9,10 @@ export default async function TastePage() {
   if (!p) {
     return (
       <EmptyState
-        title="No liner notes yet"
-        body="Add a playlist or two and we'll write up your top artists, genres, eras and vibe."
+        title="No songs yet"
+        body="Add a playlist or two and we'll work out your top artists, genres, eras and vibe."
         href="/playlists"
         cta="Add a playlist"
-        scribble="notes: TBD"
       />
     );
   }

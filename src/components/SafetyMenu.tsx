@@ -58,7 +58,7 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="grid h-9 w-9 place-items-center rounded-full border border-transparent text-ink-soft transition hover:border-ink"
+        className="grid h-9 w-9 place-items-center border border-transparent text-ink-soft transition hover:border-ink"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
           <circle cx="5" cy="12" r="2" />
@@ -68,10 +68,10 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
       </button>
       {open && (
         <div role="menu" className="sheet glass-float absolute right-0 z-30 mt-1 w-48 overflow-hidden py-1 animate-fade-in">
-          <button role="menuitem" className="block w-full px-4 py-2 text-left text-[13px] hover:bg-riso-yellow dark:hover:bg-white/10" onClick={() => { setOpen(false); setDialog("report"); }}>
+          <button role="menuitem" className="block w-full px-4 py-2 text-left text-[15px] hover:bg-ink/10" onClick={() => { setOpen(false); setDialog("report"); }}>
             Report
           </button>
-          <button role="menuitem" className="block w-full px-4 py-2 text-left text-[13px] text-riso-red hover:bg-riso-red hover:text-cream" onClick={() => { setOpen(false); setDialog("block"); }}>
+          <button role="menuitem" className="block w-full px-4 py-2 text-left text-[15px] text-riso-redDark hover:bg-ink/10" onClick={() => { setOpen(false); setDialog("block"); }}>
             Block {otherName}
           </button>
         </div>
@@ -79,7 +79,7 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
 
       {/* Rendered at the top of the page: inside the frosted header, its blur trapped the dialog under the chat. */}
       {dialog && createPortal(
-        <div className="fixed inset-0 z-50 grid place-items-end bg-vinyl/60 p-4 backdrop-blur-[2px] dark:bg-black/70 animate-fade-in sm:place-items-center" onClick={close}>
+        <div className="fixed inset-0 z-50 grid place-items-end bg-vinyl/60 p-4 animate-fade-in sm:place-items-center" onClick={close}>
           <div role="dialog" aria-modal="true" className="sheet glass-float w-full max-w-sm p-5 animate-fade-up" onClick={(e) => e.stopPropagation()}>
             {done ? (
               <>
@@ -89,7 +89,7 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
             ) : dialog === "block" ? (
               <>
                 <h2 className="headline text-3xl">Block {otherName}?</h2>
-                <p className="mt-2 text-sm text-ink-soft">
+                <p className="mt-2 text-[15px] text-ink-soft">
                   You won&apos;t see each other in matches, they can&apos;t message you, and any chat is closed. They aren&apos;t notified.
                 </p>
                 {error && <p className="note-err mt-3">{error}</p>}
@@ -114,10 +114,10 @@ export function SafetyMenu({ otherId, otherName, connectionId }: { otherId: stri
             ) : (
               <>
                 <h2 className="headline text-3xl">Report {otherName}</h2>
-                <p className="mt-2 text-sm text-ink-soft">Reports are private. Our team reviews every one.</p>
+                <p className="mt-2 text-[15px] text-ink-soft">Reports are private. Our team reviews every one.</p>
                 <div className="mt-4 space-y-1">
                   {REASONS.map((r) => (
-                    <label key={r.value} className="flex cursor-pointer items-center gap-3 rounded-2xl px-2 py-1.5 text-sm hover:bg-riso-yellow/60">
+                    <label key={r.value} className="flex cursor-pointer items-center gap-3 px-2 py-1.5 text-[15px] hover:bg-riso-yellow/60">
                       <input type="radio" name="reason" value={r.value} checked={reason === r.value} onChange={() => setReason(r.value)} className="accent-[#e5432d]" />
                       {r.label}
                     </label>

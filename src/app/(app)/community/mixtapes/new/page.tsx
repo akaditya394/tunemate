@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/supabase/server";
 import { getSendable } from "@/server/services/mixtapes";
-import { PageHeader } from "@/components/PageHeader";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { MixtapeBuilder } from "./MixtapeBuilder";
 
@@ -12,23 +12,18 @@ export default async function NewMixtapePage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-8 animate-fade-up">
-      <PageHeader
-        kicker="Mixtape exchange · New tape"
-        title={
-          <>
-            Press <span className="text-riso-red">record</span>
-          </>
-        }
-        standfirst="Pick 5 to 10 songs from your playlists, put them in order and write the liner note."
+      <DiscoverHeader page="mixtapes"
+        lines={["Make a","mixtape"]}
+        standfirst="Pick 5 to 10 songs from your playlists, put them in order and write a note."
       >
-        <Link href="/community/mixtapes" className="mt-1 inline-block py-2 text-[13px] text-ink-muted hover:text-riso-red">
-          ← Back to mixtapes
+        <Link href="/community/mixtapes" className="link py-2">
+          Back to mixtapes
         </Link>
-      </PageHeader>
+      </DiscoverHeader>
       {recipients.length ? (
         <MixtapeBuilder recipients={recipients} preselect={recipients.some((r) => r.id === to) ? to! : null} />
       ) : (
-        <EmptyState title="Nobody to send to yet" body="Mixtapes go to your matches and connections. Once you have some, you can make them a tape." href="/matches" cta="Find your people" />
+        <EmptyState title="Nobody to send to yet" body="Mixtapes go to your matches and connections. Once you have some, you can make them one." href="/matches" cta="Find your people" />
       )}
     </div>
   );

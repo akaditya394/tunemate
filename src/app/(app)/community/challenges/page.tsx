@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { getChallenges } from "@/server/services/feeds";
 import type { ChallengeSummary } from "@tunemate/core/api/community";
 import { deleteChallenge } from "@/app/actions/community";
-import { PageHeader } from "@/components/PageHeader";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CommunityTabs } from "../CommunityTabs";
@@ -23,58 +23,43 @@ export default async function ChallengesPage() {
   const completed = past.filter((c) => entered.has(c.id)).length + active.filter((c) => entered.has(c.id)).length;
 
   return (
-    <div className="space-y-8 animate-fade-up">
-      <PageHeader
-        kicker="Community · The 5-song challenge"
-        title={
-          <>
-            Five songs. <span className="text-riso-red">No more.</span>
-          </>
-        }
+    <div className="space-y-12">
+      <DiscoverHeader page="challenges"
+        lines={["Five songs,","no more"]}
         standfirst="A new prompt every week. Answer it with exactly five songs from your playlists, then see how everyone else did."
-        scribble="choose wisely"
       />
       <CommunityTabs />
 
-      <div className="grid grid-cols-3 gap-3">
-        {[
-          { n: active.length, l: "Open now" },
-          { n: completed, l: "You've entered" },
-          { n: data.entriesAllTime, l: "Entries, all time" },
-        ].map((s) => (
-          <div key={s.l} className="sheet p-3 text-center">
-            <p className="headline text-[25px] leading-none">{s.n}</p>
-            <p className="mt-1 text-[13px] text-ink-muted">{s.l}</p>
-          </div>
-        ))}
-      </div>
+      <p className="max-w-[60ch] text-[17px] text-ink-soft">
+        You&apos;ve entered {completed === 1 ? "one" : completed}. Members have sent in {data.entriesAllTime} {data.entriesAllTime === 1 ? "entry" : "entries"} so far.
+      </p>
 
       <section>
-        <h2 className="label">Open now</h2>
+        <h2 className="display mb-4 text-[26px] sm:text-[32px]">Open now</h2>
         {active.length ? (
-          <ul className="grid gap-5 md:grid-cols-2">
+          <ul className="grid gap-6">
             {active.map((c, i) => (
               <li key={c.id} className="animate-fade-up" style={{ animationDelay: `${i * 60}ms` }}>
                 <Link
                   href={`/community/challenges/${c.id}`}
-                  className={`group relative block overflow-hidden rounded-card p-5 transition-[transform,box-shadow] duration-150 ease-out hover:-translate-y-0.5 ${i % 2 ? "bg-riso-blue text-cream" : "bg-riso-yellow text-vinyl"}`}
+                  className="sheet group block p-5 transition-colors duration-200 hover:bg-paper-dark sm:p-7"
                 >
-                  <div className="relative flex items-start justify-between gap-3">
-                    <span className="text-[13px] font-bold">{left(c.ends_at)}</span>
-                    {entered.has(c.id) && <span className=" rounded-full border border-current px-2 text-[13px] font-bold">You&apos;re in ✓</span>}
+                  <div className="flex items-start justify-between gap-3 text-[16px] text-ink-muted">
+                    <span>{left(c.ends_at)}</span>
+                    {entered.has(c.id) && <span className="rounded-full bg-accent px-2.5 py-0.5 text-[15px] font-bold text-accent-on">You&apos;re in</span>}
                   </div>
-                  <h3 className="headline relative mt-3 text-[24px] leading-none">{c.title}</h3>
-                  {c.description && <p className="relative mt-2 text-[16px] leading-snug opacity-90">{c.description}</p>}
-                  <div className="relative mt-5 flex items-center justify-between">
-                    <div className="flex gap-1" aria-hidden>
-                      {[0, 1, 2, 3, 4].map((n) => (
-                        <span key={n} className="grid h-7 w-7 place-items-center rounded-full border border-current text-[13px] font-bold transition-transform duration-300 group-hover:-translate-y-0.5" style={{ transitionDelay: `${n * 40}ms` }}>
-                          {n + 1}
+                  <h3 className="display mt-2 break-words text-[30px] sm:text-[42px]">{c.title}</h3>
+                  {c.description && <p className="mt-2 max-w-[52ch] text-[17px] leading-snug text-ink-soft">{c.description}</p>}
+                  <div className="mt-6 flex items-end justify-between gap-6">
+                    <span className="grid max-w-[420px] flex-1 grid-cols-5 gap-2" aria-hidden>
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <span key={n} className="grid aspect-square place-items-center rounded-art bg-ink/10 text-[18px] font-bold text-ink-muted transition-transform duration-300 group-hover:-translate-y-1" style={{ transitionDelay: `${n * 40}ms` }}>
+                          {n}
                         </span>
                       ))}
-                    </div>
-                    <span className="text-[13px] font-semibold">
-                      {count(c)} {count(c) === 1 ? "entry" : "entries"} →
+                    </span>
+                    <span className="shrink-0 text-[17px] font-semibold">
+                      {count(c)} {count(c) === 1 ? "entry" : "entries"}
                     </span>
                   </div>
                 </Link>
@@ -82,17 +67,17 @@ export default async function ChallengesPage() {
             ))}
           </ul>
         ) : (
-          <EmptyState title="Between rounds" body="No challenge is open right now. The next one starts soon." scribble="intermission" />
+          <EmptyState title="Between rounds" body="No challenge is open right now. The next one starts soon." />
         )}
       </section>
 
       {upcoming.length > 0 && (
         <section>
-          <h2 className="label">Coming up</h2>
+          <h2 className="display mb-4 text-[26px] sm:text-[32px]">Coming up</h2>
           <ul className="flex flex-wrap gap-2">
             {upcoming.slice(0, 50).map((c) => (
               <li key={c.id} className="chip gap-2 py-1">
-                <span className="font-semibold">{c.title ?? "Next prompt is a surprise"}</span> · opens {fmt(c.starts_at)}
+                <span className="font-semibold">{c.title ?? "Next prompt is a surprise"}</span> <span className="font-normal text-ink-muted">opens {fmt(c.starts_at)}</span>
                 {admin && <ConfirmAction label="×" confirm="Delete?" action={deleteChallenge.bind(null, c.id)} />}
               </li>
             ))}
@@ -102,15 +87,15 @@ export default async function ChallengesPage() {
 
       {past.length > 0 && (
         <section>
-          <h2 className="label">Past challenges</h2>
-          <ul className="sheet divide-y divide-ink">
+          <h2 className="display mb-4 text-[26px] sm:text-[32px]">Past challenges</h2>
+          <ul className="divide-y divide-ink">
             {past.map((c) => (
               <li key={c.id}>
-                <Link href={`/community/challenges/${c.id}`} className="flex items-center gap-3 px-4 py-3 transition-colors duration-200 hover:bg-ink/[0.05]">
+                <Link href={`/community/challenges/${c.id}`} className="flex items-center gap-3 py-3 transition-colors duration-200 hover:bg-ink/[0.05]">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-semibold">{c.title}</span>
-                    <span className="text-[13px] text-ink-muted">
-                      {fmt(c.starts_at)} – {fmt(c.ends_at)} · {count(c)} {count(c) === 1 ? "entry" : "entries"}
+                    <span className="block truncate text-[18px] font-bold">{c.title}</span>
+                    <span className="text-[15px] text-ink-muted">
+                      {fmt(c.starts_at)} – {fmt(c.ends_at)}, {count(c)} {count(c) === 1 ? "entry" : "entries"}
                     </span>
                   </span>
                   {entered.has(c.id) && <span className="chip shrink-0">entered</span>}
@@ -123,7 +108,7 @@ export default async function ChallengesPage() {
 
       {admin && (
         <section className="sheet p-5">
-          <h2 className="headline text-2xl">New challenge</h2>
+          <h2 className="headline text-[21px]">New challenge</h2>
           <p className="mb-4 text-[15px] text-ink-muted">Only admins see this. It appears for everyone when its start date arrives.</p>
           <CreateChallengeForm />
         </section>

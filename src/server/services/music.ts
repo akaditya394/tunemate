@@ -98,7 +98,7 @@ export async function importFromAccount(ctx: Ctx, platformRaw: string, ids: stri
   const have = new Set((existing ?? []).map((r) => r.external_id));
   const newOnes = unique.filter((id) => !have.has(id)).length;
   if ((existing?.length ?? 0) + newOnes > MAX_PLAYLISTS) {
-    return { ok: false, error: `Your crate holds up to ${MAX_PLAYLISTS} playlists. Remove a few first.` };
+    return { ok: false, error: `You can have up to ${MAX_PLAYLISTS} playlists. Remove a few first.` };
   }
 
   const outcomes: ImportOutcome[] = [];

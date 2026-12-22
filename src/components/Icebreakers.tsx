@@ -6,12 +6,6 @@ import { getIcebreakers, sendIcebreaker } from "@/app/actions/icebreakers";
 import type { Icebreaker } from "@tunemate/core/icebreakers";
 import type { ChatMessage } from "@tunemate/core/api/people";
 
-const TAG_STYLE: Record<Icebreaker["kind"], string> = {
-  shared: "bg-riso-yellow text-vinyl",
-  different: "bg-riso-blue text-cream",
-  open: "bg-paper text-ink",
-};
-
 /**
  * Conversation starters for one match. `variant="card"` loads when opened (on a match card);
  * `variant="chat"` sits above the chat composer and sends straight into the conversation.
@@ -68,7 +62,7 @@ export function Icebreakers({
   }
 
   const body = (
-    <div className="space-y-2.5 pt-3">
+    <div className="space-y-2.5 pt-1">
       {error && <p className="note-err">{error}</p>}
       {!questions && loading && (
         <div className="space-y-2" role="status" aria-label="Loading icebreakers">
@@ -78,44 +72,54 @@ export function Icebreakers({
         </div>
       )}
       {questions && (
-        <ul className={`space-y-2 transition-opacity duration-300 ${variant === "chat" ? "scroll-thin max-h-[34vh] overflow-y-auto pr-1" : ""} ${loading ? "opacity-50" : "opacity-100"}`}>
-          {questions.map((q) => (
-            <li key={q.key} className="animate-fade-in rounded-2xl border border-ink bg-paper p-3">
-              <span className={`inline-block rounded-full border border-ink px-2 py-px text-[13px] font-bold ${TAG_STYLE[q.kind]}`}>
-                {q.tag}
-              </span>
-              <p className="mt-1.5 text-[16px] leading-snug">{q.text}</p>
-              {connectionId && (
-                <button type="button" onClick={() => send(q)} disabled={sending} className="btn-ghost btn-sm mt-2">
-                  {sentKey === q.key ? "Sent ✓" : variant === "chat" ? "Send this" : "Send in chat →"}
-                </button>
-              )}
-            </li>
-          ))}
+        <ul className={`transition-opacity duration-300 ${variant === "chat" ? "scroll-thin max-h-[34vh] overflow-y-auto pr-1" : ""} ${loading ? "opacity-50" : "opacity-100"}`}>
+          {questions.map((q) => {
+            const line = (
+              <>
+                <span className="text-[17px] font-semibold leading-snug">{q.text}</span>
+                <span className="mt-1 flex justify-between gap-3 text-[15px] text-ink-muted">
+                  {q.tag}
+                  {connectionId && <span className="font-bold text-ink">{sentKey === q.key ? "Sent" : "Send this"}</span>}
+                </span>
+              </>
+            );
+            // Connected: each opener sends straight away. Not yet: it's just there to read.
+            return (
+              <li key={q.key} className="animate-fade-in">
+                {connectionId ? (
+                  <button type="button" onClick={() => send(q)} disabled={sending} className="row w-[calc(100%+16px)] !flex-col !items-stretch !gap-0 py-3 text-left">
+                    {line}
+                  </button>
+                ) : (
+                  <div className="flex flex-col py-3">{line}</div>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {questions && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <button type="button" onClick={() => load(true)} disabled={loading} className="text-[13px] font-semibold text-ink-muted underline decoration-riso-red decoration-2 underline-offset-4 hover:text-ink">
-            {loading ? "Shuffling…" : "↻ New questions"}
+          <button type="button" onClick={() => load(true)} disabled={loading} className="text-[15px] font-semibold underline decoration-accent decoration-2 underline-offset-4 hover:text-ink">
+            {loading ? "Shuffling…" : "Give me others"}
           </button>
-          {!connectionId && <span className="text-[13px] text-ink-muted">Connect with {otherName} to send these in a chat.</span>}
+          {!connectionId && <span className="text-[15px] text-ink-muted">Connect with {otherName} to send these in a chat.</span>}
         </div>
       )}
     </div>
   );
 
   return (
-    <section className={variant === "chat" ? "border-t border-ink/40 py-2" : "mt-4"}>
+    <section className={`border-t border-ink ${variant === "chat" ? "py-1" : "pt-2"}`}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex min-h-[32px] w-full items-center justify-between gap-2 text-left"
+        className="flex min-h-[44px] w-full items-center justify-between gap-2 text-left"
       >
-        <span className="label mb-0">Icebreakers {variant === "card" ? `for ${otherName}` : ""}</span>
-        <span className={`text-[13px] text-ink-muted transition-transform duration-300 ease-out ${open ? "rotate-180" : ""}`} aria-hidden>
-          ▾
+        <span className="text-[18px] font-bold">{variant === "card" ? `What to say to ${otherName}` : "Stuck? Send one of these"}</span>
+        <span className={`text-[18px] font-bold transition-transform duration-300 ease-out ${open ? "rotate-45" : ""}`} aria-hidden>
+          +
         </span>
       </button>
       {open && <div className="animate-fade-in">{body}</div>}

@@ -4,7 +4,7 @@ import { getTakes } from "@/server/services/feeds";
 import { authorOf, type Take } from "@tunemate/core/api/community";
 import { timeAgo } from "@tunemate/core/format";
 import { deleteHotTake } from "@/app/actions/community";
-import { PageHeader } from "@/components/PageHeader";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { Byline } from "@/components/community/SongCard";
 import { TakeVote } from "@/components/community/TakeCard";
@@ -23,15 +23,9 @@ export default async function HotTakesPage({ searchParams }: { searchParams: Pro
 
   return (
     <div className="space-y-8 animate-fade-up">
-      <PageHeader
-        kicker="Community · Musical hot takes"
-        title={
-          <>
-            Fight me <span className="text-riso-red">(nicely)</span>
-          </>
-        }
+      <DiscoverHeader page="takes"
+        lines={["Fight me","(nicely)"]}
         standfirst="Unpopular opinions, spicy rankings and the hills you'll die on. Agree, disagree, argue it out."
-        scribble="🌶 spicy"
       />
       <CommunityTabs />
       <TakeComposer />
@@ -43,7 +37,7 @@ export default async function HotTakesPage({ searchParams }: { searchParams: Pro
             href={s === "latest" ? "/community/takes" : "/community/takes?sort=popular"}
             role="tab"
             aria-selected={sort === s}
-            className={`rounded-full border border-ink px-3 py-1 text-[13px] font-semibold transition-colors duration-200 ${sort === s ? "bg-ink text-paper-light" : "hover:bg-riso-yellow/50"}`}
+            className={`chip ${sort === s ? "chip-on" : ""}`}
           >
             {s === "latest" ? "Latest" : "Most popular"}
           </Link>
@@ -51,14 +45,14 @@ export default async function HotTakesPage({ searchParams }: { searchParams: Pro
       </div>
 
       {shown.length === 0 ? (
-        <EmptyState title="No takes yet" body="Somebody has to say it first. Post the opinion you keep having to defend." scribble="crickets…" />
+        <EmptyState title="No takes yet" body="Somebody has to say it first. Post the opinion you keep having to defend." />
       ) : (
-        <ul className="space-y-5">
+        <ul className="columns-1 gap-5 md:columns-2 [&>li]:mb-5 [&>li]:break-inside-avoid">
           {shown.map((t, i) => {
             const a = authorOf(authors, t.user_id);
             return (
               <li key={t.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
-                <article className="sheet p-5">
+                <article className="sheet px-4 pb-5 pt-4 sm:px-6">
                   <div className="flex items-center justify-between gap-2">
                     <Byline author={a} when={timeAgo(t.created_at)} />
                     {t.user_id === user.id ? (
@@ -68,15 +62,12 @@ export default async function HotTakesPage({ searchParams }: { searchParams: Pro
                     )}
                   </div>
                   {t.hidden && <p className="note-err mt-3">Hidden by a moderator. Only you can see it.</p>}
-                  <Link href={`/community/takes/${t.id}`} className="group mt-3 block">
-                    <p className="relative pl-7 text-[23px] font-medium leading-snug transition-colors duration-200 group-hover:text-riso-red sm:text-[26px]">
-                      <span className="absolute left-0 top-0 text-[40px] leading-none text-riso-red" aria-hidden>
-                        “
-                      </span>
+                  <Link href={`/community/takes/${t.id}`} className="group mt-4 block">
+                    <p className={`headline break-words ${t.body.length > 110 ? "text-[21px] sm:text-[23px]" : "text-[24px] sm:text-[28px]"}`}>
                       {t.body}
                     </p>
                   </Link>
-                  <div className="mt-4">
+                  <div className="mt-6">
                     <TakeVote takeId={t.id} agree={t.agree_count} disagree={t.disagree_count} mine={t.id in myVotes ? myVotes[t.id] : null} commentCount={t.comment_count} />
                   </div>
                 </article>

@@ -1,35 +1,34 @@
 import Link from "next/link";
+import { MOSS } from "@tunemate/core/tokens/stage";
+import { glowVars } from "@/lib/inks";
+import { Folds } from "../Folds";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { getCorpseGame } from "@/server/services/corpse-reads";
 import { authorOf, type CorpseGame } from "@tunemate/core/api/community";
-import { CORPSE_LENGTH, CORPSE_MODES, OPEN_MAX_PER_PERSON, connectionLabel, formatLeft } from "@tunemate/core/corpse/shared";
+import { CORPSE_LENGTH, OPEN_MAX_PER_PERSON, connectionLabel, formatLeft } from "@tunemate/core/corpse/shared";
 import { cancelCorpse } from "@/app/actions/corpse";
 import { isUuid } from "@tunemate/core/validate";
 import { ago } from "@tunemate/core/format";
-import { PageHeader } from "@/components/PageHeader";
-import { CoverArt, Avatar } from "@/components/Art";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
+import { Avatar } from "@/components/Art";
+import { Light } from "@/components/Light";
+import { Frame } from "@/components/Frame";
 import { Byline, PlayLink, SongRow } from "@/components/community/SongCard";
 import { ConfirmAction } from "@/components/community/ConfirmAction";
 import { CommunityTabs } from "../../CommunityTabs";
 import { ClaimTurnButton, ShareCorpseButton, TurnForm } from "./CorpseClient";
-import { ArtMosaic } from "@/components/ArtMosaic";
 
 export const metadata = { title: "Exquisite Corpse" };
 
 function Progress({ taken, status }: { taken: number; status: CorpseGame["status"] }) {
   return (
-    <div className="flex items-center gap-1.5" aria-label={`${taken} of ${CORPSE_LENGTH} songs added`}>
-      {Array.from({ length: CORPSE_LENGTH }, (_, i) => (
-        <span
-          key={i}
-          className={`h-3 flex-1 rounded-art border border-ink transition-colors duration-500 ${
-            i < taken ? (status === "complete" ? "bg-riso-green" : "bg-riso-red") : i === taken && status === "active" ? "animate-pulse bg-riso-yellow" : "bg-paper-light"
-          }`}
-        />
-      ))}
-      <span className="ml-2 shrink-0 text-[13px] font-bold">
-        {taken}/{CORPSE_LENGTH}
+    <div className="flex items-center gap-5">
+      <span className="min-w-0 flex-1">
+        <Folds taken={taken} total={CORPSE_LENGTH} next={status === "active"} />
+      </span>
+      <span className="shrink-0 text-[17px] font-bold tabular-nums">
+        {taken} of {CORPSE_LENGTH}
       </span>
     </div>
   );
@@ -44,24 +43,21 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
   if (!detail) notFound();
   const { game, seats, turns, isPlayer, myTurn, prev, possible, canClaim, lastWasMe, contributors } = detail;
   const who = (uid: string | null) => authorOf(detail.authors, uid ?? "gone");
-  const mode = CORPSE_MODES.find((m) => m.id === game.mode)!;
   const mine = turns.filter((t) => t.user_id === user.id);
 
   const header = (
-    <PageHeader
-      kicker={`Exquisite corpse · ${mode.label}`}
-      title={game.theme ? <>&ldquo;{game.theme}&rdquo;</> : <>A blind chain</>}
+    <DiscoverHeader page="corpse"
+      lines={[game.theme ?? "A blind chain"]}
       standfirst={
         game.status === "complete"
           ? `Revealed: ${CORPSE_LENGTH} songs from ${contributors} ${contributors === 1 ? "person" : "people"}, each picked after seeing just one.`
           : "Each player sees only the song before theirs. The whole chain is revealed at the end."
       }
-      scribble={game.status === "complete" ? "unfolded!" : "no peeking"}
     >
-      <Link href="/community/corpse" className="mt-3 inline-block text-[13px] text-ink-muted hover:text-riso-red">
-        ← All games
+      <Link href="/community/corpse" className="link py-2">
+        All games
       </Link>
-    </PageHeader>
+    </DiscoverHeader>
   );
 
   // ---------------------------------------------------------------- The reveal
@@ -72,76 +68,55 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
         {header}
         <CommunityTabs />
         <Progress taken={game.turns_taken} status={game.status} />
-        {/* The reveal: the finished sleeve, then the chain unfolding as a timeline */}
-        <section className="relative grid items-center gap-8 overflow-hidden rounded-card border border-ink p-5 sm:p-8 md:grid-cols-[auto_1fr]">
-          <div className="relative mx-auto w-56 sm:w-64">
-            <ArtMosaic items={list.map((t) => ({ url: t.art_url, seed: t.title + t.artist }))} className="rounded-art shadow-art" />
-            <span className="absolute -right-4 -top-4 animate-zoom-in rounded-full border-2 border-riso-green bg-paper px-3 py-1.5 text-lg text-riso-green shadow-lift">
-              Unfolded
-            </span>
+        <section className="grid items-end gap-x-10 gap-y-6 md:grid-cols-12">
+          <div className="min-w-0 md:col-span-6">
+            <h2 className="display text-[28px] sm:text-[36px]">
+              The whole chain
+            </h2>
+            <p className="mt-3 max-w-[40ch] text-[17px] leading-snug text-ink-soft">Nobody saw more than the song before theirs. This is what you made together.</p>
           </div>
-          <div className="relative min-w-0">
-            <p className="kicker">The full chain</p>
-            <p className="headline mt-2 text-[28px] leading-none sm:text-[39px]">
-              {list.length} songs,
-              <br />
-              {contributors} {contributors === 1 ? "mind" : "minds"}
-            </p>
-            <p className="mt-3 max-w-md text-lg text-ink-soft">Nobody saw more than the song before theirs. This is what you made together.</p>
-            <ul className="mt-5 flex flex-wrap gap-3" aria-label="Contributors">
-              {[...new Set(list.map((t) => t.user_id))].map((uid, i) => {
-                const a = who(uid);
-                const n = list.filter((t) => t.user_id === uid).length;
-                return (
-                  <li key={uid ?? i} className="flex animate-fade-up items-center gap-2 rounded-full border border-ink py-1 pl-1 pr-3 dark:bg-white/[0.04]" style={{ animationDelay: `${300 + i * 60}ms` }}>
-                    <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className="h-7 w-7 text-[13px]" />
-                    <span className="text-[13px] font-semibold">{a.display_name}</span>
-                    <span className="text-[13px] text-ink-muted">×{n}</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+          <ul className="flex flex-wrap gap-x-6 gap-y-3 md:col-span-6 md:justify-end" aria-label="Contributors">
+            {[...new Set(list.map((t) => t.user_id))].map((uid, i) => {
+              const a = who(uid);
+              const n = list.filter((t) => t.user_id === uid).length;
+              return (
+                <li key={uid ?? i} className="flex items-center gap-2.5 text-[17px]">
+                  <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className="h-9 w-9 text-[16px]" />
+                  <span className="font-bold">{a.display_name}</span>
+                  <span className="text-ink-muted">
+                    {n} song{n === 1 ? "" : "s"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </section>
 
-        <ol className="relative ml-4 border-l border-ink pl-8 sm:ml-6 sm:pl-10" aria-label="The chain, in order">
-          {list.map((t, i) => {
-            const a = who(t.user_id);
-            return (
-              <li key={t.position} className="relative animate-reveal pb-8 last:pb-0" style={{ animationDelay: `${150 + i * 90}ms` }}>
-                {/* Node: the contributor, pinned to the line */}
-                <span className="absolute -left-[calc(2rem+15px)] top-0 sm:-left-[calc(2.5rem+15px)]">
-                  <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className="h-[30px] w-[30px] text-[13px] ring-4 ring-paper" />
-                </span>
-                {i > 0 && (
-                  <p className="mb-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[15px] leading-snug text-ink-soft">
-                    <span className="shrink-0 rounded-full border border-ink bg-riso-yellow px-2 py-0.5 text-[13px] font-bold text-vinyl">
-                      linked by {connectionLabel(t.connection).toLowerCase()}
-                    </span>
-                    &ldquo;{t.explanation}&rdquo;
-                  </p>
-                )}
-                <div className="sheet glass-raised flex items-center gap-4 p-3 sm:p-4">
-                  <span className="hidden w-7 shrink-0 text-center text-2xl text-ink-muted sm:block">{String(i + 1).padStart(2, "0")}</span>
-                  <CoverArt url={t.art_url} seed={t.title + t.artist} className="h-16 w-16 shrink-0 rounded-art shadow-lift sm:h-20 sm:w-20" />
-                  <div className="min-w-0 flex-1">
-                    <p className="headline line-clamp-2 text-[22px] leading-[1.02] sm:text-[18px]">{t.title}</p>
-                    <p className="truncate text-ink-soft">by {t.artist}</p>
-                    <div className="mt-1.5">
-                      <Byline author={a} />
-                    </div>
-                  </div>
-                  <PlayLink song={t} />
+        {/* The chain: covers threaded together, with the link between two songs written where they join. */}
+        <ol aria-label="The chain, in order" data-queue className="max-w-[860px]">
+          {list.map((t, i) => (
+            <li key={t.position} className="animate-fade-up" style={{ animationDelay: `${150 + i * 90}ms` }}>
+              {i > 0 && (
+                <p className="relative py-4 pl-[136px] text-[16px] leading-snug text-ink-soft before:absolute before:bottom-0 before:left-[55px] before:top-0 before:w-[3px] before:bg-accent sm:pl-[208px] sm:before:left-[87px]">
+                  <span className="font-bold text-ink">{connectionLabel(t.connection)}.</span> {t.explanation}
+                </p>
+              )}
+              <div className="group flex items-center gap-6 sm:gap-8">
+                <Frame url={t.art_url} seed={t.title + t.artist} label={t.title} play={{ title: t.title, artist: t.artist, url: t.url }} className="w-28 shrink-0 sm:w-44" />
+                <div className="min-w-0 flex-1">
+                  <h3 className="display line-clamp-3 break-words text-[24px] sm:text-[34px]">{t.title}</h3>
+                  <p className="mt-1 truncate text-[17px] text-ink-soft">{t.artist}</p>
+                  <Byline author={who(t.user_id)} className="mt-3" />
                 </div>
-              </li>
-            );
-          })}
+              </div>
+            </li>
+          ))}
         </ol>
         <div className="flex flex-wrap items-center gap-3">
           <ShareCorpseButton gameId={game.id} theme={game.theme} />
           {game.mode !== "open" && isPlayer && (
             <Link href="/community/corpse/new" className="btn-ghost btn-sm">
-              Start another →
+              Start another
             </Link>
           )}
         </div>
@@ -159,12 +134,12 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
       <div className="space-y-3">
         <Progress taken={game.turns_taken} status={game.status} />
         {game.status === "active" && (
-          <p className="text-[13px] text-ink-muted">
+          <p className="text-[15px] text-ink-muted">
             {myTurn ? (
-              <span className="text-riso-red">Your turn · {formatLeft(game.turn_deadline)}</span>
+              <span className="text-accent">Your turn, {formatLeft(game.turn_deadline)}</span>
             ) : current ? (
               <>
-                Waiting on {current.display_name} · {formatLeft(game.turn_deadline)}
+                Waiting on {current.display_name}, {formatLeft(game.turn_deadline)}
               </>
             ) : (
               <>Next turn is open to anyone</>
@@ -180,7 +155,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
           <p className="note-info">This chain stalled: too many turns ran out of time in a row. It stopped at {game.turns_taken} songs. Your picks stay below.</p>
         )}
         {game.status === "active" && game.last_missed_by && game.missed_in_row > 0 && (
-          <p className="text-sm text-ink-muted">
+          <p className="text-[15px] text-ink-muted">
             {game.last_missed_by === user.id ? "Your last turn ran out of time, so it moved on." : `${who(game.last_missed_by).display_name} ran out of time, so the turn moved on.`}
           </p>
         )}
@@ -188,23 +163,24 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
 
       {myTurn && prev && possible && (
         <section className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="sheet relative overflow-hidden p-5">
-            <p className="kicker">The song before yours · #{prev.position + 1}</p>
-            <div className="mt-4 flex gap-4">
-              <CoverArt url={prev.art_url} seed={prev.title + prev.artist} className="h-28 w-28 shrink-0 rounded-art border border-ink" />
+          <div className="stock self-start overflow-hidden p-5" style={glowVars(MOSS)}>
+            <Light left={prev.art_url} />
+            <p className="text-[17px] font-semibold">The song before yours</p>
+            <div className="mt-3 space-y-4">
+              <Frame url={prev.art_url} seed={prev.title + prev.artist} label={prev.title} className="w-full" />
               <div className="min-w-0">
-                <p className="headline line-clamp-2 text-2xl leading-[1.05]">{prev.title}</p>
+                <p className="display line-clamp-3 text-[26px]">{prev.title}</p>
                 <p className="mt-1 truncate text-ink-soft">by {prev.artist}</p>
-                <p className="mt-2 text-[13px] text-ink-muted">
-                  {[prev.genres.slice(0, 2).join(", "), prev.release_year].filter(Boolean).join(" · ") || "No genre or year on file"}
+                <p className="mt-2 text-[15px] text-ink-muted">
+                  {[prev.genres.slice(0, 2).join(", "), prev.release_year].filter(Boolean).join(", ") || "No genre or year on file"}
                 </p>
                 <div className="mt-3">
                   <PlayLink song={prev} />
                 </div>
               </div>
             </div>
-            <p className="mt-5 border-t border-rule pt-3 text-sm text-ink-muted">
-              That&apos;s all you get to see. Everything before it stays folded until the reveal.
+            <p className="mt-5 border-t border-ink pt-3 text-[15px] text-ink-muted">
+              That&apos;s all you get to see. Everything before it stays hidden until the reveal.
             </p>
           </div>
           <TurnForm
@@ -220,7 +196,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
       {canClaim && (
         <section className="sheet flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="headline text-2xl">Take the next turn?</p>
+            <p className="headline text-[21px]">Take the next turn?</p>
             <p className="text-ink-soft">
               You&apos;ll see one song and have {game.turn_hours < 24 ? `${game.turn_hours} hours` : `${game.turn_hours / 24} day${game.turn_hours === 24 ? "" : "s"}`} to add yours. Up to {OPEN_MAX_PER_PERSON} songs each.
             </p>
@@ -234,36 +210,36 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
 
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="sheet p-5">
-          <p className="label">{game.mode === "open" ? "Players so far" : "Turn order"}</p>
+          <p className="headline text-[21px]">{game.mode === "open" ? "Players so far" : "Turn order"}</p>
           <ol className="mt-2 space-y-2">
             {seats.map((p) => {
               const a = who(p.user_id);
               const now = p.user_id === game.current_user_id && game.status === "active";
               return (
-                <li key={p.user_id} className={`flex items-center gap-3 rounded-2xl px-2 py-1.5 ${now ? "bg-riso-yellow/40" : ""}`}>
-                  <span className="w-5 text-[13px] font-bold text-riso-red">{p.seat + 1}</span>
-                  <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className="h-8 w-8 text-[13px]" />
+                <li key={p.user_id} className={`flex items-center gap-3 rounded-control px-2 py-1.5 ${now ? "bg-ink/10" : ""}`}>
+                  <span className="w-5 text-[15px] tabular-nums text-ink-muted">{p.seat + 1}</span>
+                  <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className="h-8 w-8 text-[15px]" />
                   <span className="min-w-0 flex-1 truncate font-semibold">
                     {a.display_name}
                     {p.user_id === user.id ? " (you)" : ""}
                   </span>
-                  {now && <span className="text-[13px] font-bold text-riso-red">Now</span>}
-                  {p.user_id === game.creator_id && <span className="text-[13px] text-ink-muted">Started it</span>}
+                  {now && <span className="text-[15px] font-bold text-accent">Now</span>}
+                  {p.user_id === game.creator_id && <span className="text-[15px] text-ink-muted">Started it</span>}
                 </li>
               );
             })}
           </ol>
-          <p className="mt-4 text-[13px] text-ink-faint">Started {ago(game.created_at)}</p>
+          <p className="mt-4 text-[15px] text-ink-muted">Started {ago(game.created_at)}</p>
         </section>
 
         <section className="sheet p-5">
-          <p className="label">Your songs in this chain · kept secret</p>
+          <p className="headline text-[21px]">Your songs, kept secret for now</p>
           {mine.length ? (
             <ol className="mt-2 space-y-3">
               {mine.map((t) => (
                 <li key={t.position}>
                   <SongRow song={t} index={t.position} size="sm">
-                    {t.connection && <p className="mt-0.5 truncate text-[13px] text-ink-muted">{connectionLabel(t.connection)}: {t.explanation}</p>}
+                    {t.connection && <p className="mt-0.5 truncate text-[15px] text-ink-muted">{connectionLabel(t.connection)}: {t.explanation}</p>}
                   </SongRow>
                 </li>
               ))}
@@ -275,7 +251,7 @@ export default async function CorpseGamePage({ params }: { params: Promise<{ id:
       </div>
 
       {game.creator_id === user.id && game.status === "active" && (
-        <div className="text-right">
+        <div>
           <ConfirmAction label="Cancel this game" confirm="Cancel for everyone? It won't be revealed." action={cancelCorpse.bind(null, game.id)} />
         </div>
       )}

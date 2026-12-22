@@ -52,7 +52,7 @@ export function CommentForm({
           placeholder={placeholder}
           aria-label={placeholder}
           autoFocus={autoFocus}
-          className="input py-1.5 text-sm"
+          className="input py-1.5 text-[15px]"
         />
         <button type="submit" disabled={pending || !body.trim()} className="btn-ink btn-sm shrink-0">
           {pending ? "…" : parentId ? "Reply" : "Post"}

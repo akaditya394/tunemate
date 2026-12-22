@@ -34,11 +34,10 @@ export default async function WeeklyPage({ searchParams }: { searchParams: Promi
         </>
       ) : (
         <EmptyState
-          title="The presses are warming up"
+          title="Next Monday"
           body={`No issue yet: there wasn't enough going on last week to print. The next one comes out ${longDate(weekly.nextIssueOn, "long")}, made from what people post this week.`}
           href="/community/today"
           cta="Post a Song of the Day"
-          scribble="issue 00"
         />
       )}
     </WeeklyShell>

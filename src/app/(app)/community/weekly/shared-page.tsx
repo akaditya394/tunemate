@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { BackIssue, WeeklyIssueView } from "@tunemate/core/api/community";
 import { formatWeek } from "@tunemate/core/weekly/shared";
-import { PageHeader } from "@/components/PageHeader";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { CommunityTabs } from "../CommunityTabs";
 import { IssueView } from "./IssueView";
 
@@ -13,22 +13,16 @@ export function viewProps(v: WeeklyIssueView) {
 export function WeeklyShell({ children, admin }: { children: React.ReactNode; admin?: boolean }) {
   return (
     <div className="space-y-8 animate-fade-up">
-      <PageHeader
-        kicker="Community · TuneMate Weekly"
-        title={
-          <>
-            Hot off the <span className="text-riso-red">press</span>
-          </>
-        }
-        standfirst="A new issue every Monday: last week's best songs, fights, finds and tapes, from what members really did."
-        scribble="read all about it"
+      <DiscoverHeader page="weekly"
+        lines={["TuneMate","Weekly"]}
+        standfirst="A new issue every Monday: last week's best songs, fights, finds and mixtapes, from what members really did."
       >
         {admin && (
-          <Link href="/community/weekly?preview=1" className="mt-3 inline-block text-[13px] text-ink-muted hover:text-riso-red">
-            Admin: proof of this week so far →
+          <Link href="/community/weekly?preview=1" className="mt-3 inline-block text-[15px] text-ink-muted hover:text-accent">
+            Admin: proof of this week so far
           </Link>
         )}
-      </PageHeader>
+      </DiscoverHeader>
       <CommunityTabs />
       {children}
     </div>
@@ -39,17 +33,17 @@ export function BackIssues({ issues, current }: { issues: BackIssue[]; current: 
   if (issues.length < 2) return null;
   return (
     <section className="space-y-3">
-      <h2 className="kicker">Back issues</h2>
+      <h2 className="display text-[26px] sm:text-[32px]">Back issues</h2>
       <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {issues.map((i) => (
           <li key={i.issue_no}>
             <Link
               href={`/community/weekly/${i.issue_no}`}
               aria-current={i.issue_no === current ? "page" : undefined}
-              className={`flex items-baseline justify-between gap-3 rounded-2xl border border-ink px-3 py-2 transition-colors duration-200 ${i.issue_no === current ? "bg-ink text-paper-light" : "bg-paper-light hover:bg-riso-yellow/40"}`}
+              className={`flex items-baseline justify-between gap-3 border-t border-ink py-2.5 ${i.issue_no === current ? "text-accent" : "hover:text-accent"}`}
             >
-              <span className="headline text-xl">No. {String(i.issue_no).padStart(2, "0")}</span>
-              <span className="text-[13px] opacity-80">{formatWeek(i.week_start, i.week_end)}</span>
+              <span className="headline text-[28px]">Issue {i.issue_no}</span>
+              <span className="text-[15px] opacity-80">{formatWeek(i.week_start, i.week_end)}</span>
             </Link>
           </li>
         ))}

@@ -43,17 +43,17 @@ export function TurnForm({
   return (
     <form onSubmit={submit} className="sheet space-y-5 p-5">
       <div>
-        <p className="label">1 · Your song</p>
+        <p className="label">Your song</p>
         <TrackPicker value={song} onChange={setSong} max={1} label="Pick from your playlists" />
       </div>
       <fieldset>
-        <legend className="label">2 · How it connects to &ldquo;{prevTitle}&rdquo;</legend>
+        <legend className="label">How it connects to &ldquo;{prevTitle}&rdquo;</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {CONNECTIONS.map((c) => (
             <label
               key={c.id}
-              className={`flex cursor-pointer items-center gap-2 rounded-2xl border border-ink px-3 py-2 text-[13px] font-semibold transition duration-200 ${
-                !possible[c.id] ? "cursor-not-allowed opacity-40" : connection === c.id ? "bg-riso-blue text-cream" : "bg-paper hover:-translate-y-px"
+              className={`flex cursor-pointer items-center gap-2 rounded-control px-3 py-2.5 text-[15px] font-semibold transition duration-200 ${
+                !possible[c.id] ? "cursor-not-allowed opacity-40" : connection === c.id ? "bg-ink text-paper" : "bg-ink/10 hover:bg-ink/20"
               }`}
               title={possible[c.id] ? undefined : "We don't have this information for the previous song"}
             >
@@ -62,14 +62,14 @@ export function TurnForm({
             </label>
           ))}
         </div>
-        <p className="mt-1.5 text-[13px] text-ink-muted">We check it against the music data, so the link has to be real.</p>
+        <p className="mt-1.5 text-[15px] text-ink-muted">We check it against the music data, so the link has to be real.</p>
       </fieldset>
       <div>
         <label className="label" htmlFor="why">
-          3 · Say why, in a line
+          Say why, in a line
         </label>
         <input id="why" value={why} onChange={(e) => setWhy(e.target.value)} maxLength={EXPLANATION_MAX} placeholder="e.g. Same 80s synth shimmer, slower heart" className="input text-xl" />
-        <p className="mt-1 text-right text-[13px] text-ink-muted">
+        <p className="mt-1 text-right text-[15px] text-ink-muted">
           {why.length}/{EXPLANATION_MAX}
         </p>
       </div>
@@ -78,8 +78,8 @@ export function TurnForm({
           {error}
         </p>
       )}
-      <button type="submit" disabled={pending} className="btn-primary w-full justify-center py-3 text-sm">
-        {pending ? "Folding it in…" : last ? "Add the last song and reveal →" : `Add song #${position + 1} and pass it on →`}
+      <button type="submit" disabled={pending} className="btn-primary w-full justify-center min-h-[56px] text-[18px]">
+        {pending ? "Adding it…" : last ? "Add the last song and reveal" : `Add song ${position + 1} and pass it on`}
       </button>
     </form>
   );
@@ -102,7 +102,7 @@ export function ClaimTurnButton({ gameId }: { gameId: string }) {
         }
         className="btn-primary"
       >
-        {pending ? "Taking it…" : "Take the turn →"}
+        {pending ? "Taking it…" : "Take the turn"}
       </button>
       {error && (
         <p role="alert" className="note-err">
@@ -116,7 +116,7 @@ export function ClaimTurnButton({ gameId }: { gameId: string }) {
 /** Shares the reveal as an image (phone share sheet), or downloads it; also copies the link. */
 export function ShareCorpseButton({ gameId, theme }: { gameId: string; theme: string | null }) {
   const [state, setState] = useState<"idle" | "busy" | "saved" | "copied" | "error">("idle");
-  const text = theme ? `Our exquisite corpse playlist: “${theme}” 🎧` : "Our exquisite corpse playlist 🎧";
+  const text = theme ? `Our exquisite corpse playlist: “${theme}”` : "Our exquisite corpse playlist";
 
   async function share() {
     setState("busy");
@@ -158,13 +158,13 @@ export function ShareCorpseButton({ gameId, theme }: { gameId: string; theme: st
 
   return (
     <>
-      <button type="button" onClick={share} disabled={state === "busy"} className="btn-ink btn-sm">
-        {state === "busy" ? "Printing the card…" : state === "saved" ? "Saved!" : "Share the card"}
+      <button type="button" onClick={share} disabled={state === "busy"} className="btn-primary btn-sm">
+        {state === "busy" ? "Making the card…" : state === "saved" ? "Saved!" : "Share the card"}
       </button>
       <button type="button" onClick={copy} className="btn-ghost btn-sm">
         {state === "copied" ? "Link copied" : "Copy link"}
       </button>
-      {state === "error" && <span className="text-[13px] text-riso-red">Couldn&apos;t do that. Try again.</span>}
+      {state === "error" && <span className="text-[15px] text-accent">Couldn&apos;t do that. Try again.</span>}
     </>
   );
 }

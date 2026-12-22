@@ -15,15 +15,15 @@ export const BRIEF_MIN_TRACKS = 10;
 
 /** Opening line per personality. Deliberately different from the personality's one-line reason, shown beside it. */
 const OPENERS: Record<string, string[]> = {
-  "nostalgic-soul": ["You listen like someone with a record shelf, not a feed.", "Your crate keeps one foot firmly in the past."],
-  "underground-explorer": ["You find music before it finds anyone else.", "Your crate reads like a list of tips from a friend who works at a record shop."],
-  "genre-hopper": ["You refuse to be filed under one shelf.", "Your crate changes its mind every few songs, and it's better for it."],
-  "indie-romantic": ["Guitars, big feelings and the occasional slow dance.", "Your crate is mostly indie, and mostly about the heart."],
-  "melancholic-listener": ["You like your songs slow, a little sad and very beautiful.", "Your crate is made for long walks and rainy windows."],
-  experimentalist: ["You go looking for the strange stuff on purpose.", "Your crate has little patience for the obvious."],
+  "nostalgic-soul": ["You listen like someone with a long memory, not a feed.", "Your library keeps one foot firmly in the past."],
+  "underground-explorer": ["You find music before it finds anyone else.", "Your library reads like a list of tips from the friend who always knows first."],
+  "genre-hopper": ["You refuse to be filed under one name.", "Your library changes its mind every few songs, and it's better for it."],
+  "indie-romantic": ["Guitars, big feelings and the occasional slow dance.", "Your library is mostly indie, and mostly about the heart."],
+  "melancholic-listener": ["You like your songs slow, a little sad and very beautiful.", "Your library is made for long walks and rainy windows."],
+  experimentalist: ["You go looking for the strange stuff on purpose.", "Your library has little patience for the obvious."],
   "devoted-fan": ["Some people have favourites. You have a whole shelf.", "When you love an artist, you go all in."],
-  "crate-digger": ["You dig: one song here, one song there, always something new.", "Your crate is wide rather than deep."],
-  loyalist: ["You know your sound and you stay with it.", "Your crate knows exactly what it likes."],
+  "crate-digger": ["You dig: one song here, one song there, always something new.", "Your library is wide rather than deep."],
+  loyalist: ["You know your sound and you stay with it.", "Your library knows exactly what it likes."],
 };
 
 export function writeBrief(p: TasteProfile | null | undefined): string | null {

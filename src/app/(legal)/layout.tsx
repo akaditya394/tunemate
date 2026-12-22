@@ -7,25 +7,25 @@ import { LEGAL_LINKS, LEGAL_UPDATED } from "@/lib/legal";
 /** The fine print: readable column, the same masthead as the landing page, and links between the three pages. */
 export default function LegalLayout({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative mx-auto max-w-2xl px-5 pb-16 pt-8">
+    <main className="relative mx-auto max-w-3xl px-4 pb-16 pt-5 md:px-8">
       <header className="mb-10 flex items-center justify-between">
         <Link href="/" aria-label="TuneMate home">
-          <Logo className="text-xl" />
+          <Logo className="text-[1.75em]" />
         </Link>
         <ThemeToggle />
       </header>
-      <nav aria-label="Policies" className="mb-6 flex flex-wrap gap-2 text-[13px]">
+      <nav aria-label="Policies" className="mb-6 flex flex-wrap gap-2 text-[15px]">
         {LEGAL_LINKS.map((l) => (
           <Link key={l.href} href={l.href} className="btn-ghost btn-sm">
             {l.label}
           </Link>
         ))}
       </nav>
-      <article className="legal sheet p-6 sm:p-8">
+      <article className="legal">
         {children}
-        <p className="mt-10 text-[13px] text-ink-muted">Last updated {LEGAL_UPDATED}</p>
+        <p className="mt-10 text-[15px] text-ink-muted">Last updated {LEGAL_UPDATED}</p>
       </article>
-      <Credits className="mt-10 text-center [&>p]:justify-center" />
+      <Credits className="mt-12 border-t border-ink pt-5" />
     </main>
   );
 }

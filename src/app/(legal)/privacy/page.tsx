@@ -93,7 +93,7 @@ export default function PrivacyPage() {
       <h2>YouTube and Google data</h2>
       <p>
         When you connect YouTube, TuneMate reads your playlists through the YouTube API Services, read-only. We use that data only to show your
-        playlists and work out your taste, and we never share it for advertising. You can disconnect from your crate, which deletes the playlists you picked from that account, or remove TuneMate&apos;s
+        playlists and work out your taste, and we never share it for advertising. You can disconnect it from your Playlists page, which deletes the playlists you picked from that account, or remove TuneMate&apos;s
         access at any time from your{" "}
         <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer">
           Google security settings
@@ -103,6 +103,11 @@ export default function PrivacyPage() {
           YouTube Terms of Service
         </a>
         . We refresh playlist details from YouTube at least every 30 days, and clear the ones YouTube no longer lets us read.
+      </p>
+      <p>
+        When you press play, the song runs in YouTube&apos;s own player on our page. The player only loads at that moment, and from then on YouTube
+        receives what it would if you watched the video there, such as your IP address, and may set its own cookies. Album covers are also
+        loaded from YouTube&apos;s image servers.
       </p>
 
       <h2>How long we keep it</h2>

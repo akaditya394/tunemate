@@ -512,14 +512,14 @@ export function hubTiles(hub: CommunityHub, weekday: (iso: string) => string = (
     tile(
       "weekly",
       "TuneMate Weekly",
-      hub.weekly ? `Issue No. ${String(hub.weekly.issue_no).padStart(2, "0")} is out` : "The first issue is coming",
-      hub.weekly ? "Last week's best songs, fights, finds and tapes, in one printed sheet." : "Every Monday, a zine made from what members did the week before.",
+      hub.weekly ? `Issue ${hub.weekly.issue_no} is out` : "The first issue is coming",
+      hub.weekly ? "Last week's best songs, fights, finds and mixtapes, on one page." : "Every Monday, a zine made from what members did the week before.",
     ),
     tile(
       "mixtapes",
       "Mixtape exchange",
-      "Make someone a tape",
-      tapes ? `${tapes} tape${tapes === 1 ? "" : "s"} in your mailbox${unseen ? `, ${unseen} unplayed` : ""}.` : "Five to ten songs, a title and a note, for one of your matches.",
+      "Make someone a mixtape",
+      tapes ? `${tapes} mixtape${tapes === 1 ? "" : "s"} in your mailbox${unseen ? `, ${unseen} unopened` : ""}.` : "Five to ten songs, a title and a note, for one of your matches.",
       unseen > 0 ? `${unseen} new` : null,
     ),
     tile(
@@ -528,8 +528,8 @@ export function hubTiles(hub: CommunityHub, weekday: (iso: string) => string = (
       hub.songOfDay.sharedToday ? "Today's songs" : "Your slot is open",
       songs ? `${songs}${songs === 6 ? "+" : ""} shared today` : "Nobody has shared a song yet today. Go first.",
     ),
-    tile("challenge", "5-song challenge", ch ? ch.title : "Between rounds", ch ? `${ch.entries} entries so far · closes ${weekday(ch.ends_at)}` : "See past challenges and everyone's five."),
-    tile("takes", "Hot takes", take ? `“${take.body}”` : "Say the unpopular thing", take ? `${take.votes} votes · ${hub.takeCount} takes in total` : "Agree, disagree, argue it out.", null, Boolean(take)),
+    tile("challenge", "5-song challenge", ch ? ch.title : "Between rounds", ch ? `${ch.entries} entries so far. Closes ${weekday(ch.ends_at)}` : "See past challenges and everyone's five."),
+    tile("takes", "Hot takes", take ? `“${take.body}”` : "Say the unpopular thing", take ? `${take.votes} votes on this one, ${hub.takeCount} takes in all` : "Agree, disagree, argue it out.", null, Boolean(take)),
     tile(
       "bins",
       "Dusty bins",
@@ -539,7 +539,7 @@ export function hubTiles(hub: CommunityHub, weekday: (iso: string) => string = (
     tile(
       "corpse",
       "Exquisite corpse",
-      turns ? "It's your turn" : "Pass the tape",
+      turns ? "It's your turn" : "Make one blind",
       turns ? `${turns} chain${turns === 1 ? " is" : "s are"} waiting on your song.` : "A 10-song playlist made blind, one song each, revealed at the end.",
       turns > 0 ? "your move" : null,
     ),

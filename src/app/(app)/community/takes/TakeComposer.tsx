@@ -38,9 +38,9 @@ export function TakeComposer() {
           router.refresh();
         });
       }}
-      className="relative overflow-hidden rounded-card bg-riso-red p-4 text-vinyl"
+      className="sheet px-4 py-5 sm:px-6"
     >
-      <label htmlFor="take" className="relative text-[13px] font-bold">
+      <label htmlFor="take" className="display block text-[24px] sm:text-[28px]">
         Say the quiet part loud
       </label>
       <textarea
@@ -50,15 +50,15 @@ export function TakeComposer() {
         maxLength={280}
         rows={2}
         placeholder={`e.g. ${PROMPTS[hint]}`}
-        className="relative mt-2 w-full resize-none rounded-2xl bg-cream px-4 py-2.5 text-[19px] text-vinyl placeholder:text-vinyl/60 focus:outline-none focus:ring-2 focus:ring-riso-yellow"
+        className="input mt-4 resize-none text-[18px]"
       />
-      <div className="relative mt-2 flex items-center justify-between gap-3">
-        <span className="text-[13px]">{body.length}/280 · music opinions only, be kind to people</span>
-        <button type="submit" disabled={pending || body.trim().length < 8} className="btn btn-sm shrink-0 whitespace-nowrap bg-vinyl text-cream hover:bg-vinyl/85">
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <span className="text-[15px] text-ink-muted">{body.length} of 280. Music opinions only, be kind to people</span>
+        <button type="submit" disabled={pending || body.trim().length < 8} className="btn-primary shrink-0 whitespace-nowrap">
           {pending ? "Posting…" : "Post take"}
         </button>
       </div>
-      {error && <p className="relative mt-2 rounded-2xl bg-cream px-2 py-1 text-sm text-riso-redDark">{error}</p>}
+      {error && <p className="note-err mt-3">{error}</p>}
     </form>
   );
 }

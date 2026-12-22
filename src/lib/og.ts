@@ -1,15 +1,12 @@
 /** Shared helpers for generated share images (next/og). */
 
-/** The night palette (packages/core/src/tokens), as hex for Satori. */
+/** The site's dark look (packages/core/src/tokens/stage), as hex for Satori. */
 export const OG = {
-  night: "#12110e",
-  light: "#fff8e7",
-  dim: "#b5ac97",
-  ink: "#1b1915",
-  coral: "#f25c46",
-  yellow: "#f5d547",
-  mint: "#5cc48a",
-  pink: "#f4a0be",
+  night: "#0a0a0b",
+  light: "#ffffff",
+  dim: "#aaaaaf",
+  track: "#2c2c30",
+  coral: "#ff765e",
 };
 
 /** Loads just the glyphs needed from Google Fonts (free, no key). Returns null if offline. */
@@ -27,12 +24,24 @@ async function googleFont(family: string, weight: number, text: string): Promise
   }
 }
 
-/** Familjen Grotesk, medium and bold, cut down to the letters in `text`. Empty when offline: Satori's own font steps in. */
+/** Schibsted Grotesk, medium and heavy, cut down to the letters in `text`. Empty when offline: Satori's own font steps in. */
 export async function brandFonts(text: string) {
   const letters = [...new Set(text)].sort().join("");
-  const files = await Promise.all(([500, 700] as const).map(async (weight) => ({ weight, data: await googleFont("Familjen Grotesk", weight, letters) })));
-  const fonts = files.flatMap(({ weight, data }) => (data ? [{ name: "Familjen", data, weight, style: "normal" as const }] : []));
+  const files = await Promise.all(([500, 800] as const).map(async (weight) => ({ weight, data: await googleFont("Schibsted Grotesk", weight, letters) })));
+  const fonts = files.flatMap(({ weight, data }) => (data ? [{ name: "Schibsted", data, weight, style: "normal" as const }] : []));
   return fonts.length ? fonts : undefined;
 }
 
 export const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+/** Album art as data Satori can draw, or null when it can't be fetched. Only YouTube's image host is asked. */
+export async function ogCover(url: string | null | undefined): Promise<string | null> {
+  if (!url?.startsWith("https://i.ytimg.com/")) return null;
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(4000), next: { revalidate: 86400 } });
+    if (!res.ok) return null;
+    return `data:${res.headers.get("content-type") ?? "image/jpeg"};base64,${Buffer.from(await res.arrayBuffer()).toString("base64")}`;
+  } catch {
+    return null;
+  }
+}

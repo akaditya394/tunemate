@@ -21,20 +21,20 @@ export function AddSongsForm() {
   }, [state]);
 
   return (
-    <div className="sheet overflow-hidden">
-      <div className="flex items-center justify-between gap-3 border-b border-ink px-5 py-2.5">
-        <h2 className="headline text-2xl">Type your songs</h2>
-        <span className="text-[13px]">Up to {MAX_SONGS_PER_LIST}</span>
+    <div className="sheet">
+      <div className="flex items-baseline justify-between gap-3 px-5 pt-4">
+        <h2 className="headline text-[21px]">Type your songs</h2>
+        <span className="text-[15px]">Up to {MAX_SONGS_PER_LIST}</span>
       </div>
       <form action={action} className="space-y-3 p-5">
         <div>
-          <label htmlFor="song-list-title" className="text-[13px] font-semibold">
+          <label htmlFor="song-list-title" className="text-[15px] font-semibold">
             List name
           </label>
           <input id="song-list-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} placeholder="My favourites" className="input mt-1" />
         </div>
         <div>
-          <label htmlFor="songs" className="text-[13px] font-semibold">
+          <label htmlFor="songs" className="text-[15px] font-semibold">
             Songs, one per line
           </label>
           <textarea id="songs" name="songs" value={songs} onChange={(e) => setSongs(e.target.value)} rows={5} required placeholder={"Song - Artist\nKun Faya Kun - A. R. Rahman\nYellow - Coldplay"} className="input mt-1" />
@@ -49,7 +49,7 @@ export function AddSongsForm() {
             <p className="note-ok">
               {describeSongList(state)}{" "}
               <Link href={`/playlists/${state.playlistId}`} className="font-semibold underline-offset-2 hover:underline">
-                View list →
+                View list
               </Link>
             </p>
           )}

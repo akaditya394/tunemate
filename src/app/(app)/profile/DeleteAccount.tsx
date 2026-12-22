@@ -28,7 +28,7 @@ export function DeleteAccount() {
       <h2 id="delete-account" className="headline text-2xl">
         Delete account
       </h2>
-      <p className="mt-2 text-sm text-ink-soft">
+      <p className="mt-2 text-[15px] text-ink-soft">
         This removes your profile, playlists, taste profile, matches, chats, mixtapes and posts for good. People you talked with lose your
         conversations too. It can&apos;t be undone.
       </p>

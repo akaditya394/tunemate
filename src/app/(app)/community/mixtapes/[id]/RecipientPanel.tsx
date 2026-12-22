@@ -17,8 +17,8 @@ export function RecipientPanel({ mixtapeId, creatorName, saved, response }: { mi
     <section className="sheet space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="headline text-2xl">Keep it?</h2>
-          <p className="text-[15px] text-ink-muted">Saved tapes show on your profile shelf.</p>
+          <h2 className="headline text-2xl">Want to keep it?</h2>
+          <p className="text-[15px] text-ink-muted">Mixtapes you keep show on your profile.</p>
         </div>
         <button
           type="button"
@@ -37,7 +37,7 @@ export function RecipientPanel({ mixtapeId, creatorName, saved, response }: { mi
           }
           className={isSaved ? "btn-ink" : "btn-ghost"}
         >
-          {isSaved ? "✓ On your shelf" : "Save to profile"}
+          {isSaved ? "Kept" : "Keep it"}
         </button>
       </div>
 
@@ -71,8 +71,8 @@ export function RecipientPanel({ mixtapeId, creatorName, saved, response }: { mi
           </form>
         ) : (
           <div className="space-y-2">
-            <p className="rounded-[10px] rounded-tr-[2px] border border-ink bg-ink px-3 py-2 text-[16px] text-paper-light">“{draft}”</p>
-            <button type="button" onClick={() => setEditing(true)} className="text-[13px] text-ink-muted hover:text-ink">
+            <p className="border-l-2 border-ink pl-3 text-[19px]">“{draft}”</p>
+            <button type="button" onClick={() => setEditing(true)} className="text-[15px] text-ink-muted hover:text-ink">
               Edit reply
             </button>
           </div>

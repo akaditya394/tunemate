@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Familjen_Grotesk } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
+import { PlayerDock } from "@/components/PlayerDock";
 import "./globals.css";
 import { siteUrl } from "@/lib/site";
 
-const sans = Familjen_Grotesk({ weight: ["400", "500", "600", "700"], subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const sans = Schibsted_Grotesk({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 
 const DESCRIPTION = "Share your playlists, see your taste profile and meet people who listen like you.";
 
@@ -17,19 +18,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf4e6" },
-    { media: "(prefers-color-scheme: dark)", color: "#12110e" },
-  ],
+  themeColor: "#0a0a0b",
   width: "device-width",
   initialScale: 1,
 };
 
 /**
- * Runs before first paint: applies the saved theme, or the system one when nothing is saved,
- * and keeps following the system until the person picks a theme themselves.
+ * Runs before first paint: dark, so the covers do the lighting, unless the person has picked
+ * the light theme.
  */
-const THEME_SCRIPT = `(function(){try{var m=window.matchMedia('(prefers-color-scheme: dark)');var s=localStorage.getItem('tm-theme');var set=function(d){document.documentElement.classList.toggle('dark',d)};set(s?s==='dark':m.matches);m.addEventListener('change',function(e){if(!localStorage.getItem('tm-theme'))set(e.matches)})}catch(e){}})()`;
+const THEME_SCRIPT = `(function(){try{var s=localStorage.getItem('tm-theme');var set=function(d){document.documentElement.classList.toggle('dark',d)};set(s!=='light');}catch(e){}})()`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -38,7 +36,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="min-h-dvh font-sans">{children}</body>
+      <body className="min-h-dvh font-sans">
+        {children}
+        <PlayerDock />
+      </body>
     </html>
   );
 }

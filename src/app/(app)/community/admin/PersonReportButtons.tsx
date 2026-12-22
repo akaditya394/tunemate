@@ -22,7 +22,7 @@ export function PersonReportButtons({ reportId }: { reportId: string }) {
       <button type="button" disabled={pending} onClick={() => run("dismiss")} className="btn-ghost btn-sm">
         Dismiss
       </button>
-      {error && <span className="text-sm text-riso-redDark">{error}</span>}
+      {error && <span className="text-[15px] text-riso-redDark">{error}</span>}
     </div>
   );
 }

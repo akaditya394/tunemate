@@ -84,12 +84,12 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
 
   return (
     <>
-      <div className="scroll-thin flex-1 overflow-y-auto px-0.5 py-4" aria-live="polite">
+      <div className="scroll-thin flex-1 overflow-y-auto overflow-x-hidden px-0.5 py-4 pr-2" aria-live="polite">
         {messages.length === 0 && (
-          <div className="mx-auto mt-10 max-w-xs text-center">
-            <p className="headline text-3xl">You&apos;re connected!</p>
-            <p className="mt-2 text-[17px] text-ink-soft">
-              Say hi to {otherName}, or open with a song. Paste a YouTube or Spotify link and it becomes a playable card.
+          <div className="mt-6">
+            <p className="display text-[34px] sm:text-[48px]">You both said yes</p>
+            <p className="mt-4 max-w-[44ch] text-[20px] leading-snug text-ink-soft">
+              Say hi to {otherName}, or open with a song. Paste a YouTube or Spotify link and it plays right here.
             </p>
           </div>
         )}
@@ -97,35 +97,26 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
           const mine = m.sender_id === me;
           const prev = messages[i - 1];
           const showTime = !prev || new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() > 15 * 60 * 1000;
-          // Consecutive messages from one person within a few minutes read as one turn: tight spacing, one tail.
-          const next = messages[i + 1];
+          // Consecutive messages from one person within a few minutes read as one turn: tight spacing, one name.
           const joinsPrev = !showTime && prev?.sender_id === m.sender_id && new Date(m.created_at).getTime() - new Date(prev.created_at).getTime() < 3 * 60 * 1000;
-          const joinsNext = next?.sender_id === m.sender_id && new Date(next.created_at).getTime() - new Date(m.created_at).getTime() < 3 * 60 * 1000;
           return (
-            <div key={m.id} className={showTime ? "" : joinsPrev ? "mt-1" : "mt-4"}>
+            <div key={m.id} className={showTime ? "" : joinsPrev ? "mt-1.5" : "mt-4"}>
               {showTime && (
-                <div className="my-5 text-center text-[13px] text-ink-muted first:mt-2">
+                <div className="my-7 text-center text-[14px] text-ink-muted first:mt-2">
                   <LocalTime iso={m.created_at} options={{ month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }} />
                 </div>
               )}
-              <div className={`flex animate-fade-up ${mine ? "justify-end" : "justify-start"}`} style={{ animationDuration: "0.35s" }} aria-busy={m.id.startsWith(PENDING) || undefined}>
-                <div className={`flex max-w-[85%] flex-col transition-opacity duration-200 sm:max-w-[72%] ${mine ? "items-end" : "items-start"} ${m.id.startsWith(PENDING) ? "opacity-60" : ""}`}>
-                  {/* A message that is only a song link shows just the song card. */}
+              <div className={`flex animate-fade-up ${mine ? "justify-end" : ""}`} aria-busy={m.id.startsWith(PENDING) || undefined}>
+                <div className={`flex max-w-[88%] flex-col transition-opacity duration-200 sm:max-w-[70%] ${mine ? "items-end" : "items-start"} ${m.id.startsWith(PENDING) ? "opacity-60" : ""}`}>
+                  {!joinsPrev && !mine && <span className="mb-0.5 text-[15px] font-bold">{otherName}</span>}
+                  {/* A message that is only a song link shows just the song. */}
                   {!(m.preview && m.body.trim() === m.preview.url) && (
-                    <div
-                      className={`rounded-[20px] px-4 py-2 text-[15px] leading-relaxed ${
-                        mine
-                          ? `bg-riso-red text-vinyl ${joinsNext ? "" : "rounded-br-[6px]"}`
-                          : `bg-ink/10 text-ink ${joinsNext ? "" : "rounded-bl-[6px]"}`
-                      }`}
-                    >
-                      <p className="whitespace-pre-wrap break-words">
-                        <Linkified text={m.body} />
-                      </p>
-                    </div>
+                    <p className={`whitespace-pre-wrap break-words text-[17px] leading-snug ${mine ? "rounded-[18px] bg-ink/10 px-4 py-2.5 text-left" : "py-0.5"}`}>
+                      <Linkified text={m.body} />
+                    </p>
                   )}
                   {m.preview && <LinkPreviewCard preview={m.preview} mine={mine} />}
-                  {m.id.startsWith(PENDING) && <span className="mt-1 text-[13px] text-ink-muted">Sending…</span>}
+                  {m.id.startsWith(PENDING) && <span className="mt-1 text-[15px] text-ink-muted">Sending…</span>}
                 </div>
               </div>
             </div>
@@ -137,7 +128,7 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
       <Icebreakers otherId={otherId} otherName={otherName} variant="chat" defaultOpen={messages.length === 0} onSent={add} />
       <form onSubmit={submit} className="pt-3">
         {error && <p className="note-err mb-2">{error}</p>}
-        <div className="flex items-end gap-2 rounded-[24px] border border-ink bg-paper-light p-1.5 pl-2 transition-colors duration-200 focus-within:border-ink-muted">
+        <div className="flex items-end gap-2 rounded-[28px] border border-ink bg-ink/[0.06] p-1.5 focus-within:border-[rgb(var(--ink))]">
           <textarea
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
@@ -149,14 +140,12 @@ export function ChatRoom({ connectionId, me, otherId, otherName, initial }: { co
             }}
             rows={1}
             maxLength={2000}
-            placeholder="Message, or paste a song link…"
+            placeholder="Message or song link"
             aria-label="Message"
-            className="max-h-32 min-h-[2.5rem] flex-1 resize-none bg-transparent px-2 py-2 text-[15px] text-ink outline-none placeholder:text-ink-faint"
+            className="max-h-32 min-h-[42px] flex-1 resize-none bg-transparent px-4 py-[10px] text-[16px] text-ink outline-none placeholder:text-ink-muted"
           />
-          <button type="submit" disabled={!draft.trim()} className="btn-primary h-11 w-11 shrink-0 p-0" aria-label="Send" data-tip="Send">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden>
-              <path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" />
-            </svg>
+          <button type="submit" disabled={!draft.trim()} className="btn-primary shrink-0">
+            Send
           </button>
         </div>
       </form>

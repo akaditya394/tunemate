@@ -25,7 +25,7 @@ export function ShareIssueButton({ issueNo }: { issueNo: number }) {
       <button type="button" onClick={share} className="btn-ink btn-sm">
         {state === "copied" ? "Link copied" : "Share this issue"}
       </button>
-      {state === "error" && <span className="text-[13px] text-riso-red">Couldn&apos;t share. Try again.</span>}
+      {state === "error" && <span className="text-[15px] text-accent">Couldn&apos;t share. Try again.</span>}
     </span>
   );
 }

@@ -53,7 +53,7 @@ export function ReactionBar({
               onClick={() => choose(r.emoji)}
               title={r.label}
               aria-label={r.label}
-              className="grid h-7 w-7 place-items-center rounded-full text-[14px] opacity-40 grayscale transition duration-200 hover:scale-110 hover:opacity-100 hover:grayscale-0"
+              className="grid h-9 w-9 place-items-center text-[15px] opacity-40 grayscale transition duration-200 hover:scale-110 hover:opacity-100 hover:grayscale-0"
             >
               {r.emoji}
             </button>
@@ -67,16 +67,16 @@ export function ReactionBar({
             title={r.label}
             aria-label={`${r.label}${n ? `, ${n}` : ""}`}
             aria-pressed={active}
-            className={`flex h-7 items-center gap-1 rounded-full border px-2 text-[13px] font-semibold transition duration-200 ease-out hover:-translate-y-px active:scale-95 ${
-              active ? "border-ink bg-riso-yellow text-vinyl" : "border-ink/30 hover:border-ink"
+            className={`flex h-9 items-center gap-1 border px-2 text-[15px] font-semibold transition duration-200 ease-out hover:-translate-y-px active:scale-95 ${
+              active ? "border-[rgb(var(--ink))] bg-ink text-paper" : "border-[rgb(var(--ink)/0.35)] hover:border-[rgb(var(--ink))]"
             }`}
           >
-            <span key={String(active)} className={`inline-block text-[13px] ${active ? "animate-pop" : ""}`}>{r.emoji}</span>
+            <span key={String(active)} className={`inline-block text-[15px] ${active ? "animate-pop" : ""}`}>{r.emoji}</span>
             {n > 0 && <span>{n}</span>}
           </button>
         );
       })}
-      {error && <span className="ml-1 text-[13px] text-riso-redDark">{error}</span>}
+      {error && <span className="ml-1 text-[15px] text-riso-redDark">{error}</span>}
     </div>
   );
 }

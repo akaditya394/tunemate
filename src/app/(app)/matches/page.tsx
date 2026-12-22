@@ -6,7 +6,7 @@ import { deskCopy, MATCH_SORTS, parseMatchSort, type DeskKind } from "@tunemate/
 import { EmptyState } from "@/components/EmptyState";
 import { Discoveries } from "./Discoveries";
 import { Desk, type DeskItem } from "./Desk";
-import { Tuner } from "./Tuner";
+import { Lineup } from "./Lineup";
 
 const DESK_HREF: Record<DeskKind, string> = {
   requests: "/connections",
@@ -23,69 +23,64 @@ export default async function MatchesPage({ searchParams }: { searchParams: Prom
   const desk: DeskItem[] = people.desk.map((d) => ({ href: DESK_HREF[d.kind], ...deskCopy(d) }));
 
   const byRank = [...matches].sort((a, b) => a.rank - b.rank);
+  const head = (
+    <div key="head" className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1">
+      <Desk items={desk} />
+      {people.personality && (
+        <p className="text-[16px] text-ink-soft">
+          You&apos;re{" "}
+          <Link href="/taste" className="link text-ink">
+            {people.personality.replace(/^[^\p{L}]+/u, "")}
+          </Link>
+        </p>
+      )}
+    </div>
+  );
+
+  if (people.state !== "active") {
+    const empty =
+      people.state === "hidden"
+        ? { title: "You're hidden", body: "Turn on discoverability in your profile to see people and be seen. It works both ways.", href: "/profile", cta: "Open privacy settings" }
+        : people.state === "no_tracks"
+          ? { title: "Bring songs", body: "Add one playlist, or type a few songs you love, and we'll start comparing your taste with everyone else's.", href: "/playlists", cta: "Add your songs" }
+          : { title: "You're early", body: "As friends join and add playlists, their names go up here. Send them the link!" };
+    return (
+      <div className="stock bleed">
+        <div className="pt-3">{head}</div>
+        <h1 className="sr-only">Your matches</h1>
+        <div className="-mx-5 sm:-mx-8">
+          <EmptyState {...empty} />
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="headline text-[26px] sm:text-[32px]">Tune in to someone</h1>
-          {people.personality && (
-            <Link href="/taste" className="chip min-h-[36px] hover:bg-ink/20 hover:text-ink">
-              You: {people.personality}
-            </Link>
-          )}
-        </div>
-        <Desk items={desk} />
-      </header>
-
-      {people.state === "hidden" ? (
-        <EmptyState
-          title="You're off the radio"
-          body="Turn on discoverability in your profile to see and appear in matches. It works both ways."
-          href="/profile"
-          cta="Open privacy settings"
-          scribble="stealth mode"
-        />
-      ) : people.state === "no_tracks" ? (
-        <EmptyState
-          title="Your crate is empty"
-          body="Add one playlist and we'll start comparing your taste with everyone else's."
-          href="/playlists"
-          cta="Add a playlist"
-        />
-      ) : people.state === "no_matches" ? (
-        <EmptyState
-          title="First one here"
-          body="You're early to the party. As friends join and add playlists, they'll line up here. Send them the link!"
-          scribble="soundcheck…"
-        />
-      ) : (
-        <>
-          <p className="text-[14px] text-ink-soft">{TUNEMATE_SCORE_NOTE}</p>
-          <Tuner
-            people={byRank}
-            order={matches.map((m) => m.userId)}
-            twinId={twin?.userId ?? null}
-            sort={
-              <nav aria-label="Sort everyone" className="flex flex-wrap gap-1.5">
-                {MATCH_SORTS.map((s) => (
-                  <Link
-                    key={s.id}
-                    href={s.id === "score" ? "/matches" : `/matches?sort=${s.id}`}
-                    scroll={false}
-                    aria-current={sort === s.id ? "true" : undefined}
-                    className={`chip min-h-[36px] ${sort === s.id ? "!bg-ink !text-paper" : "hover:bg-ink/20"}`}
-                  >
-                    {s.label}
-                  </Link>
-                ))}
-              </nav>
-            }
-          />
-          {discoveries.length > 0 && <Discoveries picks={discoveries} />}
-        </>
-      )}
-
-    </div>
+    <>
+      <Lineup
+        people={byRank}
+        order={matches.map((m) => m.userId)}
+        twinId={twin?.userId ?? null}
+        head={head}
+        myArt={people.art[0]?.url ?? null}
+        sort={
+          <nav key="sort" aria-label="Sort everyone" className="flex flex-wrap gap-2">
+            {MATCH_SORTS.map((s) => (
+              <Link
+                key={s.id}
+                href={s.id === "score" ? "/matches" : `/matches?sort=${s.id}`}
+                scroll={false}
+                aria-current={sort === s.id ? "true" : undefined}
+                className={`chip ${sort === s.id ? "chip-on" : ""}`}
+              >
+                {s.label}
+              </Link>
+            ))}
+          </nav>
+        }
+      />
+      <p className="mt-4 max-w-[70ch] text-[15px] text-ink-muted">{TUNEMATE_SCORE_NOTE}</p>
+      {discoveries.length > 0 && <Discoveries picks={discoveries} />}
+    </>
   );
 }

@@ -88,7 +88,7 @@ export function classify(c: BinCandidate, pool: PoolStats): Classified | null {
   if (c.artistOwners >= 2 && c.artistOwners > c.owners) {
     return {
       category: "deep_cut",
-      reason: `${people(c.artistOwners)} have ${c.artist} in their crates, but ${c.owners === 1 ? "only one has" : `only ${c.owners} have`} this one.`,
+      reason: `${people(c.artistOwners)} have ${c.artist} in their playlists, but ${c.owners === 1 ? "only one has" : `only ${c.owners} have`} this one.`,
       score: round(score),
     };
   }

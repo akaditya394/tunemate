@@ -2,9 +2,12 @@
 
 import Link from "next/link";
 import { useState, useTransition } from "react";
+import { glowFor } from "@tunemate/core/tokens/stage";
+import { glowVars } from "@/lib/inks";
 import { Avatar } from "@/components/Art";
-import { ScoreRing } from "@/components/ScoreRing";
-import { ArtMosaic } from "@/components/ArtMosaic";
+import { Frame } from "@/components/Frame";
+import { Light } from "@/components/Light";
+import { Score } from "@/components/Score";
 import { SectionHead } from "@/components/SectionHead";
 import { discoveryInterested, discoverySkip } from "@/app/actions/discovery";
 import type { Discovery } from "@tunemate/core/api/people";
@@ -32,61 +35,61 @@ export function Discoveries({ picks }: { picks: Pick[] }) {
     });
 
   return (
-    <section aria-labelledby="discoveries-heading">
-      <SectionHead no="02" id="discoveries-heading" title="Today&apos;s discoveries" caption={left ? `${left} to go · new picks tomorrow` : "all done · new picks tomorrow"} />
-      {error && <p className="note-err mt-3">{error}</p>}
-      <ul className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <section aria-labelledby="discoveries-heading" className="pt-20">
+      <SectionHead id="discoveries-heading" title="New today" caption={left ? `${left} to go. New picks tomorrow.` : "All done. New picks tomorrow."} />
+      {error && <p className="note-err mt-4">{error}</p>}
+      <ul className="shelf mt-6 pb-2">
         {picks.map((p) => {
           const s = state[p.userId];
           const top = p.details.highlight ?? p.details.reasons?.[0] ?? p.details.explanation;
+          const pics = art(p).slice(0, 3);
           return (
-            <li key={p.userId} className={`sheet glass-raised group flex min-w-0 flex-col overflow-hidden transition hover:-translate-y-0.5 ${s === "skipped" ? "opacity-50" : ""}`}>
-              {art(p).length > 0 && (
-                <div className="relative">
-                  <ArtMosaic variant="strip" items={art(p)} className="h-16 opacity-90 transition-opacity duration-300 group-hover:opacity-100" />
-                  <span className="absolute bottom-1.5 left-2 rounded-art bg-black/60 px-1.5 py-0.5 text-[13px] font-semibold text-white">
-                    You both play
-                  </span>
+            <li key={p.userId} className={`w-[84vw] max-w-[380px] md:w-[380px] ${s === "skipped" ? "opacity-60" : ""}`}>
+              <article className="stock flex h-full flex-col overflow-hidden p-5" style={glowVars(glowFor(p.userId))}>
+                <Light left={pics[0]?.url} />
+                <div className="flex items-center gap-3">
+                  <Avatar url={p.avatarUrl} name={p.displayName} seed={p.userId} className="h-14 w-14 text-[20px]" />
+                  <h3 className="min-w-0 flex-1">
+                    <Link href={`/u/${p.userId}`} className="headline block truncate text-[22px] hover:underline hover:underline-offset-4">
+                      {p.displayName}
+                    </Link>
+                    {(p.age || p.city) && <span className="block truncate text-[15px] text-ink-soft">{[p.city, p.age].filter(Boolean).join(", ")}</span>}
+                  </h3>
+                  <Score score={p.score} className="text-[26px]" />
                 </div>
-              )}
-              <div className="flex flex-1 flex-col p-4">
-              <div className="flex items-center gap-3">
-                <Avatar url={p.avatarUrl} name={p.displayName} seed={p.userId} className="h-12 w-12 shrink-0 text-base" />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{p.displayName}</p>
-                  <p className="truncate text-[13px] text-ink-muted">{[p.age, p.city].filter(Boolean).join(" · ") ||" "}</p>
+                <p className="mt-4 line-clamp-3 text-[17px] leading-snug">{top}</p>
+                {pics.length > 0 && (
+                  <div className="mt-4 grid grid-cols-3 gap-2" aria-hidden>
+                    {pics.map((x) => (
+                      <Frame key={x.seed} url={x.url} seed={x.seed} />
+                    ))}
+                  </div>
+                )}
+                <div className="mt-auto flex min-h-[62px] items-end gap-2 pt-5">
+                  {s === "shown" && (
+                    <>
+                      <button type="button" disabled={pending} onClick={() => act(p.userId, "interested")} className="btn-primary flex-1">
+                        Interested
+                      </button>
+                      <button type="button" disabled={pending} onClick={() => act(p.userId, "skipped")} className="btn-ghost">
+                        Skip
+                      </button>
+                    </>
+                  )}
+                  {s === "interested" && <p className="text-[16px] font-bold">Interest sent</p>}
+                  {s === "mutual" && (
+                    <Link href="/connections" className="btn-primary flex-1">
+                      It&apos;s mutual. Say hi
+                    </Link>
+                  )}
+                  {s === "skipped" && <p className="text-[16px]">Skipped</p>}
                 </div>
-                <ScoreRing score={p.score} size={52} />
-              </div>
-              <p className="mt-3 line-clamp-2 flex-1 text-[15px] leading-snug text-ink-soft">{top}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {s === "shown" && (
-                  <>
-                    <button type="button" disabled={pending} onClick={() => act(p.userId, "interested")} className="btn-primary btn-sm active:animate-pop">
-                      Interested
-                    </button>
-                    <button type="button" disabled={pending} onClick={() => act(p.userId, "skipped")} className="btn-ghost btn-sm">
-                      Skip
-                    </button>
-                  </>
-                )}
-                {s === "interested" && <span className="text-[15px] font-semibold text-ink-muted">Interest sent ✓</span>}
-                {s === "mutual" && (
-                  <Link href="/connections" className="btn-ink btn-sm">
-                    It&apos;s mutual! Say hi →
-                  </Link>
-                )}
-                {s === "skipped" && <span className="text-[13px] text-ink-muted">skipped</span>}
-                <Link href={`/u/${p.userId}`} className="ml-auto text-[13px] underline decoration-riso-red decoration-2 underline-offset-4">
-                  View profile
-                </Link>
-              </div>
-              </div>
+              </article>
             </li>
           );
         })}
       </ul>
-      <p className="mt-3 text-[13px] text-ink-muted">
+      <p className="mt-5 max-w-[70ch] text-[15px] text-ink-muted">
         Interest is private until it&apos;s mutual. When you both say yes, chat opens. Skipped people won&apos;t come back for 30 days.
       </p>
     </section>

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuthStage } from "@/components/AuthStage";
 import { createClient } from "@/lib/supabase/server";
 import { NewPasswordForm } from "./NewPasswordForm";
 
@@ -15,24 +14,14 @@ export default async function ResetPasswordPage() {
   } = await supabase.auth.getUser();
 
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
-      <ThemeToggle className="absolute right-5 top-5" />
-      <Link href="/" className="mb-8 self-center">
-        <Logo className="text-xl" />
-      </Link>
-      <div className="sheet p-6">
-        <h1 className="headline text-[28px]">New password</h1>
-        {user ? (
-          <NewPasswordForm />
-        ) : (
-          <>
-            <p className="mt-2 text-[17px] text-ink-soft">This reset link has expired or was already used.</p>
-            <Link href="/login?mode=reset" className="btn-primary mt-6 w-full py-3 text-[13px]">
-              Send a new link →
-            </Link>
-          </>
-        )}
-      </div>
-    </main>
+    <AuthStage lines={["New", "password"]} intro={user ? "Pick one you don't use anywhere else." : "This reset link has expired or was already used."}>
+      {user ? (
+        <NewPasswordForm />
+      ) : (
+        <Link href="/login?mode=reset" className="btn-primary min-h-[56px] w-full text-[18px]">
+          Send a new link
+        </Link>
+      )}
+    </AuthStage>
   );
 }

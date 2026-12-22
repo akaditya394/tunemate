@@ -1,158 +1,133 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
 import { Credits } from "@/components/Credits";
+import { Frame } from "@/components/Frame";
+import { Light } from "@/components/Light";
+import { Logo } from "@/components/Logo";
+import { Shelf } from "@/components/Shelf";
+import { SongColumns } from "@/components/SongColumns";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { getFrontSongs } from "@/server/services/frontpage";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
+// The songs on this page are real, so it's rebuilt at most once an hour.
+export const revalidate = 3600;
 
-const TRACKLIST = [
-  { n: "A1", title: "Drop your playlists", time: "0:30", body: "Paste a YouTube Music or YouTube playlist link. Every track shows up, player included." },
-  { n: "A2", title: "Read your liner notes", time: "0:05", body: "Top artists, genres, eras and the vibe your library gives off. Wrapped, minus the waiting." },
-  { n: "A3", title: "Meet your people", time: "∞", body: "Everyone ranked by how close their taste sits to yours. Deep cuts count for more than chart hits." },
-  { n: "A4", title: "Swap songs", time: "3:33", body: "Both say yes, then chat one-on-one. Paste a link and it turns into a playable card." },
+const STEPS = [
+  { title: "Bring your playlists", body: "Paste a YouTube or YouTube Music link, or type the songs you love. Every track shows up, ready to play." },
+  { title: "See what they say", body: "Your artists, genres, eras and languages, the kind of listener you are, and the paragraph your friends would write about you." },
+  { title: "Meet your people", body: "Everyone here, ranked by how close their taste sits to yours. You hear the songs you share before you say a word." },
 ];
 
-const GENRES = ["Shoegaze", "City pop", "Bollywood", "Afrobeats", "Dream pop", "Lo-fi", "Garage", "Qawwali", "Bossa nova", "Emo", "Jungle", "Indie folk", "K-pop", "Ambient", "Hip-hop", "Desi indie"];
+const PLACES = [
+  { name: "Mixtapes", line: "Five to ten songs, in order, for one person." },
+  { name: "Song of the Day", line: "You get one. Make it count." },
+  { name: "Hot Takes", line: "Unpopular opinions, put to a vote." },
+  { name: "Five-Song Challenge", line: "A new prompt every week, answered in exactly five." },
+  { name: "Dusty Bins", line: "Songs only one or two people here have." },
+  { name: "Exquisite Corpse", line: "Build a playlist blind, one person at a time." },
+];
 
-/** Three sleeves fanned out with a record sliding from the front one. Pure decoration. */
-function Crate() {
-  const sleeves = [
-    { bg: "#2b44c9", rot: " ", pos: "left-0 top-10", label: "late night drives" },
-    { bg: "#f5d547", rot: " ", pos: "left-16 top-0", label: "songs for the 2am kitchen" },
-  ];
-  return (
-    <div className="relative mx-auto h-[300px] w-[300px] sm:h-[340px] sm:w-[340px]" aria-hidden>
-      {sleeves.map((s) => (
-        <div key={s.label} className={`absolute ${s.pos} ${s.rot} h-52 w-52 rounded-art sm:h-60 sm:w-60`} style={{ background: s.bg }}>
-          <div className="absolute inset-0 opacity-60" />
-          <span className={`headline absolute left-3 right-3 top-3 text-xl ${s.bg === "#f5d547" ? "text-vinyl" : "text-cream"}`}>{s.label}</span>
-        </div>
-      ))}
-      <div className="group absolute left-10 top-24 sm:left-12 sm:top-28">
-        <div className="absolute left-16 top-2 h-48 w-48 animate-spin-slow rounded-full bg-vinyl sm:left-24 sm:h-56 sm:w-56" style={{ animationDuration: "6s" }}>
-          <div className="absolute inset-4 rounded-full border border-ink-soft" />
-          <div className="absolute inset-9 rounded-full border border-ink-soft" />
-          <div className="absolute inset-[37%] rounded-full bg-riso-red" />
-          <div className="absolute inset-[48%] rounded-full bg-paper" />
-        </div>
-        <div className="relative h-52 w-52 rounded-art bg-riso-red sm:h-60 sm:w-60">
-          <div className="absolute inset-0 opacity-50" />
-          <span className="headline absolute left-4 top-4 text-[40px] text-vinyl">
-            your
-            <br />
-            crate
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
+export default async function Landing() {
+  const songs = await getFrontSongs();
+  const [a, b] = songs;
+  const wall = songs.slice(0, 7);
+  const list = songs.map((s) => ({ title: s.title, artist: s.artist, art_url: s.art, url: null }));
 
-export default function Landing() {
   return (
-    <div className="min-h-dvh overflow-x-hidden">
-      <main className="mx-auto max-w-6xl px-5">
-        <header className="flex items-center justify-between py-5">
-          <Logo className="text-lg" />
-          <div className="flex items-center gap-4">
-          <ThemeToggle />
-          <Link href="/login" className="text-[13px] font-semibold underline decoration-riso-red decoration-2 underline-offset-4 hover:text-riso-red">
-            Log in
-          </Link>
+    <div className="min-h-dvh overflow-x-clip" data-room="people">
+      <header className="topbar sticky top-0 z-30">
+        <div className="mx-auto flex h-[var(--bar)] max-w-[1360px] items-center justify-between px-4 md:px-8">
+          <Logo />
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/login" className="btn text-ink hover:bg-ink/10">
+              Log in
+            </Link>
           </div>
-        </header>
+        </div>
+      </header>
 
-        <section className="grid items-center gap-10 pb-16 pt-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:pt-14">
-          <div className="animate-fade-up">
-            <p className="kicker">A matchmaker for music nerds</p>
-            <h1 className="headline mt-4 text-[15.5vw] leading-[0.92] sm:text-[80px] lg:text-[92px]">
-              Find the
-              <br />
-              people who
-              <br />
-              listen <span className="text-riso-red">like you.</span>
-            </h1>
-            <p className="mt-6 max-w-lg text-xl leading-snug text-ink-soft sm:text-[22px]">
-              Share your playlists. TuneMate reads them track by track and shows you who&apos;s{" "}
-              <strong className="font-semibold text-ink">actually</strong> on your wavelength, down to the B-sides.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
-              <Link href="/login?mode=signup" className="btn-primary px-7">
-                Start your crate
-              </Link>
-              <Link href="/login" className="btn-ghost px-7">
-                I&apos;ve got an account
-              </Link>
+      <main className="mx-auto max-w-[1360px] space-y-20 px-4 pb-24 md:space-y-28 md:px-8">
+        <section className="stock bleed top pb-4 md:pb-8">
+          <Light left={a?.art} right={b?.art} />
+          <div className="grid items-center gap-x-14 gap-y-12 md:min-h-[560px] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <div className="min-w-0 pt-4">
+              <h1 className="display text-[clamp(44px,6vw,84px)]">Find the people who listen like you</h1>
+              <p className="mt-6 max-w-[44ch] text-[19px] leading-snug text-ink-soft sm:text-[22px]">Bring your playlists. TuneMate reads them song by song and shows you who&apos;s actually on your wavelength.</p>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link href="/login?mode=signup" className="btn-primary min-h-[52px] px-7 text-[17px]">
+                  Join with a playlist
+                </Link>
+                <Link href="/login" className="btn-ghost min-h-[52px] px-7 text-[17px]">
+                  I&apos;ve got an account
+                </Link>
+              </div>
             </div>
+            {/* Two listeners' covers with the shared ones in the middle: the idea of the whole thing. */}
+            {wall.length === 7 && (
+              <div className="group mx-auto grid w-full max-w-[600px] grid-cols-4 gap-2.5" data-queue>
+                {wall.map((s, i) => (
+                  <Frame key={s.art} url={s.art} seed={s.title} play={{ title: s.title, artist: s.artist }} className={`w-full animate-drop shadow-art ${["", "mt-[28%]", "mt-[-14%]", "mt-[14%]", "", "col-span-2 -mt-[2%]", "mt-[14%]"][i]}`} style={{ animationDelay: `${i * 70}ms` }} />
+                ))}
+              </div>
+            )}
           </div>
-          <Crate />
         </section>
-      </main>
 
-      {/* Genres sliding past a fixed needle, like the dial on People */}
-      <div className="relative overflow-hidden bg-paper-light pb-0 pt-8" aria-hidden>
-        <div className="flex w-max animate-marquee">
-          {[0, 1].map((copy) => (
-            <div key={copy} className="flex">
-              {GENRES.map((g) => (
-                <span key={g} className="dial-ticks w-[200px] pb-11 text-center text-[19px] font-semibold text-ink-soft">
-                  {g}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-        <span className="absolute inset-y-4 left-1/2 -ml-[2px] w-1 rounded-full bg-riso-red" />
-      </div>
+        {list.length >= 8 && (
+          <Shelf id="shared-here" title="On more than one playlist here" caption="Real songs that members have in common. Press one.">
+            <SongColumns songs={list} />
+          </Shelf>
+        )}
 
-      <main className="mx-auto max-w-6xl px-5">
-        <section className="grid gap-12 py-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-          <div>
-            <p className="kicker">How it plays</p>
-            <h2 className="headline mt-3 text-[40px] sm:text-[52px]">Side A</h2>
-            <p className="mt-4 max-w-sm text-lg text-ink-soft">
-              Four tracks, no skips. The whole thing takes about as long as a pop song.
-            </p>
-          </div>
-          <ol>
-            {TRACKLIST.map((t) => (
-              <li key={t.n} className="group grid grid-cols-[3rem_1fr_auto] gap-x-4 py-5">
-                <span className="text-sm font-semibold text-riso-red">{t.n}</span>
-                <div>
-                  <h3 className="headline text-[20px] transition group-hover:text-riso-red">{t.title}</h3>
-                  <p className="mt-1 max-w-md text-[15px] text-ink-soft">{t.body}</p>
-                </div>
-                <span className="text-sm tabular-nums text-ink-muted">{t.time}</span>
+        <section aria-labelledby="how">
+          <h2 id="how" className="sr-only">
+            How it works
+          </h2>
+          <ol className="grid gap-x-14 gap-y-10 md:grid-cols-3">
+            {STEPS.map((s) => (
+              <li key={s.title}>
+                <h3 className="display text-[26px] sm:text-[30px]">{s.title}</h3>
+                <p className="mt-3 max-w-[40ch] text-[18px] leading-snug text-ink-soft">{s.body}</p>
               </li>
             ))}
           </ol>
         </section>
 
-        <section className="relative mb-20 grid gap-8 rounded-card bg-riso-yellow lg:gap-16 p-8 text-vinyl sm:p-12 lg:grid-cols-[auto_1fr] lg:items-center">
-          <div className="headline text-[59px] leading-none sm:text-[84px]">
-            B-sides
-            <br />
-            beat hits
+        <section className="grid items-center gap-x-14 gap-y-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+          <h2 className="display text-[34px] sm:text-[56px]">The rarer the song, the more it says</h2>
+          <p className="max-w-[46ch] text-[18px] leading-snug text-ink-soft sm:text-[21px]">Everybody has the number one single, so it barely moves your score. The one demo only two of you saved moves it a lot. That&apos;s who you&apos;ll see first.</p>
+        </section>
+
+        <section aria-labelledby="then">
+          <h2 id="then" className="display text-[26px] sm:text-[32px]">
+            Then there&apos;s plenty to do together
+          </h2>
+          <ul className="mt-6 grid gap-x-14 md:grid-cols-2">
+            {PLACES.map((p) => (
+              <li key={p.name} className="flex flex-wrap items-baseline gap-x-6 border-t border-ink py-4">
+                <h3 className="headline w-[210px] text-[20px]">{p.name}</h3>
+                <p className="flex-1 basis-[240px] text-[17px] leading-snug text-ink-soft">{p.line}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="stock flex flex-wrap items-center justify-between gap-x-12 gap-y-6 overflow-hidden px-6 py-10 sm:px-12 sm:py-14">
+          <Light left={songs[2]?.art} right={songs[3]?.art} />
+          <div className="min-w-0">
+            <h2 className="display text-[32px] sm:text-[48px]">Put a playlist in, see who turns up</h2>
+            <p className="mt-3 max-w-[48ch] text-[17px] leading-snug text-ink-soft">It&apos;s free. Your email and exact location are never shown to anyone.</p>
           </div>
-          <div>
-            <p className="text-[14px] font-semibold text-vinyl/70">Our matching, explained</p>
-            <p className="mt-3 text-2xl leading-snug sm:text-[28px]">
-              A shared deep cut counts for far more than a shared chart-topper. Everyone has heard the hits. The band with 400
-              monthly listeners is what actually makes you two click.
-            </p>
-          </div>
+          <Link href="/login?mode=signup" className="btn-primary min-h-[52px] px-7 text-[17px]">
+            Join with a playlist
+          </Link>
         </section>
       </main>
 
       <footer className="border-t border-ink">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-x-6 gap-y-4 px-5 py-6 text-[13px] text-ink-muted">
-          <div>
-            <p>Your email and exact location are never shown to anyone.</p>
-            <p className="mt-1.5">Made with headphones on ♪</p>
-          </div>
-          <Credits className="sm:text-right [&>p:last-child]:sm:justify-end" />
-        </div>
+        <Credits className="mx-auto max-w-[1360px] px-4 py-7 md:px-8" />
       </footer>
     </div>
   );

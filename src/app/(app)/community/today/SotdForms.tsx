@@ -30,17 +30,16 @@ export function SotdComposer() {
       className="sheet grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]"
     >
       <div>
-        <p className="kicker">Your slot is open</p>
-        <h2 className="headline mt-1 text-3xl">What&apos;s today sound like?</h2>
+        <h2 className="display text-[32px]">What&apos;s today sound like?</h2>
         <div className="mt-4">
           <TrackPicker value={song} onChange={setSong} max={1} label="Pick one song" />
         </div>
       </div>
       <div className="flex flex-col gap-3">
-        <div className={`flex items-center gap-3 rounded-2xl border border-ink p-3 transition-colors duration-300 ${picked ? "bg-riso-yellow/30" : ""}`}>
+        <div className={`flex items-center gap-3 border-y border-ink py-3 transition-colors duration-300 ${picked ? "px-3 bg-accent/10" : ""}`}>
           {picked ? (
             <>
-              <CoverArt url={picked.art_url} seed={picked.title + picked.artist} className="h-16 w-16 shrink-0 animate-fade-in rounded-art border border-ink" />
+              <CoverArt url={picked.art_url} seed={picked.title + picked.artist} className="aspect-square w-32 shrink-0 animate-fade-in" />
               <div className="min-w-0">
                 <p className="truncate font-semibold">{picked.title}</p>
                 <p className="truncate text-ink-muted">by {picked.artist}</p>
@@ -55,11 +54,11 @@ export function SotdComposer() {
             Why this one? <span className="normal-case tracking-normal">(optional)</span>
           </label>
           <textarea id="sotd-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={280} rows={3} placeholder="Rain outside, deadline inside." className="input text-[16px]" />
-          <p className="mt-1 text-right text-[13px] text-ink-muted">{note.length}/280</p>
+          <p className="mt-1 text-right text-[15px] text-ink-muted">{note.length}/280</p>
         </div>
         {error && <p className="note-err">{error}</p>}
         <button type="submit" disabled={pending || !picked} className="btn-primary mt-auto justify-center">
-          {pending ? "Dropping the needle…" : "Share today's song"}
+          {pending ? "Sharing…" : "Share today's song"}
         </button>
       </div>
     </form>
@@ -78,7 +77,7 @@ export function SendSongBack({ postId, toName }: { postId: string; toName: strin
   if (!open) {
     return (
       <button type="button" onClick={() => setOpen(true)} className="btn-ghost btn-sm">
-        ↩ Send {toName} a song back
+        Send {toName} a song back
       </button>
     );
   }
@@ -98,7 +97,7 @@ export function SendSongBack({ postId, toName }: { postId: string; toName: strin
       className="animate-fade-in space-y-2"
     >
       <TrackPicker value={song} onChange={setSong} max={1} label="If you like that, try…" />
-      <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="A line about why (optional)" className="input text-sm" />
+      <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="A line about why (optional)" className="input text-[15px]" />
       {error && <p className="note-err">{error}</p>}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={() => setOpen(false)} className="btn-ghost btn-sm">

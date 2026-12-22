@@ -1,22 +1,14 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { Logo } from "@/components/Logo";
+import { getFrontSongs } from "@/server/services/frontpage";
 import { AuthForm } from "./AuthForm";
-import { ThemeToggle } from "@/components/ThemeToggle";
 
-export default function LoginPage() {
+export const revalidate = 3600;
+
+export default async function LoginPage() {
+  const art = (await getFrontSongs()).slice(0, 2).map((s) => s.art);
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
-      <ThemeToggle className="absolute right-5 top-5" />
-      <Link href="/" className="mb-8 self-center">
-        <Logo className="text-xl" />
-      </Link>
-      <Suspense>
-        <AuthForm />
-      </Suspense>
-      <p className="mt-6 text-center text-[13px] text-ink-muted">
-        Your email is never shown to other members
-      </p>
-    </main>
+    <Suspense>
+      <AuthForm art={art} />
+    </Suspense>
   );
 }

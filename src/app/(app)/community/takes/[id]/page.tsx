@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { glowFor } from "@tunemate/core/tokens/stage";
+import { glowVars } from "@/lib/inks";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@tunemate/core/validate";
@@ -32,24 +34,24 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
     const isOp = c.user_id === opId;
     return (
       <div className="flex gap-2.5">
-        <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className={isReply ? "h-7 w-7 text-[13px]" : "h-9 w-9 text-[13px]"} />
+        <Avatar url={a.avatar_url} name={a.display_name} seed={a.id} className={isReply ? "h-7 w-7 text-[15px]" : "h-9 w-9 text-[15px]"} />
         <div className="min-w-0 flex-1">
-          <div className={`inline-block max-w-full rounded-[14px] rounded-tl-[3px] border border-ink px-3.5 py-2 ${isOp ? "bg-riso-yellow/50" : "bg-paper-light"}`}>
-            <p className="text-[13px] font-semibold">
+          <div className={`max-w-full border-t border-ink pt-1.5 ${isOp ? "border-t-[4px] !border-[rgb(var(--accent))]" : ""}`}>
+            <p className="text-[15px] font-semibold">
               {a.linkable ? (
-                <Link href={`/u/${a.id}`} className="hover:text-riso-red">
+                <Link href={`/u/${a.id}`} className="hover:text-accent">
                   {a.display_name}
                 </Link>
               ) : (
                 a.display_name
               )}
-              {isOp && <span className="ml-1.5 rounded-full bg-ink px-1.5 py-px text-[13px] text-paper-light">OP</span>}
+              {isOp && <span className="ml-1.5 rounded-full bg-ink/10 px-2 py-px text-[14px]">OP</span>}
             </p>
-            {c.hidden && <p className="text-[13px] text-riso-red">Hidden by a moderator</p>}
-            <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">{c.body}</p>
+            {c.hidden && <p className="text-[15px] text-accent">Hidden by a moderator</p>}
+            <p className="whitespace-pre-wrap break-words text-[17px] leading-snug">{c.body}</p>
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-3 pl-1">
-            <span className="text-[13px] text-ink-muted">{timeAgo(c.created_at)}</span>
+          <div className="mt-1 flex flex-wrap items-center gap-3">
+            <span className="text-[15px] text-ink-muted">{timeAgo(c.created_at)}</span>
             <ReplyToggle takeId={id} parentId={c.id} name={a.display_name} />
             {c.user_id === user.id ? (
               <ConfirmAction label="Delete" confirm="Delete?" action={deleteTakeComment.bind(null, c.id, id)} />
@@ -63,11 +65,11 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-8 animate-fade-up">
-      <Link href="/community/takes" className="text-[13px] text-ink-muted hover:text-riso-red">
-        ← All hot takes
-      </Link>
-      <article className="sheet p-6">
+    <div className="space-y-10">
+      <article className="stock bleed top pb-9" style={glowVars(glowFor(take.user_id))}>
+        <Link href="/community/takes" className="link mb-6 inline-block text-[16px]">
+          All hot takes
+        </Link>
         <div className="flex items-center justify-between gap-2">
           <Byline author={author(take.user_id)} when={timeAgo(take.created_at)} />
           {take.user_id === user.id ? (
@@ -77,22 +79,19 @@ export default async function TakePage({ params }: { params: Promise<{ id: strin
           )}
         </div>
         {take.hidden && <p className="note-err mt-3">Hidden by a moderator. Only you can see it.</p>}
-        <h1 className="relative mt-4 pl-8 text-[28px] font-medium leading-snug sm:text-[34px]">
-          <span className="absolute left-0 top-0 text-[48px] leading-none text-riso-red" aria-hidden>
-            “
-          </span>
+        <h1 className={`headline mt-6 break-words ${take.body.length > 110 ? "text-[26px] sm:text-[34px]" : "text-[32px] sm:text-[46px]"}`}>
           {take.body}
         </h1>
-        <div className="mt-5">
+        <div className="mt-8 max-w-[760px]">
           <TakeVote takeId={id} agree={take.agree_count} disagree={take.disagree_count} mine={myVote} commentCount={take.comment_count} showCommentsLink={false} />
         </div>
       </article>
 
-      <section className="space-y-5">
-        <h2 className="label">The argument · {list.length}</h2>
+      <section className="max-w-[760px] space-y-5">
+        <h2 className="display text-[26px] sm:text-[32px]">The argument</h2>
         <CommentForm kind="take" targetId={id} placeholder="Agree? Disagree? Say why…" />
         {top.length === 0 ? (
-          <p className="text-center text-[17px] text-ink-muted">No one&apos;s weighed in yet. Start the debate.</p>
+          <p className="text-[18px] text-ink-muted">No one&apos;s weighed in yet. Start the debate.</p>
         ) : (
           <ul className="space-y-5">
             {top.map((c) => (

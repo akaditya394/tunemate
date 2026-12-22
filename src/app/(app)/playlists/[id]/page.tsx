@@ -8,6 +8,9 @@ import { CoverArt, Avatar } from "@/components/Art";
 import { PlatformBadge } from "@/components/PlatformBadge";
 import { PlaylistOwnerActions } from "./PlaylistOwnerActions";
 import type { Platform } from "@tunemate/core/music/types";
+import { Light } from "@/components/Light";
+import { PlayButton } from "@/components/PlayButton";
+import { videoId } from "@/lib/player";
 import { ArtZoom } from "@/components/ArtZoom";
 
 interface TrackRow {
@@ -47,78 +50,61 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
   const totalMs = tracks.reduce((s, r) => s + (r.tracks?.duration_ms ?? 0), 0);
   const isOwner = playlist.user_id === user.id;
   const owner = playlist.profiles as unknown as { display_name: string; avatar_url: string | null } | null;
+  // Songs with a YouTube video play in the docked player; the platform's own player is there for everything else.
+  const playable = tracks.some((r) => videoId(r.tracks!.url, r.tracks!.album_art_url));
   const embed = embedUrlFor(playlist.platform as Platform, playlist.external_id);
 
-  const half = Math.ceil(tracks.length / 2);
-
   return (
-    <div className="space-y-10">
-      <Link href={isOwner ? "/playlists" : `/u/${playlist.user_id}`} className="-my-2 inline-block py-2 text-[13px] font-semibold text-ink-muted hover:text-riso-red">
-        ← Back to the {isOwner ? "crate" : "profile"}
-      </Link>
-
-      <section className="relative -mx-4 flex flex-col gap-8 overflow-hidden px-4 py-6 sm:flex-row sm:items-end md:-mx-6 md:px-6">
-        <div className="group relative w-52 shrink-0 sm:w-60">
-          <div className="absolute inset-y-[3%] left-[30%] aspect-square rounded-full bg-vinyl transition-transform duration-700 ease-out group-hover:translate-x-[12%] group-hover:rotate-[90deg]" aria-hidden style={{ backgroundImage: "repeating-radial-gradient(circle, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 4px)" }}>
-            <div className="absolute inset-[12%] rounded-full border border-ink-soft" />
-            <div className="absolute inset-[24%] rounded-full border border-ink-soft" />
-            <div className="absolute inset-[36%] rounded-full bg-riso-red" />
-            <div className="absolute inset-[47%] rounded-full bg-paper" />
-          </div>
-          <ArtZoom
-            url={playlist.cover_url}
-            seed={playlist.id}
-            label={playlist.cover_url ? undefined : playlist.title}
-            alt={`${playlist.title} cover`}
-            caption={playlist.title}
-            className="relative aspect-square w-full rounded-art text-3xl shadow-art transition-transform duration-500 ease-out group-hover:rotate-0"
-          />
-        </div>
-        <div className="relative min-w-0 space-y-3 sm:pl-10">
-          <PlatformBadge platform={playlist.platform} />
-          <h1 className={`headline line-clamp-4 ${playlist.title.length > 48 ? "text-[25px] leading-tight sm:text-[34px]" : "text-[34px] sm:text-[48px]"}`}>{playlist.title}</h1>
-          {playlist.description && <p className="line-clamp-2 text-[17px] text-ink-soft">{playlist.description}</p>}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-soft">
-            {!isOwner && owner && (
-              <Link href={`/u/${playlist.user_id}`} className="flex items-center gap-2 font-semibold normal-case tracking-normal text-ink hover:text-riso-red">
-                <Avatar url={owner.avatar_url} name={owner.display_name} seed={playlist.user_id} className="h-6 w-6 text-[13px]" />
-                {owner.display_name}
-              </Link>
+    <div className="space-y-12">
+      <header className="stock bleed top pb-10">
+        <Light left={playlist.cover_url} right={tracks.find((r) => r.tracks!.album_art_url !== playlist.cover_url)?.tracks?.album_art_url} />
+        <Link href={isOwner ? "/playlists" : `/u/${playlist.user_id}`} className="link text-[16px]">
+          {isOwner ? "All your playlists" : `Back to ${owner?.display_name ?? "their profile"}`}
+        </Link>
+        <div className="mt-6 flex flex-wrap items-end gap-x-9 gap-y-6">
+          <ArtZoom url={playlist.cover_url} seed={playlist.id} label={playlist.title} alt={`${playlist.title} cover`} caption={playlist.title} className="w-48 rounded-art shadow-art sm:w-64" />
+          <div className="min-w-0 flex-1 basis-[320px]">
+            <h1 className={`display line-clamp-4 break-words ${playlist.title.length > 34 ? "text-[30px] sm:text-[44px]" : "text-[38px] sm:text-[60px]"}`}>{playlist.title}</h1>
+            {playlist.description && <p className="mt-3 line-clamp-3 max-w-[60ch] text-[17px] leading-snug text-ink-soft">{playlist.description}</p>}
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[16px] text-ink-soft">
+              {!isOwner && owner && (
+                <Link href={`/u/${playlist.user_id}`} className="flex items-center gap-2 font-bold text-ink hover:underline">
+                  <Avatar url={owner.avatar_url} name={owner.display_name} seed={playlist.user_id} className="h-8 w-8 text-[15px]" />
+                  {owner.display_name}
+                </Link>
+              )}
+              <PlatformBadge platform={playlist.platform} />
+              <span>{playlist.track_count} songs</span>
+              {totalMs > 0 && <span>{formatTotalDuration(totalMs)}</span>}
+              {playlist.track_count > tracks.length && <span>first {tracks.length} imported</span>}
+            </div>
+            {isOwner && (
+              <div className="mt-5">
+                <PlaylistOwnerActions playlistId={playlist.id} hidden={playlist.hidden} included={playlist.include_in_analysis !== false} canRefresh={playlist.platform !== "demo"} />
+              </div>
             )}
-            <span>{playlist.track_count} tracks</span>
-            {totalMs > 0 && <span className="text-ink-muted">· {formatTotalDuration(totalMs)}</span>}
-            {playlist.track_count > tracks.length && <span className="text-ink-muted">· first {tracks.length} imported</span>}
           </div>
-          {isOwner && (
-            <PlaylistOwnerActions
-              playlistId={playlist.id}
-              hidden={playlist.hidden}
-              included={playlist.include_in_analysis !== false}
-              canRefresh={playlist.platform !== "demo"}
-            />
-          )}
         </div>
-      </section>
+      </header>
 
-      {embed && (
-        <section aria-label="Player" className="overflow-hidden rounded-card bg-vinyl">
+      {embed && !playable && (
+        <section aria-label="Player" className="overflow-hidden rounded-card bg-black">
           <iframe
             src={embed}
             title={`${playlist.title} player`}
             className="w-full"
-            style={{ height: playlist.platform === "youtube" ? 315 : 352 }}
+            style={playlist.platform === "youtube" ? { aspectRatio: "16 / 9", maxHeight: 520 } : { height: 352 }}
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
           />
         </section>
       )}
 
-      <section className="sheet overflow-hidden">
-        <div className="flex items-baseline justify-between border-b border-ink px-5 py-3">
-          <h2 className="headline text-3xl">Tracklist</h2>
-          <span className="text-[13px] text-ink-muted">Side A / Side B</span>
-        </div>
-        <ol className="scroll-thin sm:max-h-[70vh] sm:overflow-y-auto">
+      <section aria-labelledby="songs-heading">
+        <h2 id="songs-heading" className="sr-only">
+          Songs
+        </h2>
+        <ol data-queue className="lg:columns-2 lg:gap-x-12">
           {tracks.map((r, i) => {
             const t = r.tracks!;
             const artists = [...t.track_artists]
@@ -126,36 +112,26 @@ export default async function PlaylistPage({ params }: { params: Promise<{ id: s
               .map((a) => a.artists?.name)
               .filter(Boolean)
               .join(", ");
-            const side = i < half ? "A" : "B";
-            const num = i < half ? i + 1 : i - half + 1;
             return (
-              <li key={`${r.position}-${t.id}`}>
-                {i === half && tracks.length > 1 && (
-                  <div className="flex items-center gap-3 px-5 py-3 text-[14px] font-semibold text-riso-red">
-                    <span>Flip it over</span>
-                  </div>
-                )}
-                <div className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 px-5 py-2.5 transition hover:bg-ink/[0.05] sm:grid-cols-[2.5rem_1fr_1fr_auto]">
-                  <span className="text-[13px] font-semibold tabular-nums text-ink-muted">
-                    {side}
-                    {num}
-                  </span>
-                  <div className="flex min-w-0 items-center gap-3">
-                    <CoverArt url={t.album_art_url} seed={t.album ?? t.name} className="h-10 w-10 shrink-0 rounded-art shadow-lift" />
-                    <div className="min-w-0">
-                      {t.url ? (
-                        <a href={t.url} target="_blank" rel="noopener noreferrer" className="block truncate font-semibold hover:text-riso-red">
-                          {t.name}
-                        </a>
-                      ) : (
-                        <div className="truncate font-semibold">{t.name}</div>
-                      )}
-                      <div className="truncate text-[14px] text-ink-muted">{artists}</div>
-                    </div>
-                  </div>
-                  <span className="hidden truncate text-sm text-ink-muted sm:block">{t.album ?? ""}</span>
-                  <span className="text-[13px] tabular-nums text-ink-muted">{formatDuration(t.duration_ms)}</span>
+              <li key={`${r.position}-${t.id}`} className="row group break-inside-avoid">
+                <span className="w-7 shrink-0 text-center text-[15px] tabular-nums text-ink-muted">{i + 1}</span>
+                <span className="relative block h-12 w-12 shrink-0 overflow-hidden rounded-art">
+                  <CoverArt url={t.album_art_url} seed={t.album ?? t.name} className="h-full w-full" />
+                  <PlayButton variant="cover" song={{ title: t.name, artist: artists, art: t.album_art_url, url: t.url }} />
+                </span>
+                <div className="min-w-0 flex-1 leading-tight">
+                  {t.url ? (
+                    <a href={t.url} target="_blank" rel="noopener noreferrer" className="line-clamp-2 text-[16px] font-semibold hover:underline">
+                      {t.name}
+                    </a>
+                  ) : (
+                    <p className="line-clamp-2 text-[16px] font-semibold">{t.name}</p>
+                  )}
+                  <p className="mt-0.5 truncate text-[15px] text-ink-muted" title={t.album ?? undefined}>
+                    {artists}
+                  </p>
                 </div>
+                <span className="text-[15px] tabular-nums text-ink-muted">{formatDuration(t.duration_ms)}</span>
               </li>
             );
           })}

@@ -4,7 +4,7 @@ import { SkeletonCards, SkeletonMasthead, SkeletonStatus } from "@/components/Sk
 export default function Loading() {
   return (
     <SkeletonStatus>
-      <SkeletonMasthead art />
+      <SkeletonMasthead />
       <SkeletonCards />
     </SkeletonStatus>
   );

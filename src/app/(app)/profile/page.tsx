@@ -4,7 +4,6 @@ import { spotifyImportsEnabled } from "@/lib/spotify/config";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { Avatar } from "@/components/Art";
 import { PageHeader } from "@/components/PageHeader";
-import { Credits } from "@/components/Credits";
 import { ProfileForm } from "./ProfileForm";
 import { DeleteAccount } from "./DeleteAccount";
 import { UnblockButton } from "./UnblockButton";
@@ -27,16 +26,10 @@ export default async function ProfilePage() {
     : { data: [] as { id: string; display_name: string; avatar_url: string | null }[] };
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 animate-fade-up">
-      <PageHeader
-        kicker="Profile & privacy"
-        title={
-          <>
-            The <span className="text-riso-red">about me</span>
-          </>
-        }
-        standfirst="Your email and exact location are never shown to anyone. Promise."
-      />
+    <div className="space-y-12">
+      <PageHeader lines={[profile?.display_name || "You"]} standfirst="Your email and exact location are never shown to anyone. Promise." />
+
+      <div className="grid items-start gap-x-12 gap-y-12 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
 
       <ProfileForm
         userId={user.id}
@@ -50,6 +43,8 @@ export default async function ProfilePage() {
         }}
       />
 
+      <div className="space-y-12">
+
       {GOOGLE_AUTH_ENABLED && (
         <Suspense fallback={<section className="sheet h-48 animate-pulse p-5" />}>
           <SignInMethods />
@@ -58,11 +53,11 @@ export default async function ProfilePage() {
 
       {(spotifyImportsEnabled() || spotifyLinked) && (
       <section className="sheet p-5">
-        <h2 className="headline text-2xl">Connected accounts</h2>
+        <h2 className="headline text-[21px]">Connected accounts</h2>
         <div className="mt-3 flex items-center justify-between gap-3">
           <div>
             <div className="font-semibold">Spotify</div>
-            <div className="text-[13px] text-ink-muted">
+            <div className="text-[15px] text-ink-muted">
               {spotifyLinked ? "Connected. Read-only access to your playlists." : "Needed to import Spotify playlists you own."}
             </div>
           </div>
@@ -80,28 +75,28 @@ export default async function ProfilePage() {
       )}
 
       <section className="sheet p-5">
-        <h2 className="headline text-2xl">Blocked people</h2>
+        <h2 className="headline text-[21px]">Blocked people</h2>
         {blockedProfiles?.length ? (
           <ul className="mt-3 space-y-2">
             {blockedProfiles.map((b) => (
               <li key={b.id} className="flex items-center gap-3">
-                <Avatar url={b.avatar_url} name={b.display_name} seed={b.id} className="h-8 w-8 text-[13px]" />
-                <span className="flex-1 text-sm">{b.display_name}</span>
+                <Avatar url={b.avatar_url} name={b.display_name} seed={b.id} className="h-8 w-8 text-[15px]" />
+                <span className="flex-1 text-[15px]">{b.display_name}</span>
                 <UnblockButton otherId={b.id} />
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-[16px] text-ink-soft">Nobody. Use the ⋯ menu on any profile or chat to block or report someone.</p>
+          <p className="mt-2 text-[16px] text-ink-soft">Nobody. Use the menu on any profile or chat to block or report someone.</p>
         )}
       </section>
 
-      <form action="/auth/signout" method="post" className="text-center">
+      <form action="/auth/signout" method="post">
         <button className="btn-ghost w-full">Log out</button>
-        <p className="mt-3 text-xl text-ink-muted">come back soon ♪</p>
-      </form>
+        </form>
       <DeleteAccount />
-      <Credits className="text-center md:hidden [&>p:last-child]:justify-center" />
+      </div>
+      </div>
     </div>
   );
 }

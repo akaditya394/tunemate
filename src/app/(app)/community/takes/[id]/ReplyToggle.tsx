@@ -7,7 +7,7 @@ export function ReplyToggle({ takeId, parentId, name }: { takeId: string; parent
   const [open, setOpen] = useState(false);
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="text-[13px] font-semibold text-ink-muted hover:text-ink">
+      <button type="button" onClick={() => setOpen(true)} className="text-[15px] font-semibold text-ink-muted hover:text-ink">
         ↩ Reply
       </button>
     );

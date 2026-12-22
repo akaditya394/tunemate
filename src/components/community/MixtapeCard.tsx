@@ -1,70 +1,30 @@
 import Link from "next/link";
-import { CoverArt } from "@/components/Art";
 import { themeOf } from "@tunemate/core/community/shared";
+import { glowVars, tapeGlow } from "@/lib/inks";
+import { Frame } from "../Frame";
+import { Light } from "../Light";
 
-/** A mixtape printed as a cassette: theme-coloured shell, a hand-written label, the first covers in the window. */
-export function MixtapeCard({
-  id,
-  title,
-  theme,
-  creatorName,
-  trackCount,
-  covers,
-  badge,
-  footer,
-}: {
-  id: string;
-  title: string;
-  theme: string;
-  creatorName: string;
-  trackCount: number;
-  covers: { art_url: string | null; title: string; artist: string }[];
-  badge?: string | null;
-  footer?: React.ReactNode;
-}) {
-  const t = themeOf(theme);
+/** A mixtape, lit by its own first cover: the title, who it's from, and how it starts. */
+export function MixtapeCard({ id, title, theme, creatorName, trackCount, covers, badge, footer }: { id: string; title: string; theme: string; creatorName: string; trackCount: number; covers: { art_url: string | null; title: string; artist: string }[]; badge?: string | null; footer?: React.ReactNode }) {
   return (
-    <Link
-      href={`/community/mixtapes/${id}`}
-      className="group block transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5"
-    >
-      <article className={`relative overflow-hidden rounded-card p-3 transition-shadow duration-300 ${t.bg}`}>
-        {badge && (
-          <span className="absolute right-3 top-3 z-10  rounded-full bg-riso-yellow px-2.5 py-0.5 text-[13px] font-bold text-vinyl">
-            {badge}
-          </span>
-        )}
-        {/* Label */}
-        <div className="relative rounded-xl bg-cream px-3 pb-2 pt-2.5 text-vinyl">
-          <p className="text-[13px] font-bold text-vinyl/60">
-            {t.emoji} {t.label}
-          </p>
-          <h3 className="mt-0.5 line-clamp-2 text-[26px] font-bold leading-[1.05]">{title}</h3>
-          {/* Window with reels and covers */}
-          <div className="mt-2 flex items-center gap-2 rounded-full border border-vinyl bg-vinyl/90 px-2 py-1.5">
-            <Reel />
-            <div className="flex flex-1 justify-center -space-x-2">
-              {covers.slice(0, 4).map((c, i) => (
-                <CoverArt key={i} url={c.art_url} seed={c.title + c.artist} className="h-7 w-7 rounded-art border border-cream" />
-              ))}
-            </div>
-            <Reel />
-          </div>
+    <Link href={`/community/mixtapes/${id}`} className="group block h-full">
+      <article className="stock flex h-full flex-col overflow-hidden p-5" style={glowVars(tapeGlow(theme))}>
+        <Light left={covers.find((c) => c.art_url)?.art_url} />
+        <p className="flex min-h-[28px] items-center justify-between gap-3 text-[15px] text-ink-soft">
+          <span className="truncate">{themeOf(theme).label}</span>
+          {badge && <span className="shrink-0 rounded-full bg-accent px-2.5 py-0.5 font-bold text-accent-on">{badge}</span>}
+        </p>
+        <h3 className="display mt-1 line-clamp-3 break-words text-[27px] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{title}</h3>
+        <p className="mt-1 text-[16px] text-ink-soft">
+          from {creatorName}, {trackCount} songs
+        </p>
+        <div className="mt-5 grid grid-cols-4 gap-2" aria-hidden>
+          {covers.slice(0, 4).map((c, i) => (
+            <Frame key={i} url={c.art_url} seed={c.title + c.artist} label={c.title} />
+          ))}
         </div>
-        <div className={`relative mt-2 flex items-center justify-between text-[13px] font-semibold ${t.fg}`}>
-          <span className="truncate">from {creatorName}</span>
-          <span className="shrink-0">{trackCount} tracks · side A</span>
-        </div>
-        {footer && <div className={`relative mt-1.5 ${t.fg}`}>{footer}</div>}
+        {footer && <p className="mt-3 text-[15px] text-ink-soft">{footer}</p>}
       </article>
     </Link>
-  );
-}
-
-function Reel() {
-  return (
-    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-cream/80 transition-transform duration-700 ease-out group-hover:rotate-[220deg]" aria-hidden>
-      <span className="h-2 w-2 rounded-full bg-cream/80" />
-    </span>
   );
 }

@@ -3,29 +3,29 @@
 @tailwind utilities;
 
 /*
- * Theme colours come from the shared design tokens (packages/core/src/tokens), which tailwind.config.ts
- * writes out as RGB-channel CSS variables for :root (day) and .dark (night), so Tailwind's /alpha
- * modifiers keep working. Solid riso blocks are "printed inserts": at night they keep the day palette.
+ * Theme colours come from the stage tokens (packages/core/src/tokens/stage.ts), which tailwind.config.ts
+ * writes out as RGB-channel CSS variables for :root (day), .dark (night) and so
+ * Tailwind's /alpha modifiers keep working.
  */
 :root {
   color-scheme: light;
 }
-
 .dark {
   color-scheme: dark;
-  /* Web-only helpers for night controls (palette values come from the tokens). */
-  --glass-fill: 255 255 255;
-  --glass-highlight: inset 0 1px 0 0 transparent;
 }
 
 html,
 body {
   @apply bg-paper text-ink antialiased;
 }
+body {
+  /* Colour fields bleed to the window's edges; clip (not hidden) keeps sticky headers working. */
+  overflow-x: clip;
+}
 
 ::selection {
-  background: #f5d547;
-  color: #1b1915;
+  background: rgb(var(--accent));
+  color: rgb(var(--accent-on));
 }
 
 /* While the theme flips (browsers without view transitions), fade colours instead of snapping. */
@@ -75,144 +75,216 @@ details[open]::details-content {
   :where([class~="grid"]) {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* Text inherits the page's already-resolved colour, so printed inserts re-declare it from their own
-     (day) palette. :where() keeps this weaker than any text-* utility on the insert itself. Attribute
-     selectors, not class selectors, so Tailwind doesn't fold these rules into the bg-* utilities. */
-  .dark :where([class~="bg-riso-red"], [class~="bg-riso-blue"], [class~="bg-riso-yellow"], [class~="bg-riso-green"], [class~="bg-riso-pink"]) {
-    color: rgb(var(--ink));
+  /* Printed blocks re-declare their text colour from their own (day) palette, and mark up in plain ink. */
+  :where([class~="bg-riso-red"], [class~="bg-riso-blue"], [class~="bg-riso-yellow"], [class~="bg-riso-green"], [class~="bg-riso-pink"]) {
+    color: rgb(10 10 11);
+  }
+  :where([class~="bg-riso-blue"]) {
+    color: #fff;
   }
   a,
   button,
   summary {
     @apply transition-colors duration-200 ease-out;
   }
-  /* One keyboard focus style everywhere: a yellow ring that clears the element (mouse clicks don't show it). */
+  /* One keyboard focus style everywhere (mouse clicks don't show it). */
   :where(a, button, summary, [role="button"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible {
-    outline: 2px solid rgb(var(--riso-yellow));
-    outline-offset: 2px;
-    border-radius: 3px;
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: rgb(var(--accent));
   }
 }
 
 @layer components {
-  /* A panel: solid, rounded, no outline at night. */
-  .sheet {
-    @apply rounded-card border border-ink bg-paper-light;
-  }
-  .btn {
-    @apply inline-flex min-h-[44px] select-none items-center justify-center gap-2 rounded-full border border-transparent px-5 py-2 text-[16px] font-bold leading-tight
-      transition-[background-color,border-color,color,transform] duration-100 ease-out active:scale-[0.96]
-      disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
-  }
-  .btn-primary {
-    @apply btn bg-riso-red text-vinyl hover:bg-riso-yellow;
-  }
-  .btn-ink {
-    @apply btn bg-ink text-paper hover:bg-riso-yellow hover:text-vinyl;
-  }
-  .btn-ghost {
-    @apply btn bg-ink/10 text-ink hover:bg-ink/20;
-  }
-  .btn-danger {
-    @apply btn bg-riso-red/15 text-riso-redDark hover:bg-riso-red hover:text-vinyl;
-  }
-  .btn-sm {
-    @apply min-h-[38px] px-4 py-1 text-[14px];
-  }
-  .input {
-    @apply w-full rounded-2xl border border-ink-faint bg-paper-light px-4 py-3 text-[16px] text-ink placeholder:text-ink-muted
-      outline-none transition-[border-color,box-shadow] duration-100 ease-out focus:border-riso-red focus:shadow-[0_0_0_3px_rgb(var(--riso-red)/0.3)];
-  }
-  .label {
-    @apply mb-1.5 block text-[14px] font-semibold text-ink-muted;
-  }
-  .chip {
-    @apply inline-flex items-center rounded-full bg-ink/10 px-3 py-1 text-[14px] font-medium text-ink-soft;
-  }
-  .kicker {
-    @apply text-[15px] font-semibold text-ink-muted;
+  /* ------------------------------------------------------------------ type */
+  .display {
+    font-weight: 800;
+    line-height: 1.04;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
   }
   .headline {
-    @apply font-bold leading-none tracking-[-0.03em];
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: -0.018em;
+  }
+
+  /* ------------------------------------------------------------------ light */
+  /* A surface lit in its own colour: soft at the top, gone by the bottom. Text stays plain ink. */
+  .stock {
+    position: relative;
+    isolation: isolate;
+    border-radius: 14px;
+    background-image: linear-gradient(180deg, rgb(var(--glow) / var(--glow-a)), rgb(var(--glow) / calc(var(--glow-a) * 0.42)));
+  }
+  .stock.bleed {
+    border-radius: 0;
+    background-image: linear-gradient(180deg, rgb(var(--glow) / var(--glow-a)), transparent);
+  }
+  /* The first thing on a page: its light runs up behind the top bar. */
+  .stock.top {
+    margin-top: calc(var(--bar) * -1);
+    padding-top: calc(var(--bar) + 28px);
+  }
+  :root {
+    --bar: 60px;
+  }
+  @media (min-width: 768px) {
+    :root {
+      --bar: 68px;
+    }
+  }
+  /* Bleed from the page column to the window's edges. */
+  .bleed {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+  }
+
+  /* The top bar is clear over the light and turns solid as soon as you scroll. */
+  .topbar {
+    background-color: rgb(var(--paper) / 0.94);
+  }
+  @supports (animation-timeline: scroll()) {
+    .topbar {
+      background-color: transparent;
+      animation: topbar linear both;
+      animation-timeline: scroll();
+      animation-range: 0 64px;
+    }
+  }
+  @keyframes topbar {
+    60%,
+    100% {
+      background-color: rgb(var(--paper) / 0.97);
+    }
+  }
+
+  /* ------------------------------------------------------------------ surfaces */
+  .sheet {
+    @apply rounded-card bg-paper-light;
+  }
+  /* Menus and dialogs. */
+  .glass-float {
+    @apply rounded-card border border-ink bg-paper-light shadow-lift;
+  }
+
+  /* ------------------------------------------------------------------ controls */
+  .btn {
+    @apply inline-flex min-h-[42px] select-none items-center justify-center gap-2 rounded-full px-5 py-2 text-[15px] font-bold leading-tight
+      active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+    transition:
+      background-color 0.18s ease,
+      transform 0.12s ease;
+  }
+  .btn-primary,
+  .btn-ink {
+    @apply btn bg-ink text-paper;
+  }
+  .btn-primary:not(:disabled):hover,
+  .btn-ink:not(:disabled):hover {
+    background-color: rgb(var(--ink) / 0.86);
+  }
+  .btn-ghost {
+    @apply btn bg-ink/10 text-ink;
+  }
+  .btn-ghost:not(:disabled):hover {
+    background-color: rgb(var(--ink) / 0.18);
+  }
+  .btn-danger {
+    @apply btn text-riso-redDark;
+    background-color: rgb(var(--riso-red-dark) / 0.12);
+  }
+  .btn-danger:not(:disabled):hover {
+    background-color: rgb(var(--riso-red-dark) / 0.2);
+  }
+  .btn-sm {
+    @apply min-h-[36px] px-4 py-1 text-[14px];
+  }
+  .icon-btn {
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink hover:bg-ink/10 disabled:opacity-30 disabled:hover:bg-transparent;
+  }
+  .input {
+    @apply w-full rounded-control border border-ink bg-ink/[0.06] px-4 py-3 text-[16px] text-ink placeholder:text-ink-muted outline-none;
+    transition: border-color 0.15s ease;
+  }
+  .input:focus {
+    border-color: rgb(var(--ink));
+  }
+  .label {
+    @apply mb-1.5 block text-[15px] font-bold text-ink;
+  }
+  /* Filters and small facts. */
+  .chip {
+    @apply inline-flex min-h-[34px] items-center whitespace-nowrap rounded-full bg-ink/10 px-3.5 py-1 text-[14px] font-semibold text-ink;
+  }
+  a.chip:hover,
+  button.chip:hover {
+    background-color: rgb(var(--ink) / 0.18);
+  }
+  .chip-on {
+    background-color: rgb(var(--ink)) !important;
+    color: rgb(var(--paper));
+  }
+  .kicker {
+    @apply text-[15px] font-medium text-ink-muted;
+  }
+  .eyebrow {
+    @apply text-[15px] text-ink-muted;
+  }
+  .link {
+    @apply font-semibold underline decoration-ink/40 decoration-1 underline-offset-4 hover:decoration-ink;
   }
   .note {
-    @apply rounded-2xl border px-3 py-2 text-sm;
+    @apply rounded-control bg-paper-light px-4 py-3 text-[15px];
   }
   .note-err {
-    @apply note border-riso-red bg-riso-red/10 text-riso-redDark;
+    @apply note text-riso-redDark;
+    background-color: rgb(var(--riso-red-dark) / 0.1);
   }
   .note-ok {
-    @apply note border-riso-green bg-riso-green/10 text-riso-green;
+    @apply note text-riso-green;
+    background-color: rgb(var(--riso-green) / 0.1);
   }
   .note-info {
-    @apply note border-ink bg-riso-yellow/50 text-ink;
+    @apply note text-ink;
   }
-  .dark .note-info {
-    @apply bg-riso-yellow/15;
-  }
-  /* Loading placeholder: a soft sheen moving across a paper block. */
   .skeleton {
-    @apply animate-shimmer rounded-2xl;
-    background-image: linear-gradient(90deg, rgb(var(--paper-dark)) 0%, rgb(var(--paper-light)) 50%, rgb(var(--paper-dark)) 100%);
+    @apply animate-shimmer rounded-art;
+    background-image: linear-gradient(90deg, rgb(var(--paper-light)) 0%, rgb(var(--paper-dark)) 50%, rgb(var(--paper-light)) 100%);
     background-size: 200% 100%;
   }
 
-  /*
-   * Night surfaces, solid in three depths (values from the tokens): .sheet / .glass-panel for panels,
-   * .glass-raised for cards you can press, .glass-float for menus and dialogs, .glass-nav for the sidebar.
-   */
-  :where(.dark) :is(.sheet, .glass-panel, .glass-raised, .glass-nav) {
-    position: relative;
+  /* A cover. YouTube's wide pictures of a song are the square cover with bars either side, so a centre crop is the cover. */
+  .frame {
+    @apply relative block overflow-hidden rounded-art bg-paper-dark;
+    aspect-ratio: 1;
   }
-  :where(.dark) .sheet,
-  :where(.dark) .glass-panel {
-    background-color: var(--g-panel-bg);
-    border-color: var(--g-panel-border);
-  }
-  :where(.dark) .glass-raised {
-    background-color: var(--g-raised-bg);
-    border-color: var(--g-raised-border);
-  }
-  :where(.dark) .sheet:where(a):where(:hover),
-  :where(.dark) .glass-raised:where(:hover) {
-    background-color: var(--g-raised-hover-bg);
-    border-color: var(--g-raised-hover-border);
-  }
-  :where(.dark) .glass-nav {
-    background-color: var(--g-nav-bg);
-    border-color: var(--g-nav-border);
-  }
-  .sheet,
-  .glass-raised {
-    transition-property: background-color, border-color, box-shadow, transform;
-    transition-duration: 250ms;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  .frame img {
+    @apply h-full w-full object-cover;
   }
 
-  /* Floating layers sit over content, so they blur on themselves (none of them holds a fixed child).
-     Stronger weight than the panels so a popover that is also a .sheet still becomes float glass. */
-  .dark .glass-float {
-    background-color: var(--g-float-bg);
-    border-color: var(--g-float-border);
-    box-shadow:
-      0 24px 64px -12px rgb(0 0 0 / 0.75);
+  /* A row in a list of songs: it lights up as one thing. */
+  .row {
+    @apply -mx-2 flex items-center gap-3.5 rounded-art px-2 py-1.5 transition-colors duration-150 hover:bg-ink/[0.07];
+  }
+  .row[data-now] .song-title,
+  [data-now] > .song-title {
+    color: rgb(var(--accent));
   }
 
-  /* Bars pinned over scrolling content (mobile header and tab bar). */
-  .dark .glass-bar {
-    background-color: var(--g-bar-bg);
-    border-color: var(--g-bar-border);
+  /* A sideways shelf that runs to the edge of the window. */
+  .shelf {
+    @apply no-scrollbar flex snap-x snap-proximity gap-4 overflow-x-auto md:gap-5;
+    --edge: max(16px, calc(50vw - 648px));
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+    scroll-padding-inline: var(--edge);
   }
-
-}
-
-@layer components {
-  /* Small caption beside a heading. (Section numbers are no longer shown.) */
-  .eyebrow {
-    @apply text-[14px] font-medium text-ink-muted;
-  }
-  .section-no {
-    display: none;
+  .shelf > * {
+    @apply shrink-0 snap-start;
   }
 
   /* Tooltip for icon-only controls: <button data-tip="Send">. Shown on hover and keyboard focus. */
@@ -225,10 +297,10 @@ details[open]::details-content {
     left: 50%;
     bottom: calc(100% + 8px);
     translate: -50% 4px;
-    padding: 4px 8px;
-    border-radius: 4px;
+    padding: 5px 9px;
+    border-radius: 6px;
     background: rgb(var(--ink));
-    color: rgb(var(--paper-light));
+    color: rgb(var(--paper));
     font: 600 13px/1.2 var(--font-sans), sans-serif;
     white-space: nowrap;
     pointer-events: none;
@@ -243,39 +315,32 @@ details[open]::details-content {
     opacity: 1;
     translate: -50% 0;
   }
-  .dark [data-tip]::after {
-    background: rgb(var(--paper-bright));
-    color: rgb(255 255 255);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.1),
-      0 8px 20px -8px rgb(0 0 0 / 0.9);
-  }
 
+  /* Long-form policy pages: big headings, comfortable measure, visible links. */
+  .legal h1 {
+    @apply display text-[34px] sm:text-[48px];
+  }
+  .legal h2 {
+    @apply headline mt-12 text-[26px];
+  }
+  .legal p,
+  .legal li {
+    @apply mt-3 text-[16px] leading-relaxed text-ink-soft;
+  }
+  .legal ul {
+    @apply mt-2 list-disc space-y-1 pl-5;
+  }
+  .legal a {
+    @apply link text-ink;
+  }
+  .legal strong {
+    @apply text-ink;
+  }
 }
 
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: rgb(var(--ink-faint)) transparent;
-}
-
-/* The tuner dial: ticks every 10px, taller every 50px, drawn at the bottom of the strip. */
-.dial-ticks {
-  background-image:
-    linear-gradient(90deg, rgb(var(--ink-muted)) 2px, transparent 2px), linear-gradient(90deg, rgb(var(--ink-faint) / 0.55) 2px, transparent 2px);
-  background-size:
-    50px 26px,
-    10px 13px;
-  background-repeat: repeat-x;
-  background-position: var(--tick-x, 0) 100%;
-}
-/* DialStrip: a tick every 5 of 100, edge to edge. */
-.strip-ticks {
-  background: linear-gradient(90deg, rgb(var(--ink)) 2px, transparent 2px) 0 100% / calc((100% - 2px) / 20) 100% repeat-x;
-}
-@property --v {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 0%;
 }
 .no-scrollbar {
   scrollbar-width: none;
@@ -297,28 +362,5 @@ details[open]::details-content {
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
-  }
-}
-
-/* Long-form policy pages: editorial headings, comfortable measure, visible links. */
-@layer components {
-  .legal h1 {
-    @apply headline text-[34px] leading-none sm:text-[44px];
-  }
-  .legal h2 {
-    @apply headline mt-10 text-2xl;
-  }
-  .legal p,
-  .legal li {
-    @apply mt-3 text-[15px] leading-relaxed text-ink-soft;
-  }
-  .legal ul {
-    @apply mt-2 list-disc space-y-1 pl-5;
-  }
-  .legal a {
-    @apply font-semibold text-ink underline decoration-riso-red decoration-2 underline-offset-4 hover:text-riso-red;
-  }
-  .legal strong {
-    @apply text-ink;
   }
 }

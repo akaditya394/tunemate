@@ -64,25 +64,25 @@ export function SignInMethods() {
   return (
     <section id="sign-in-methods" className="sheet scroll-mt-24 p-5">
       <h2 className="headline text-2xl">Sign-in methods</h2>
-      <p className="mt-1 text-[13px] text-ink-muted">Ways to log in to this account. Only you can see these.</p>
+      <p className="mt-1 text-[15px] text-ink-muted">Ways to log in to this account. Only you can see these.</p>
 
       <ul className="mt-4 divide-y divide-dashed divide-ink/30 border-y border-ink">
         <li className="flex items-center gap-3 py-3">
-          <span className="grid h-8 w-8 place-items-center border border-ink text-sm" aria-hidden>@</span>
+          <span className="grid h-8 w-8 place-items-center rounded-full border border-ink text-[15px]" aria-hidden>@</span>
           <div className="min-w-0 flex-1">
             <div className="font-semibold">Email &amp; password</div>
-            <div className="text-[13px] text-ink-muted">
+            <div className="text-[15px] text-ink-muted">
               {identities === null ? "Checking…" : hasEmail ? "Set up" : "Not set up. You signed up with Google."}
             </div>
           </div>
         </li>
         <li className="flex items-center gap-3 py-3">
-          <span className="grid h-8 w-8 place-items-center border border-ink bg-paper-light" aria-hidden>
+          <span className="grid h-8 w-8 place-items-center rounded-full border border-ink bg-paper-light" aria-hidden>
             <GoogleMark />
           </span>
           <div className="min-w-0 flex-1">
             <div className="font-semibold">Google</div>
-            <div className="truncate text-[13px] text-ink-muted">
+            <div className="truncate text-[15px] text-ink-muted">
               {identities === null
                 ? "Checking…"
                 : google
@@ -112,12 +112,12 @@ export function SignInMethods() {
               </button>
             )
           ) : (
-            <span className="shrink-0 text-[13px] text-ink-muted">Only method</span>
+            <span className="shrink-0 text-[15px] text-ink-muted">Only method</span>
           )}
         </li>
       </ul>
 
-      {confirming && <p className="mt-3 text-[13px] text-ink-soft">You&apos;ll only be able to log in with your email and password after this.</p>}
+      {confirming && <p className="mt-3 text-[15px] text-ink-soft">You&apos;ll only be able to log in with your email and password after this.</p>}
       {error && <p className="note-err mt-3">{error}</p>}
       {notice && <p className="note-ok mt-3">{notice}</p>}
     </section>

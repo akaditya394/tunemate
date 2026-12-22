@@ -34,12 +34,12 @@ describe("hubTiles", () => {
       corpseTurns: 1,
     };
     const t = Object.fromEntries(hubTiles(hub, () => "Monday").map((x) => [x.id, x]));
-    expect(t.weekly.title).toBe("Issue No. 07 is out");
-    expect(t.mixtapes.note).toBe("3 tapes in your mailbox, 2 unplayed.");
+    expect(t.weekly.title).toBe("Issue 7 is out");
+    expect(t.mixtapes.note).toBe("3 mixtapes in your mailbox, 2 unopened.");
     expect(t.mixtapes.badge).toBe("2 new");
     expect(t.today.note).toBe("6+ shared today");
-    expect(t.challenge.note).toBe("4 entries so far · closes Monday");
-    expect(t.takes).toMatchObject({ title: "“Vinyl is overrated”", quote: true, note: "9 votes · 12 takes in total" });
+    expect(t.challenge.note).toBe("4 entries so far. Closes Monday");
+    expect(t.takes).toMatchObject({ title: "“Vinyl is overrated”", quote: true, note: "9 votes on this one, 12 takes in all" });
     expect(t.corpse).toMatchObject({ title: "It's your turn", note: "1 chain is waiting on your song.", badge: "your move" });
   });
 });

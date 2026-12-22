@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/supabase/server";
 import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/Art";
 import { NavLinks } from "./NavLinks";
+import { Room } from "./Room";
 import { Credits } from "@/components/Credits";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
@@ -15,47 +16,37 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     supabase.from("corpse_games").select("id", { count: "exact", head: true }).eq("current_user_id", user.id).eq("status", "active").gt("turn_deadline", new Date().toISOString()),
   ]);
 
-  return (
-    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col md:flex-row">
-      {/* Desktop sidebar */}
-      {/* Tightens up on short windows, and scrolls as a last resort, so the credits are always reachable. */}
-      <aside className="scroll-thin sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-7 overflow-y-auto border-r border-ink px-4 py-7 md:flex glass-nav dark:border-r [@media(max-height:820px)]:gap-5 [@media(max-height:820px)]:py-5">
-        <div>
-          <Link href="/matches">
-            <Logo className="text-lg" />
-          </Link>
-        </div>
-        <NavLinks variant="side" badge={incoming ?? 0} communityBadge={myTurns ?? 0} />
-        <ThemeToggle withLabel className="mt-auto -mb-3" />
-        <Link href="/profile" className="group flex items-center gap-3">
-          <Avatar url={profile?.avatar_url} name={profile?.display_name ?? "You"} seed={user.id} className="h-10 w-10" />
-          <div className="min-w-0">
-            <div className="truncate font-semibold group-hover:text-riso-red">{profile?.display_name ?? "You"}</div>
-            <div className="text-[13px] text-ink-muted">Profile & privacy</div>
-          </div>
-        </Link>
-        <Credits className="-mt-3 pt-4 text-[13px]" />
-      </aside>
+  const name = profile?.display_name ?? "You";
 
-      {/* Mobile header */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-ink bg-paper px-4 py-3 md:hidden glass-bar dark:border-b">
-        <Link href="/matches">
-          <Logo />
-        </Link>
-        <div className="flex items-center gap-3">
-        <ThemeToggle />
-        <Link href="/profile" aria-label="Profile">
-          <Avatar url={profile?.avatar_url} name={profile?.display_name ?? "You"} seed={user.id} className="h-8 w-8 text-[13px]" />
-        </Link>
+  return (
+    <Room>
+      {/* One bar for both sizes: the words move to the bottom of the screen on phones. */}
+      <header className="topbar sticky top-0 z-30">
+        <div className="mx-auto flex h-[var(--bar)] w-full max-w-[1360px] items-center gap-5 px-4 md:px-8">
+          <Link href="/matches" className="shrink-0">
+            <Logo />
+          </Link>
+          <nav aria-label="Main" className="ml-6 hidden md:block">
+            <NavLinks variant="top" badge={incoming ?? 0} communityBadge={myTurns ?? 0} />
+          </nav>
+          <div className="ml-auto flex items-center gap-3">
+            <ThemeToggle />
+            <Link href="/profile" aria-label="Your profile and privacy" title={name}>
+              <Avatar url={profile?.avatar_url} name={name} seed={user.id} className="h-9 w-9 text-[15px]" />
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="min-w-0 flex-1 px-4 pb-28 pt-6 md:px-10 md:pb-12 md:pt-10">{children}</main>
+      <main className="mx-auto w-full min-w-0 max-w-[1360px] flex-1 px-4 pb-16 md:px-8 md:pb-24">{children}</main>
 
-      {/* Mobile tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden glass-bar dark:border-t">
+      <footer className="[main:has([data-chat])+&]:hidden border-t border-ink pb-[calc(58px+env(safe-area-inset-bottom))] md:pb-0">
+        <Credits className="mx-auto w-full max-w-[1360px] px-4 py-6 md:px-8" />
+      </footer>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-ink bg-paper pb-[env(safe-area-inset-bottom)] md:hidden">
         <NavLinks variant="bottom" badge={incoming ?? 0} communityBadge={myTurns ?? 0} />
       </nav>
-    </div>
+    </Room>
   );
 }

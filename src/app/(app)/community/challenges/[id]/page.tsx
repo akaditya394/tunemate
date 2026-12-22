@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { SKY } from "@tunemate/core/tokens/stage";
+import { glowVars } from "@/lib/inks";
+import { Light } from "@/components/Light";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/supabase/server";
 import { isUuid } from "@tunemate/core/validate";
@@ -24,10 +27,11 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
   if (!detail) notFound();
   const { challenge: c, open, mine, others, stats, authors } = detail;
   const author = (uid: string) => authorOf(authors, uid);
+  const lit = [...(mine ? [mine] : []), ...others].flatMap((s) => s.challenge_tracks.map((t) => t.art_url)).filter((u): u is string => !!u);
 
   const renderSubmission = (s: Submission, i: number) => (
     <li key={s.id} className="animate-fade-up" style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}>
-      <article className={`sheet overflow-hidden ${s.user_id === user.id ? "ring-2 ring-riso-red" : ""}`}>
+      <article className={"sheet overflow-hidden"}>
         <header className="flex items-center justify-between gap-2 border-b border-ink px-4 py-2.5">
           <Byline author={author(s.user_id)} when={timeAgo(s.created_at)} />
           {s.user_id === user.id ? (
@@ -41,20 +45,20 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
             .map((t) => (
               <li key={t.position}>
                 <SongRow song={t} index={t.position} size="sm">
-                  {t.note && <p className="mt-0.5 text-[14px] leading-snug text-ink-soft">{t.note}</p>}
+                  {t.note && <p className="mt-0.5 text-[15px] leading-snug text-ink-soft">{t.note}</p>}
                 </SongRow>
               </li>
             ))}
         </ol>
-        <div className="border-t border-ink/30 px-4 py-2.5">
+        <div className="border-t border-ink px-4 py-2.5">
           <ReactionBar kind="submission" targetId={s.id} counts={countBy(s.submission_reactions)} mine={s.submission_reactions.find((r) => r.user_id === user.id)?.emoji ?? null} />
         </div>
-        <div className="space-y-2 border-t border-ink bg-paper px-4 py-3">
+        <div className="space-y-2 border-t border-ink px-4 py-3">
           {s.submission_comments
             .map((cm) => (
-              <div key={cm.id} className="text-[14px] leading-snug">
+              <div key={cm.id} className="text-[15px] leading-snug">
                 <span className="font-semibold">{author(cm.user_id).display_name}</span> <span className="whitespace-pre-wrap break-words">{cm.body}</span>
-                <span className="ml-2 text-[13px] text-ink-muted">{timeAgo(cm.created_at)}</span>
+                <span className="ml-2 text-[15px] text-ink-muted">{timeAgo(cm.created_at)}</span>
                 {cm.user_id === user.id ? (
                   <span className="ml-2">
                     <ConfirmAction label="delete" confirm="Delete?" action={deleteSubmissionComment.bind(null, cm.id, id)} />
@@ -73,41 +77,45 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
   );
 
   return (
-    <div className="space-y-8 animate-fade-up">
-      <Link href="/community/challenges" className="text-[13px] text-ink-muted hover:text-riso-red">
-        ← All challenges
-      </Link>
-      <header className="relative overflow-hidden rounded-card bg-riso-yellow p-6 text-vinyl">
-        <p className="relative text-[14px] font-semibold text-vinyl/70">{open ? "Open now" : "Closed"} · 5-song challenge</p>
-        <h1 className="headline relative mt-2 text-[31px] leading-none sm:text-[41px]">{c.title}</h1>
-        {c.description && <p className="relative mt-2 max-w-xl text-lg leading-snug">{c.description}</p>}
-        <p className="relative mt-3 text-[13px]">
-          {new Date(c.starts_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })} – {new Date(c.ends_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
-        </p>
+    <div className="space-y-12">
+      <header className="stock bleed top pb-10" style={glowVars(SKY)}>
+        <Light left={lit[0]} right={lit[1]} />
+        <div className="flex flex-wrap items-center justify-between gap-x-6 text-[16px] text-ink-soft">
+          <Link href="/community/challenges" className="link">
+            All challenges
+          </Link>
+          <span>
+            {open ? "Open now" : "Closed"}, {new Date(c.starts_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })} to {new Date(c.ends_at).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          </span>
+        </div>
+        <h1 className="display mt-5 break-words text-[38px] sm:text-[60px]">
+          {c.title}
+        </h1>
+        {c.description && <p className="mt-3 max-w-[52ch] text-[17px] leading-snug text-ink-soft sm:text-[19px]">{c.description}</p>}
       </header>
 
       <section aria-label="Participation" className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat n={String(stats.entries)} label={stats.entries === 1 ? "Entry" : "Entries"} />
         <Stat n={String(stats.reactions)} label="Reactions" />
-        <Stat n={stats.topArtist ? stats.topArtist.name : "—"} label={stats.topArtist ? `Most picked artist · ${stats.topArtist.lists} lists` : "Most picked artist"} small />
-        <Stat n={stats.topSong ? stats.topSong.title : "—"} label={stats.topSong ? `Most picked song · ${stats.topSong.times}×` : "Most picked song"} small />
+        <Stat n={stats.topArtist ? stats.topArtist.name : "None yet"} label={stats.topArtist ? `Most picked artist, on ${stats.topArtist.lists} lists` : "Most picked artist"} small />
+        <Stat n={stats.topSong ? stats.topSong.title : "None yet"} label={stats.topSong ? `Most picked song, ${stats.topSong.times} times` : "Most picked song"} small />
       </section>
 
       {open && !mine && <ChallengeEntryForm challengeId={id} />}
 
       {mine && (
         <section>
-          <h2 className="label">Your five</h2>
+          <h2 className="display mb-4 text-[26px] sm:text-[32px]">Your five</h2>
           <ul>{renderSubmission(mine, 0)}</ul>
         </section>
       )}
 
       <section>
-        <h2 className="label">{mine ? "Everyone else" : "Entries"} · {others.length}</h2>
+        <h2 className="display mb-4 text-[26px] sm:text-[32px]">{mine ? "Everyone else" : "Entries"}</h2>
         {others.length ? (
-          <ul className="grid gap-5 lg:grid-cols-2">{others.map(renderSubmission)}</ul>
+          <ul className="grid items-start gap-x-8 gap-y-12 lg:grid-cols-2">{others.map(renderSubmission)}</ul>
         ) : (
-          <EmptyState title={open ? "No one else yet" : "No other entries"} body={open ? "Entries from other listeners show up here as they come in." : "This round has closed."} scribble="waiting room" />
+          <EmptyState title={open ? "No one else yet" : "No other entries"} body={open ? "Entries from other listeners show up here as they come in." : "This round has closed."} />
         )}
       </section>
     </div>
@@ -116,11 +124,11 @@ export default async function ChallengePage({ params }: { params: Promise<{ id: 
 
 function Stat({ n, label, small = false }: { n: string; label: string; small?: boolean }) {
   return (
-    <div className="sheet p-3">
-      <p className={`headline truncate leading-none ${small ? "text-[22px]" : "text-[25px]"}`} title={n}>
+    <div>
+      <p className={`headline truncate pb-1 ${small ? "text-[21px]" : "text-[21px]"}`} title={n}>
         {n}
       </p>
-      <p className="mt-1 text-[13px] text-ink-muted">{label}</p>
+      <p className="mt-1 text-[15px] text-ink-muted">{label}</p>
     </div>
   );
 }

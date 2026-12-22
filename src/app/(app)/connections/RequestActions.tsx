@@ -17,16 +17,16 @@ export function RequestActions({ connectionId }: { connectionId: string }) {
     });
 
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-start gap-1">
       <div className="flex gap-2">
-        <button type="button" disabled={pending} onClick={() => respond(false)} className="btn-ghost btn-sm">
-          Pass
-        </button>
-        <button type="button" disabled={pending} onClick={() => respond(true)} className="btn-primary btn-sm">
+        <button type="button" disabled={pending} onClick={() => respond(true)} className="btn-primary">
           Accept
         </button>
+        <button type="button" disabled={pending} onClick={() => respond(false)} className="btn-ghost">
+          Pass
+        </button>
       </div>
-      {error && <span className="text-[13px] text-riso-redDark">{error}</span>}
+      {error && <span className="text-[15px] text-riso-redDark">{error}</span>}
     </div>
   );
 }

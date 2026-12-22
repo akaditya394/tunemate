@@ -42,7 +42,7 @@ function SyncedAgo({ iso }: { iso: string | null }) {
 export function MusicAccounts({ accounts, counts }: { accounts: AccountStatus[]; counts: Record<string, number> }) {
   return (
     <section aria-labelledby="sources-heading" className="space-y-3">
-      <h2 id="sources-heading" className="kicker">
+      <h2 id="sources-heading" className="display text-[26px] sm:text-[32px]">
         Where your music lives
       </h2>
       <div className="grid gap-4">
@@ -119,7 +119,7 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
     });
 
   const disconnect = () => {
-    if (!confirm(`Disconnect ${meta.name}? Playlists you picked from that account will be removed from your crate. Public playlists you added by link stay.`)) return;
+    if (!confirm(`Disconnect ${meta.name}? Playlists you picked from that account will be removed from TuneMate. Public playlists you added by link stay.`)) return;
     act(async () => {
       const r = await disconnectMusicAccount(account.platform);
       setNote(r.ok ? { tone: "ok", text: r.message ?? "Disconnected." } : { tone: "err", text: r.error });
@@ -134,22 +134,21 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
       ? { dot: "bg-riso-yellow", text: "Connection expired" }
       : account.connected
         ? { dot: "bg-riso-green", text: account.accountLabel ? `Connected as ${account.accountLabel}` : "Connected" }
-        : { dot: "bg-paper", text: "Not connected" };
+        : { dot: "bg-ink/30", text: "Not connected" };
 
   return (
     <article className="sheet relative min-w-0 overflow-hidden">
-      <div className={`h-1.5 ${meta.stripe}`} aria-hidden />
       <div className="space-y-3 p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="headline text-2xl">{meta.name}</h3>
-            <p className="mt-2 flex items-center gap-2 text-[13px] text-ink-soft">
-              <span aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full border border-ink ${status.dot}`} />
+            <h3 className="headline text-[21px]">{meta.name}</h3>
+            <p className="mt-2 flex items-center gap-2 text-[15px] text-ink-soft">
+              <span aria-hidden className={`inline-block h-2.5 w-2.5 shrink-0 rounded-full ${status.dot}`} />
               <span className="truncate">{status.text}</span>
             </p>
           </div>
-          <p className="shrink-0 text-right text-[13px] text-ink-muted">
-            {count} in crate
+          <p className="shrink-0 text-right text-[15px] text-ink-muted">
+            {count} added
             {account.connected && (
               <>
                 <br />
@@ -159,7 +158,7 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
           </p>
         </div>
 
-        <p className="text-[14px] text-ink-soft">{account.available ? meta.blurb : account.unavailableReason}</p>
+        <p className="text-[15px] text-ink-soft">{account.available ? meta.blurb : account.unavailableReason}</p>
 
         <div className="flex flex-wrap gap-2">
           {account.available && !account.connected && (
@@ -179,7 +178,7 @@ function PlatformCard({ account, count, room }: { account: AccountStatus; count:
           )}
           {count > 0 && (
             <button type="button" onClick={refresh} disabled={pending} className="btn-ghost btn-sm">
-              ↻ Refresh all
+              Refresh all
             </button>
           )}
           {account.connected && (
@@ -268,9 +267,9 @@ function Picker({
   return (
     <div className="border-t border-ink pt-3">
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-3">
-        <p className="label">{limit ? `Room for ${limit} more in your crate` : `Your crate is full (${MAX_PLAYLISTS} playlists)`}</p>
-        <p className="text-[13px] text-ink-muted">
-          {chosen.size} chosen · {fresh.length} new
+        <p className="label">{limit ? `Room for ${limit} more` : `You're full (${MAX_PLAYLISTS} playlists)`}</p>
+        <p className="text-[15px] text-ink-muted">
+          {chosen.size} chosen, {fresh.length} new
         </p>
       </div>
       {fresh.length > 1 && limit > 0 && (
@@ -293,14 +292,14 @@ function Picker({
               />
               {p.coverUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={p.coverUrl} alt="" className="h-9 w-9 shrink-0 border border-ink object-cover" />
+                <img src={p.coverUrl} alt="" className="h-12 w-12 shrink-0 rounded-art object-cover" />
               ) : (
-                <span aria-hidden className="h-9 w-9 shrink-0 border border-ink bg-paper-dark" />
+                <span aria-hidden className="h-12 w-12 shrink-0 rounded-art bg-paper-dark" />
               )}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold">{p.title}</span>
-                <span className="block truncate text-[13px] text-ink-muted">
-                  {p.imported ? "already in your crate" : [p.trackCount != null ? `${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : null, p.note].filter(Boolean).join(" · ")}
+                <span className="block truncate text-[15px] font-semibold">{p.title}</span>
+                <span className="block truncate text-[15px] text-ink-muted">
+                  {p.imported ? "already added" : [p.trackCount != null ? `${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : null, p.note].filter(Boolean).join(" · ")}
                 </span>
               </span>
             </label>

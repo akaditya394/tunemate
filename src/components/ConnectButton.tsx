@@ -7,22 +7,24 @@ import { sendConnectionRequest, respondToRequest } from "@/app/actions/social";
 import type { ConnectionState } from "@tunemate/core/connections";
 export type { ConnectionState };
 
-export function ConnectButton({ otherId, initial, compact = false }: { otherId: string; initial: ConnectionState; compact?: boolean }) {
+export function ConnectButton({ otherId, initial, compact = false, quiet = false }: { otherId: string; initial: ConnectionState; compact?: boolean; quiet?: boolean }) {
   const [state, setState] = useState<ConnectionState>(initial);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const size = compact ? "btn-sm" : "";
+  // Next to a louder button, this one steps back.
+  const tone = quiet ? "btn-ghost" : "btn-primary";
 
   if (state.kind === "connected") {
     return (
-      <Link href={`/chat/${state.connectionId}`} className={`btn-ink ${size}`}>
+      <Link href={`/chat/${state.connectionId}`} className={`${tone} ${size}`}>
         Message
       </Link>
     );
   }
   if (state.kind === "outgoing") {
     return (
-      <span className={`btn cursor-default border-ink-muted text-ink-muted ${size}`} aria-live="polite">
+      <span className={`btn cursor-default text-ink-soft ${size}`} aria-live="polite">
         Request sent
       </span>
     );
@@ -49,11 +51,11 @@ export function ConnectButton({ otherId, initial, compact = false }: { otherId: 
     });
 
   return (
-    <span className="inline-flex flex-col items-end gap-1">
-      <button type="button" onClick={onClick} disabled={pending} className={`btn-primary ${size}`}>
+    <span className="inline-flex flex-col items-start gap-1">
+      <button type="button" onClick={onClick} disabled={pending} className={`${tone} ${size}`}>
         {pending ? "…" : state.kind === "incoming" ? "Accept" : "Connect"}
       </button>
-      {error && <span className="text-[13px] text-riso-redDark">{error}</span>}
+      {error && <span className="text-[15px] text-riso-redDark">{error}</span>}
     </span>
   );
 }

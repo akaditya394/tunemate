@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import type { LinkPreview } from "@tunemate/core/music/links";
-import { CoverArt } from "./Art";
+import { videoId } from "@/lib/player";
+import { Frame } from "./Frame";
+import { Light } from "./Light";
+import { PlayIcon } from "./PlayButton";
 
 const PLATFORM: Record<LinkPreview["platform"], string> = {
   spotify: "Spotify",
@@ -10,64 +13,43 @@ const PLATFORM: Record<LinkPreview["platform"], string> = {
   apple: "Apple Music",
 };
 
-/**
- * A song or playlist shared in chat, as a small record sleeve: artwork with the disc peeking out, tinted with
- * the sleeve's own colour, and an inline player on tap.
- */
+/** A song or playlist shared in chat. YouTube songs play in the docked player; anything else opens its own player in place. */
 export function LinkPreviewCard({ preview, mine }: { preview: LinkPreview; mine: boolean }) {
   const [playing, setPlaying] = useState(false);
   const tall = preview.kind === "playlist" || preview.kind === "album" || preview.kind === "artist";
-  const embedHeight = preview.platform === "spotify" ? (tall ? 352 : 152) : preview.platform === "apple" ? (tall ? 450 : 175) : 200;
+  const embedHeight = preview.platform === "spotify" ? (tall ? 352 : 152) : preview.platform === "apple" ? (tall ? 450 : 175) : undefined;
+  const song = !tall && videoId(preview.url) ? { title: preview.title, artist: preview.subtitle ?? "YouTube", url: preview.url } : undefined;
 
+  if (playing && preview.embedUrl) {
+    return (
+      <iframe
+        src={preview.embedUrl}
+        title={preview.title}
+        className="mt-2 block w-[440px] max-w-full rounded-card bg-black"
+        style={embedHeight ? { height: embedHeight } : { aspectRatio: "16 / 9" }}
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+      />
+    );
+  }
   return (
-    <div
-      className={`relative mt-1.5 w-72 max-w-full overflow-hidden rounded-[14px] border border-ink bg-paper-light text-ink shadow-lift dark:border-white/10 dark:bg-white/[0.05] ${
-        mine ? "rounded-br-[4px]" : "rounded-bl-[4px]"
-      }`}
-    >
-      {playing && preview.embedUrl ? (
-        <iframe
-          src={preview.embedUrl}
-          title={preview.title}
-          className="relative w-full"
-          style={{ height: embedHeight }}
-          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-          loading="lazy"
-        />
-      ) : (
-        <button type="button" onClick={() => setPlaying(true)} className="group relative flex w-full items-center gap-3.5 p-2.5 pr-3 text-left" aria-label={`Play ${preview.title}`}>
-          <div className="relative mr-3 shrink-0">
-            {/* the record, sliding out of its sleeve on hover */}
-            <div
-              aria-hidden
-              className="absolute inset-y-[6%] right-0 aspect-square rounded-full bg-vinyl transition-transform duration-500 ease-out group-hover:translate-x-[38%]"
-              style={{ backgroundImage: "repeating-radial-gradient(circle, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px)" }}
-            >
-              <span className="absolute inset-[42%] rounded-full bg-riso-red" />
-            </div>
-            <CoverArt url={preview.imageUrl} seed={preview.url} className="relative h-16 w-16 translate-x-1 rounded-2xl shadow-lift" />
-            <span className="absolute inset-0 translate-x-1 grid place-items-center rounded-2xl bg-black/40 opacity-0 transition-opacity duration-300 ease-out group-hover:opacity-100">
-              <svg viewBox="0 0 24 24" className="h-7 w-7" fill="#fff" aria-hidden>
-                <path d="M8 5v14l11-7z" />
-              </svg>
-            </span>
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[13px] font-semibold text-riso-red">♫ {mine ? "You shared" : "Shared with you"}</div>
-            <div className="mt-0.5 line-clamp-2 text-[15px] font-semibold leading-tight">{preview.title}</div>
-            <div className="mt-0.5 truncate text-[13px] text-ink-soft">{preview.subtitle ?? `${PLATFORM[preview.platform]} ${preview.kind}`}</div>
-          </div>
-        </button>
-      )}
-      <a
-        href={preview.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="relative flex items-center justify-between border-t border-ink/30 px-3 py-1.5 text-[13px] text-ink-muted hover:text-ink dark:border-white/10"
-      >
-        <span>{playing ? "Playing here" : "Tap the sleeve to play"}</span>
-        <span>Open in {PLATFORM[preview.platform]} ↗</span>
-      </a>
+    <div className={`stock mt-2 flex w-[420px] max-w-full items-center gap-4 overflow-hidden p-3 text-left ${mine ? "ml-auto" : ""}`}>
+      <Light left={preview.imageUrl} />
+      <span className="group relative w-24 shrink-0 sm:w-28">
+        <Frame url={preview.imageUrl} seed={preview.url} label={preview.title} play={song} className="w-full" />
+        {!song && preview.embedUrl && (
+          <button type="button" onClick={() => setPlaying(true)} aria-label={`Play ${preview.title}`} className="absolute inset-0 grid place-items-center rounded-art bg-black/40 text-white hover:bg-black/55">
+            <PlayIcon className="h-8 w-8" />
+          </button>
+        )}
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="line-clamp-2 break-words text-[18px] font-bold leading-tight">{preview.title}</p>
+        {preview.subtitle && <p className="mt-1 truncate text-[16px] text-ink-soft">{preview.subtitle}</p>}
+        <a href={preview.url} target="_blank" rel="noopener noreferrer" className="link mt-2 inline-block text-[15px]">
+          Open in {PLATFORM[preview.platform]}
+        </a>
+      </div>
     </div>
   );
 }

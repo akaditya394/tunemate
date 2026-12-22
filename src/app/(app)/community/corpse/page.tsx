@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { Folds } from "./Folds";
 import { requireUser } from "@/lib/supabase/server";
 import { getCorpseGames } from "@/server/services/corpse-reads";
 import { authorOf, type CorpseGame } from "@tunemate/core/api/community";
 import { CORPSE_LENGTH, CORPSE_MODES, formatLeft } from "@tunemate/core/corpse/shared";
 import { ago } from "@tunemate/core/format";
 import type { Author } from "@tunemate/core/community/shared";
-import { PageHeader } from "@/components/PageHeader";
+import { DiscoverHeader } from "@/app/(app)/community/DiscoverHeader";
 import { EmptyState } from "@/components/EmptyState";
 import { CommunityTabs } from "../CommunityTabs";
 
@@ -14,33 +15,25 @@ export const metadata = { title: "Exquisite Corpse" };
 function GameCard({ game, line, accent, delay }: { game: CorpseGame; line: React.ReactNode; accent?: boolean; delay: number }) {
   const mode = CORPSE_MODES.find((m) => m.id === game.mode)!;
   return (
-    <Link
-      href={`/community/corpse/${game.id}`}
-      className={`sheet glass-raised group block animate-fade-up p-4 transition duration-200 ease-out hover:-translate-y-0.5 ${accent ? "ring-2 ring-riso-red ring-offset-2 ring-offset-paper" : ""}`}
-      style={{ animationDelay: `${delay}ms` }}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <p className="headline line-clamp-2 text-[22px] leading-[1.05] group-hover:text-riso-red">{game.theme ? `“${game.theme}”` : "A blind chain"}</p>
-        <span className="chip shrink-0 py-0.5 text-[13px]">{mode.label}</span>
-      </div>
-      <div className="mt-3 flex gap-1" aria-label={`${game.turns_taken} of ${CORPSE_LENGTH} songs`}>
-        {Array.from({ length: CORPSE_LENGTH }, (_, i) => (
-          <span
-            key={i}
-            className={`h-2 flex-1 rounded-[1px] border border-ink ${i < game.turns_taken ? (game.status === "complete" ? "bg-riso-green" : "bg-riso-red") : "bg-paper-light"}`}
-          />
-        ))}
-      </div>
-      <p className="mt-2 text-[13px] text-ink-muted">{line}</p>
+    <Link href={`/community/corpse/${game.id}`} className={`sheet group flex min-h-[190px] animate-fade-up flex-col p-5 transition-colors duration-200 hover:bg-paper-dark ${accent ? "ring-2 ring-accent" : ""}`} style={{ animationDelay: `${delay}ms` }}>
+      <span className="text-[15px] text-ink-muted">{mode.label}</span>
+      <span className="display mt-1 line-clamp-3 break-words text-[24px] sm:text-[28px]">{game.theme ?? "A blind chain"}</span>
+      <span className="mt-auto flex items-center gap-4 pt-6">
+        <Folds taken={game.turns_taken} />
+        <span className="shrink-0 text-[15px] tabular-nums text-ink-muted">
+          {game.turns_taken} of {CORPSE_LENGTH}
+        </span>
+      </span>
+      <span className="pt-2 text-[16px]">{line}</span>
     </Link>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-3">
-      <h2 className="kicker">{title}</h2>
-      <div className="grid gap-4 sm:grid-cols-2">{children}</div>
+    <section className="space-y-5">
+      <h2 className="display text-[26px] sm:text-[32px]">{title}</h2>
+      <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{children}</div>
     </section>
   );
 }
@@ -53,21 +46,15 @@ export default async function CorpseHubPage() {
   const delay = () => Math.min(d++, 8) * 40;
 
   return (
-    <div className="space-y-8 animate-fade-up">
-      <PageHeader
-        kicker="Community · Exquisite corpse"
-        title={
-          <>
-            Pass the <span className="text-riso-red">tape</span>
-          </>
-        }
+    <div className="space-y-12">
+      <DiscoverHeader page="corpse"
+        lines={["Exquisite","corpse"]}
         standfirst="A playlist made blind. Each player sees only the previous song, adds one that connects, and passes it on. After ten songs, the whole chain is revealed."
-        scribble="fold here ✂"
       >
-        <Link href="/community/corpse/new" className="btn-primary mt-4">
-          Start a chain →
+        <Link href="/community/corpse/new" className="btn-primary">
+          Start a chain
         </Link>
-      </PageHeader>
+      </DiscoverHeader>
       <CommunityTabs />
 
       {nothing && (
@@ -76,14 +63,13 @@ export default async function CorpseHubPage() {
           body="Start one with a match, a few friends or the whole community. You pick the opening song."
           href="/community/corpse/new"
           cta="Start a chain"
-          scribble="side A: blank"
         />
       )}
 
       {yourTurn.length > 0 && (
-        <Section title={`Your turn · ${yourTurn.length}`}>
+        <Section title={"Your turn"}>
           {yourTurn.map((g) => (
-            <GameCard key={g.id} game={g} accent delay={delay()} line={<span className="font-bold text-riso-red">Your move · {formatLeft(g.turn_deadline)}</span>} />
+            <GameCard key={g.id} game={g} accent delay={delay()} line={<span className="font-bold text-accent">Your move, {formatLeft(g.turn_deadline)}</span>} />
           ))}
         </Section>
       )}
@@ -94,19 +80,19 @@ export default async function CorpseHubPage() {
               key={g.id}
               game={g}
               delay={delay()}
-              line={g.current_user_id ? `${who(g.current_user_id)!.display_name} is up · ${formatLeft(g.turn_deadline)}` : "Next turn is open to anyone"}
+              line={g.current_user_id ? `${who(g.current_user_id)!.display_name} is up, ${formatLeft(g.turn_deadline)}` : "Next turn is open to anyone"}
             />
           ))}
         </Section>
       )}
       {joinable.length > 0 && (
-        <Section title="Open chains · jump in">
+        <Section title="Jump in">
           {joinable.map((g) => (
             <GameCard
               key={g.id}
               game={g}
               delay={delay()}
-              line={g.current_user_id ? `Someone's on it · ${formatLeft(g.turn_deadline)}` : `Next turn is free · song ${g.turns_taken + 1} of ${CORPSE_LENGTH}`}
+              line={g.current_user_id ? `Someone's on it, ${formatLeft(g.turn_deadline)}` : `Next turn is free: song ${g.turns_taken + 1} of ${CORPSE_LENGTH}`}
             />
           ))}
         </Section>

@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 import { createClient } from "@/lib/supabase/server";
-import { OG as C, brandFonts, clip } from "@/lib/og";
+import { OG as C, brandFonts, clip, ogCover } from "@/lib/og";
 import type { TasteProfile } from "@tunemate/core/taste/profile";
 
 /**
@@ -33,24 +33,36 @@ export async function GET() {
     ["Nostalgia", p.dna.nostalgia],
     ["Niche", p.dna.niche],
   ];
-  const foot = `From ${p.playlistCount} ${p.playlistCount === 1 ? "playlist" : "playlists"} · ${p.trackCount} songs`;
+  const foot = `From ${p.playlistCount} ${p.playlistCount === 1 ? "playlist" : "playlists"}, ${p.trackCount} songs`;
   const tag = "Find your people through music";
   const fonts = await brandFonts(
     ["TuneMate My musical DNA is Top artists Genres Era 0123456789—%", name, p.personality.name, p.personality.reason, foot, tag, decade ?? "", ...artists, ...families, ...families.map((g) => g.toUpperCase()), ...dials.map((d) => d[0])].join(" "),
   );
 
+  const art = [...new Set([...p.repeatTracks, ...Object.values(p.tracks)].map((t) => t.art).filter((a): a is string => !!a))].slice(0, 5);
+  const covers = (await Promise.all(art.map(ogCover))).filter((c): c is string => !!c);
+
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.night, color: C.light, fontFamily: "Familjen", fontWeight: 500, padding: 56 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34, fontWeight: 700 }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: C.night, color: C.light, fontFamily: "Schibsted", fontWeight: 500, padding: 56 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 34, fontWeight: 800 }}>
           <span style={{ letterSpacing: -1 }}>TuneMate</span>
           <span style={{ color: C.dim, fontSize: 28 }}>My musical DNA</span>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 36, background: C.yellow, color: C.ink, borderRadius: 40, padding: "44px 48px 48px" }}>
-          <span style={{ fontSize: 30 }}>{name} is</span>
-          <span style={{ marginTop: 10, fontWeight: 700, fontSize: p.personality.name.length > 22 ? 100 : 124, lineHeight: 0.95, letterSpacing: -4 }}>{p.personality.name}</span>
-          <span style={{ marginTop: 24, fontSize: 34, lineHeight: 1.25 }}>{p.personality.reason}</span>
+        {covers.length === 5 && (
+          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 40 }}>
+            {covers.map((c, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={i} src={c} alt="" width={181} height={181} style={{ borderRadius: 10, objectFit: "cover" }} />
+            ))}
+          </div>
+        )}
+
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 40 }}>
+          <span style={{ fontSize: 30, color: C.dim }}>{name} is</span>
+          <span style={{ marginTop: 10, fontWeight: 800, fontSize: p.personality.name.length > 18 ? 88 : 112, lineHeight: 0.95, letterSpacing: -4 }}>{p.personality.name}</span>
+          <span style={{ marginTop: 24, fontSize: 32, lineHeight: 1.25 }}>{p.personality.reason}</span>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", marginTop: 44, rowGap: 36 }}>
@@ -58,13 +70,10 @@ export async function GET() {
             <div key={label} style={{ display: "flex", flexDirection: "column", width: 462 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
                 <span style={{ fontSize: 30 }}>{label}</span>
-                <span style={{ fontSize: 56, fontWeight: 700, lineHeight: 1, letterSpacing: -2 }}>{value === null ? "—" : value}</span>
+                <span style={{ fontSize: 40, fontWeight: 800, lineHeight: 1, letterSpacing: -2 }}>{value === null ? "—" : value}</span>
               </div>
-              <div style={{ display: "flex", position: "relative", height: 46, marginTop: 10, justifyContent: "space-between", alignItems: "flex-end" }}>
-                {Array.from({ length: 21 }, (_, i) => (
-                  <div key={i} style={{ display: "flex", width: 4, height: 28, background: value !== null && i * 5 <= value ? C.light : "#4a463b" }} />
-                ))}
-                {value !== null && <div style={{ display: "flex", position: "absolute", left: (462 * value) / 100 - 4, top: 0, width: 8, height: 46, borderRadius: 4, background: C.coral }} />}
+              <div style={{ display: "flex", height: 8, marginTop: 14, borderRadius: 4, background: C.track }}>
+                <div style={{ display: "flex", width: (462 * (value ?? 0)) / 100, height: 8, borderRadius: 4, background: C.coral }} />
               </div>
             </div>
           ))}
@@ -74,7 +83,7 @@ export async function GET() {
           <div style={{ display: "flex", flexDirection: "column", flex: 1.3 }}>
             <span style={{ fontSize: 26, color: C.dim }}>Top artists</span>
             {artists.map((a) => (
-              <span key={a} style={{ fontSize: 50, fontWeight: 700, letterSpacing: -1.5, marginTop: 10 }}>
+              <span key={a} style={{ fontSize: 38, fontWeight: 800, letterSpacing: -1.5, marginTop: 10 }}>
                 {a}
               </span>
             ))}
@@ -82,7 +91,7 @@ export async function GET() {
           <div style={{ display: "flex", flexDirection: "column", flex: 1 }}>
             <span style={{ fontSize: 26, color: C.dim }}>Genres</span>
             {families.map((g) => (
-              <span key={g} style={{ fontSize: 34, fontWeight: 700, marginTop: 12, textTransform: "capitalize" }}>
+              <span key={g} style={{ fontSize: 34, fontWeight: 800, marginTop: 12, textTransform: "capitalize" }}>
                 {g}
               </span>
             ))}
@@ -90,7 +99,7 @@ export async function GET() {
           {decade && (
             <div style={{ display: "flex", flexDirection: "column" }}>
               <span style={{ fontSize: 26, color: C.dim }}>Era</span>
-              <span style={{ fontSize: 42, fontWeight: 700, marginTop: 10, color: C.coral }}>{decade}</span>
+              <span style={{ fontSize: 34, fontWeight: 800, marginTop: 10 }}>{decade}</span>
             </div>
           )}
         </div>
