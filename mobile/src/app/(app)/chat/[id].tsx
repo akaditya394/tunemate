@@ -3,27 +3,28 @@
  * sending through POST /messages so song links get their preview card, and icebreakers from what you share.
  */
 import { useQueryClient } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import * as Linking from "expo-linking";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Path } from "react-native-svg";
 import { MESSAGE_MAX, checkMessage, type Chat, type ChatMessage } from "@tunemate/core/api/people";
 import { ago } from "@tunemate/core/format";
+import { glowFor } from "@tunemate/core/tokens/stage";
 import { ApiError } from "@/api/client";
 import { useSendIcebreaker, useSendMessage } from "@/api/mutations";
 import { useChat, useIcebreakers } from "@/api/queries";
 import { supabase } from "@/lib/supabase";
 import { Avatar } from "@/ui/Avatar";
-import { Button } from "@/ui/Button";
-import { surface } from "@/ui/Glass";
+import { Button, IconButton } from "@/ui/Button";
+import { Cover, PlayIcon } from "@/ui/Cover";
+import { Light } from "@/ui/Light";
 import { Safety } from "@/ui/Safety";
 import { Sheet } from "@/ui/Sheet";
 import { ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
-import { font, useTheme } from "@/ui/theme";
+import { goBack } from "@/ui/Screen";
+import { font, radius, useTheme } from "@/ui/theme";
 
 /** Messages shown before the server confirms them carry a temporary id with this prefix. */
 const PENDING = "pending:";
@@ -65,31 +66,32 @@ function Bubble({ m, mine, time }: { m: ChatMessage; mine: boolean; time: boolea
   const sending = m.id.startsWith(PENDING);
   return (
     <View style={[styles.bubbleWrap, mine ? styles.right : styles.left, sending && styles.sending]} accessibilityState={{ busy: sending }}>
-      <View style={[styles.bubble, { borderRadius: 20 }, mine ? { backgroundColor: t.c.block.red, borderBottomRightRadius: 6 } : { backgroundColor: t.c.wash, borderBottomLeftRadius: 6 }]}>
-        <Text tone={mine ? "dark" : "ink"} selectable>
-          <Linkified text={m.body} />
-        </Text>
-        {p && (
-          <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={[styles.preview, { backgroundColor: "rgba(0,0,0,0.45)", borderRadius: 14 }]}>
-            {p.imageUrl ? <Image source={{ uri: p.imageUrl }} style={[styles.previewArt, { borderRadius: t.radii.art }]} contentFit="cover" /> : null}
-            <View style={styles.flex}>
-              <Text variant="small" weight={600} tone="cream" numberOfLines={2}>
-                {p.title}
+      {/* A message that is only a song link shows just the song. */}
+      {p && m.body.trim() === p.url ? null : (
+        <View style={mine ? [styles.bubble, { backgroundColor: t.c.wash }] : styles.plain}>
+          <Text size={17} selectable>
+            <Linkified text={m.body} />
+          </Text>
+        </View>
+      )}
+      {p && (
+        <Pressable accessibilityRole="link" accessibilityLabel={`Play ${p.title}`} onPress={() => Linking.openURL(p.url)} style={({ pressed }) => [styles.preview, { backgroundColor: t.c.raised }, pressed && { opacity: 0.8 }]}>
+          <Cover url={p.imageUrl} seed={p.title} size={64} style={styles.previewArt} />
+          <View style={styles.flex}>
+            <Text variant="title" size={15} numberOfLines={2}>
+              {p.title}
+            </Text>
+            {p.subtitle ? (
+              <Text variant="small" tone="muted" numberOfLines={1}>
+                {p.subtitle}
               </Text>
-              {p.subtitle ? (
-                <Text variant="small" tone="cream" numberOfLines={1} style={styles.dim}>
-                  {p.subtitle}
-                </Text>
-              ) : null}
-              <Text variant="label" size={13} tone="cream">
-                ▶ Play
-              </Text>
-            </View>
-          </Pressable>
-        )}
-      </View>
+            ) : null}
+          </View>
+          <PlayIcon size={20} />
+        </Pressable>
+      )}
       {(sending || time) && (
-        <Text variant="label" size={13} tone="muted" style={mine ? styles.timeRight : undefined}>
+        <Text variant="small" size={13} tone="muted" style={mine ? styles.timeRight : undefined}>
           {sending ? "Sending…" : ago(m.created_at)}
         </Text>
       )}
@@ -104,14 +106,16 @@ function Icebreakers({ otherId, otherName, open, onClose, onSent }: { otherId: s
   const questions = q.data?.ok ? q.data.questions : [];
   return (
     <Sheet open={open} onClose={onClose}>
-      <Text variant="kicker">Icebreakers</Text>
-      <Text variant="small" tone="soft">
+      <Text variant="display" size={24}>
+        Break the ice
+      </Text>
+      <Text tone="soft">
         Questions from what you and {otherName} share. Tap one to send it.
       </Text>
       {q.isPending ? (
         <Loading label="Finding something to say…" />
       ) : q.isError || (q.data && !q.data.ok) ? (
-        <Text variant="small" tone="red">
+        <Text variant="small" size={15} tone="danger">
           {q.data && !q.data.ok ? q.data.error : errorMessage(q.error)}
         </Text>
       ) : (
@@ -133,14 +137,14 @@ function Icebreakers({ otherId, otherName, open, onClose, onSent }: { otherId: s
             }}
             style={({ pressed }) => [styles.ice, pressed && { opacity: 0.7 }]}
           >
-            <Text variant="label" size={13} tone="red">
+            <Text variant="small" tone="muted">
               {ib.tag}
             </Text>
-            <Text>{ib.text}</Text>
+            <Text size={17} weight={600}>{ib.text}</Text>
           </Pressable>
         ))
       )}
-      {error && <Text variant="small" tone="red">{error}</Text>}
+      {error && <Text variant="small" size={15} tone="danger">{error}</Text>}
       <Button kind="ghost" label="Close" onPress={onClose} />
     </Sheet>
   );
@@ -190,19 +194,18 @@ export default function ChatScreen() {
 
   return (
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: t.c.paper }]} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-      <View style={[styles.head, surface("bar", t), { paddingTop: insets.top + 8, borderTopWidth: 0, borderLeftWidth: 0, borderRightWidth: 0 }]}>
-        <Text variant="label" tone="ink" accessibilityRole="button" onPress={() => (router.canGoBack() ? router.back() : router.replace("/chats"))} suppressHighlighting>
-          ←
-        </Text>
+      <Light glow={glowFor(chat?.other.id ?? id)} height={insets.top + 170} />
+      <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
+        <IconButton name="back" label="Back" onPress={() => goBack("/chats")} />
         {chat ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Open ${chat.other.display_name}'s profile`} onPress={() => router.push({ pathname: "/member/[id]", params: { id: chat.other.id } })} style={styles.who}>
             <Avatar name={chat.other.display_name} url={chat.other.avatar_url} seed={chat.other.id} size={38} />
             <View style={styles.flex}>
-              <Text variant="headline" size={18} numberOfLines={1}>
+              <Text variant="title" size={18} numberOfLines={1}>
                 {chat.other.display_name}
               </Text>
               {chat.score !== null && (
-                <Text variant="label" size={13} tone="red">
+                <Text variant="small" tone="soft">
                   {chat.score}% in tune
                 </Text>
               )}
@@ -231,51 +234,40 @@ export default function ChatScreen() {
           keyboardShouldPersistTaps="handled"
           ListFooterComponent={
             rows.length === 0 ? (
-              <Text variant="standfirst" style={styles.empty}>
-                Nothing yet. Break the silence with a banger.
-              </Text>
+              <View style={styles.empty}>
+                <Text variant="display" size={32}>
+                  You both said yes
+                </Text>
+                <Text size={17} tone="soft">
+                  Say hi to {chat!.other.display_name}, or open with a song. Paste a YouTube or Spotify link and it turns into a cover you can play.
+                </Text>
+              </View>
             ) : undefined
           }
         />
       )}
 
       {chat && (
-        <View style={[styles.composer, surface("bar", t), { paddingBottom: insets.bottom + 10, borderBottomWidth: 0, borderLeftWidth: 0, borderRightWidth: 0 }]}>
+        <View style={[styles.composer, { paddingBottom: insets.bottom + 10 }]}>
           {error && (
-            <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+            <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
               {error}
             </Text>
           )}
           <View style={styles.inputRow}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Icebreakers" onPress={() => setIce(true)} style={[styles.iceBtn, surface("raised", t)]}>
-              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke={t.c.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <Path d="M4 5h16v11H10l-5 4v-4H4z" />
-                <Path d="M12 8v5M9.5 10.5h5" />
-              </Svg>
-            </Pressable>
+            <IconButton name="plus" label="Icebreakers" size={46} onPress={() => setIce(true)} />
             <TextInput
               value={draft}
               onChangeText={setDraft}
-              placeholder="Message, or paste a song link…"
-              placeholderTextColor={t.c.inkFaint}
-              selectionColor={t.c.yellow}
+              placeholder="Message or song link"
+              placeholderTextColor={t.c.muted}
+              selectionColor={t.c.accent}
               multiline
               maxLength={MESSAGE_MAX}
               accessibilityLabel="Message"
-              style={[styles.input, surface("panel", t), { color: t.c.ink, fontFamily: font(), borderRadius: t.radii.card + 6 }]}
+              style={[styles.input, { color: t.c.ink, fontFamily: font(), backgroundColor: t.c.wash }]}
             />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Send"
-              accessibilityState={{ disabled: !draft.trim() }}
-              disabled={!draft.trim()}
-              onPress={submit}
-              style={({ pressed }) => [styles.iceBtn, { backgroundColor: t.c.red, opacity: draft.trim() ? 1 : 0.45 }, pressed && styles.pressed]}
-            >
-              <Svg width={20} height={20} viewBox="0 0 24 24">
-                <Path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" fill={t.c.vinyl} />
-              </Svg>
-            </Pressable>
+            <Button label="Send" disabled={!draft.trim()} onPress={submit} style={styles.send} />
           </View>
         </View>
       )}
@@ -293,19 +285,18 @@ const styles = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingBottom: 10 },
   who: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
   list: { padding: 16, gap: 10 },
-  empty: { textAlign: "center", marginVertical: 40 },
+  empty: { gap: 10, paddingVertical: 24 },
   bubbleWrap: { maxWidth: "82%", gap: 3 },
   left: { alignSelf: "flex-start" },
   right: { alignSelf: "flex-end" },
   timeRight: { textAlign: "right" },
-  bubble: { paddingHorizontal: 14, paddingVertical: 10, gap: 8 },
-  preview: { flexDirection: "row", gap: 10, padding: 8, alignItems: "center" },
-  previewArt: { width: 48, height: 48 },
-  dim: { opacity: 0.8 },
+  bubble: { borderRadius: 18, paddingHorizontal: 16, paddingVertical: 10 },
+  plain: { paddingVertical: 3 },
+  preview: { flexDirection: "row", gap: 12, paddingRight: 14, alignItems: "center", borderRadius: radius.art, overflow: "hidden", width: 290, maxWidth: "100%" },
+  previewArt: { borderRadius: 0 },
   composer: { paddingHorizontal: 12, paddingTop: 10, gap: 6 },
   inputRow: { flexDirection: "row", alignItems: "flex-end", gap: 8 },
-  iceBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  input: { flex: 1, minHeight: 44, maxHeight: 140, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 15 },
-  pressed: { transform: [{ scale: 0.94 }] },
+  send: { minHeight: 46, paddingHorizontal: 18 },
+  input: { flex: 1, minHeight: 46, maxHeight: 140, borderRadius: 23, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 12, fontSize: 16 },
   ice: { paddingVertical: 10, gap: 3 },
 });

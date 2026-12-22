@@ -20,7 +20,7 @@ export default function YouTubeReturn() {
       if (!live) return;
       if (err) return setError(err);
       await qc.invalidateQueries({ queryKey: ["playlists"] });
-      router.replace("/crate");
+      router.replace({ pathname: "/crate", params: { add: "youtube" } });
     });
     return () => {
       live = false;
@@ -31,10 +31,10 @@ export default function YouTubeReturn() {
 
   if (!error) return <Loading label="Connecting YouTube Music…" />;
   return (
-    <Screen kicker="YouTube Music" title={["", "Hmm."]}>
+    <Screen title="Couldn't connect" back="/crate">
       <View style={{ gap: 16 }}>
-        <Text variant="standfirst">{error}</Text>
-        <Button label="Back to your crate" onPress={() => router.replace("/crate")} />
+        <Text size={17} tone="soft">{error}</Text>
+        <Button label="Back to your playlists" onPress={() => router.replace("/crate")} />
       </View>
     </Screen>
   );

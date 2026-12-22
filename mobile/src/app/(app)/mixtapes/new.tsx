@@ -1,5 +1,5 @@
 /**
- * Make a mixtape, as on the website: pick a theme, label it, choose 5–10 songs from your own playlists in order,
+ * Make a mixtape, as on the website: pick a theme, name it, choose 5–10 songs from your own playlists in order,
  * and send it to up to 10 of your matches or connections (POST /api/v1/community/mixtapes). `?to=` preselects one.
  */
 import { router, useLocalSearchParams } from "expo-router";
@@ -9,11 +9,10 @@ import { MIXTAPE_MAX, MIXTAPE_MIN, MIXTAPE_THEMES, type LibrarySong, type Mixtap
 import { useCreateMixtape } from "@/api/mutations";
 import { useLibrary, useSendable } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
-import { Art, Back, tapeInk } from "@/ui/Bits";
-import { Button } from "@/ui/Button";
+import { Button, Chip, Icon, IconButton } from "@/ui/Button";
+import { Cover } from "@/ui/Cover";
 import { Field } from "@/ui/Field";
-import { Glass } from "@/ui/Glass";
-import { SectionLabel } from "@/ui/Row";
+import { Head } from "@/ui/Row";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading, errorMessage } from "@/ui/States";
 import { Text } from "@/ui/Text";
@@ -45,44 +44,44 @@ function TrackPicker({ value, onChange }: { value: LibrarySong[]; onChange: (s: 
   return (
     <View style={styles.gap}>
       {value.map((s, i) => (
-        <View key={s.track_id} style={[styles.picked, { borderColor: t.c.inkFaint, borderRadius: t.radii.field }]}>
-          <Text variant="mono" weight={700} size={11} tone="red" style={styles.no}>
-            {String(i + 1).padStart(2, "0")}
+        <View key={s.track_id} style={styles.picked}>
+          <Text variant="small" size={15} tone="muted" style={styles.no}>
+            {i + 1}
           </Text>
-          <Art url={s.art_url} size={36} />
+          <Cover url={s.art_url} seed={s.title + s.artist} size={44} />
           <View style={styles.flex}>
-            <Text weight={600} numberOfLines={1}>
+            <Text variant="title" numberOfLines={1}>
               {s.title}
             </Text>
             <Text variant="small" tone="muted" numberOfLines={1}>
-              by {s.artist}
+              {s.artist}
             </Text>
           </View>
-          <Icon label={`Move ${s.title} up`} glyph="↑" disabled={i === 0} onPress={() => move(i, -1)} />
-          <Icon label={`Move ${s.title} down`} glyph="↓" disabled={i === value.length - 1} onPress={() => move(i, 1)} />
-          <Icon label={`Remove ${s.title}`} glyph="×" onPress={() => onChange(value.filter((x) => x.track_id !== s.track_id))} />
+          <IconButton plain size={34} name="up" label={`Move ${s.title} up`} disabled={i === 0} onPress={() => move(i, -1)} />
+          <IconButton plain size={34} name="down" label={`Move ${s.title} down`} disabled={i === value.length - 1} onPress={() => move(i, 1)} />
+          <IconButton plain size={34} name="close" label={`Remove ${s.title}`} onPress={() => onChange(value.filter((x) => x.track_id !== s.track_id))} />
         </View>
       ))}
-      <Field label={`Add songs from your playlists · ${value.length}/${MIXTAPE_MAX}`} value={query} onChangeText={setQuery} placeholder="Search a song or artist…" autoCorrect={false} autoCapitalize="none" />
+      <Field label={`Add songs from your playlists (${value.length} of ${MIXTAPE_MAX})`} value={query} onChangeText={setQuery} placeholder="Search a song or artist…" autoCorrect={false} autoCapitalize="none" />
       {lib.isError ? (
-        <Text variant="small" tone="red">
+        <Text variant="small" size={15} tone="danger">
           {errorMessage(lib.error)}
         </Text>
       ) : lib.data && !lib.data.ok ? (
-        <Text variant="small" tone="red">
+        <Text variant="small" size={15} tone="danger">
           {lib.data.error}
         </Text>
       ) : results === null ? (
         <Loading label="Loading your songs…" />
       ) : results.length === 0 ? (
         query ? (
-          <Text variant="standfirst" size={15}>
+          <Text tone="soft">
             Nothing in your playlists matches that.
           </Text>
         ) : (
-          <Text variant="standfirst" size={15}>
-            Your crate is empty.{" "}
-            <Text variant="standfirst" size={15} tone="red" accessibilityRole="link" onPress={() => router.push("/crate")}>
+          <Text tone="soft">
+            You have no songs here yet.{" "}
+            <Text weight={700} accessibilityRole="link" onPress={() => router.push("/crate")}>
               Add a playlist
             </Text>{" "}
             to pick songs.
@@ -102,34 +101,22 @@ function TrackPicker({ value, onChange }: { value: LibrarySong[]; onChange: (s: 
                 onPress={() => onChange([...value, s])}
                 style={({ pressed }) => [styles.result, (picked || full) && styles.dim, pressed && styles.dim]}
               >
-                <Art url={s.art_url} size={36} />
+                <Cover url={s.art_url} seed={s.title + s.artist} size={44} />
                 <View style={styles.flex}>
-                  <Text weight={600} numberOfLines={1}>
+                  <Text variant="title" numberOfLines={1}>
                     {s.title}
                   </Text>
                   <Text variant="small" tone="muted" numberOfLines={1}>
-                    by {s.artist}
+                    {s.artist}
                   </Text>
                 </View>
-                <Text variant="label" tone={picked ? "muted" : "red"}>
-                  {picked ? "Added" : "+ Add"}
-                </Text>
+                <Icon name={picked ? "check" : "plus"} color={picked ? t.c.muted : t.c.ink} />
               </Pressable>
             );
           })}
         </View>
       )}
     </View>
-  );
-}
-
-function Icon({ label, glyph, disabled, onPress }: { label: string; glyph: string; disabled?: boolean; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress} hitSlop={6} style={[styles.icon, disabled && styles.off]}>
-      <Text variant="mono" weight={700} tone="muted">
-        {glyph}
-      </Text>
-    </Pressable>
   );
 }
 
@@ -165,7 +152,7 @@ export default function NewMixtape() {
     }
   }
 
-  const header = { kicker: "Mixtape exchange · New tape", title: ["Press", "record"] as [string, string], right: <Back to="/mixtapes" /> };
+  const header = { title: "Make a mixtape", room: "discover" as const, back: "/mixtapes" as const, light: songs.map((s) => s.art_url).filter(Boolean).slice(0, 2) };
   if (people.isPending)
     return (
       <Screen {...header}>
@@ -181,43 +168,29 @@ export default function NewMixtape() {
   if (!list!.length)
     return (
       <Screen {...header}>
-        <Empty title="Nobody to send to yet" body="Mixtapes go to your matches and connections. Once you have some, you can make them a tape.">
+        <Empty title="Nobody to send to yet" body="Mixtapes go to your matches and connections. Once you have some, you can make them one.">
           <Button kind="ghost" label="Find your people" onPress={() => router.replace("/")} />
         </Empty>
       </Screen>
     );
 
   return (
-    <Screen {...header} standfirst="Pick 5 to 10 songs from your playlists, put them in order and write the liner note.">
-      <Glass style={styles.card}>
-        <SectionLabel>1 · Pick a theme</SectionLabel>
+    <Screen {...header} standfirst="Pick 5 to 10 songs from your playlists, put them in order and say why.">
+      <View style={styles.card}>
+        <Head title="What is it for?" size={22} />
         <View style={styles.themes} accessibilityRole="radiogroup">
           {MIXTAPE_THEMES.map((th) => {
             const on = theme === th.id;
-            const ink = tapeInk(th.id, t);
-            return (
-              <Pressable
-                key={th.id}
-                accessibilityRole="radio"
-                accessibilityLabel={th.label}
-                accessibilityState={{ checked: on }}
-                onPress={() => setTheme(th.id)}
-                style={[styles.theme, { borderRadius: t.radii.field, borderColor: on ? ink.bg : t.c.inkFaint, backgroundColor: on ? ink.bg : "transparent" }]}
-              >
-                <Text weight={600} size={13} style={on ? { color: ink.fg } : undefined}>
-                  {th.emoji} {th.label}
-                </Text>
-              </Pressable>
-            );
+            return <Chip key={th.id} role="radio" label={th.label} on={on} onPress={() => setTheme(th.id)} />;
           })}
         </View>
-      </Glass>
+      </View>
 
-      <Glass style={styles.card}>
-        <SectionLabel>2 · Label it</SectionLabel>
+      <View style={styles.card}>
+        <Head title="Name it" size={22} />
         <Field label="Title" value={title} onChangeText={setTitle} maxLength={80} placeholder="e.g. For the drive to Goa" />
         <Field
-          label="Liner note (optional)"
+          label="A note (optional)"
           hint={`${description.length}/500`}
           value={description}
           onChangeText={setDescription}
@@ -226,18 +199,18 @@ export default function NewMixtape() {
           placeholder="Why these songs, why this order, why you…"
           style={styles.area}
         />
-      </Glass>
+      </View>
 
-      <Glass style={styles.card}>
-        <SectionLabel>{`3 · The tracklist (${MIXTAPE_MIN} to ${MIXTAPE_MAX} songs)`}</SectionLabel>
+      <View style={styles.card}>
+        <Head title="The songs" caption={`${MIXTAPE_MIN} to ${MIXTAPE_MAX}, in order`} size={22} />
         <TrackPicker value={songs} onChange={setSongs} />
-      </Glass>
+      </View>
 
-      <Glass style={styles.card}>
-        <SectionLabel>{`4 · Send it to · ${to.length} chosen`}</SectionLabel>
+      <View style={styles.card}>
+        <Head title="Send it to" caption={to.length ? `${to.length} chosen` : undefined} size={22} />
         {list!.map((p) => {
           const on = to.includes(p.id);
-          const meta = [p.connected ? "Connected" : "", p.score !== null ? `${p.score}%` : ""].filter(Boolean).join(" · ");
+          const meta = [p.connected ? "Connected" : "", p.score !== null ? `${p.score}%` : ""].filter(Boolean).join(", ");
           return (
             <Pressable
               key={p.id}
@@ -245,35 +218,31 @@ export default function NewMixtape() {
               accessibilityLabel={`${p.display_name}${meta ? `, ${meta}` : ""}`}
               accessibilityState={{ checked: on }}
               onPress={() => toggle(p.id)}
-              style={[styles.person, { borderRadius: t.radii.field, backgroundColor: on ? "rgba(242,92,70,0.18)" : "transparent" }]}
+              style={[styles.person, { backgroundColor: on ? t.c.wash : "transparent" }]}
             >
-              <View style={[styles.box, { borderColor: t.c.ink, backgroundColor: on ? t.c.ink : "transparent" }]}>
-                {on && (
-                  <Text size={12} weight={700} tone="paper">
-                    ✓
-                  </Text>
-                )}
+              <View style={[styles.box, { borderColor: on ? t.c.ink : t.c.muted, backgroundColor: on ? t.c.ink : "transparent" }]}>
+                {on && <Icon name="check" size={16} color={t.c.paper} />}
               </View>
-              <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={32} />
-              <Text weight={600} numberOfLines={1} style={styles.flex}>
+              <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={44} />
+              <Text variant="title" numberOfLines={1} style={styles.flex}>
                 {p.display_name}
               </Text>
-              <Text variant="label" size={13}>
+              <Text variant="small" tone="muted">
                 {meta}
               </Text>
             </Pressable>
           );
         })}
-      </Glass>
+      </View>
 
       {error && (
-        <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+        <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
-      <Button label={`Send the tape${to.length > 1 ? ` to ${to.length} people` : ""} →`} loading={create.isPending} loadingLabel="Recording…" onPress={submit} />
+      <Button label={`Send it${to.length > 1 ? ` to ${to.length} people` : ""}`} loading={create.isPending} loadingLabel="Sending…" onPress={submit} />
       {missing.length > 0 && !error && (
-        <Text variant="standfirst" size={14} tone={tried ? "red" : undefined} style={styles.center} accessibilityLiveRegion="polite">
+        <Text variant="small" size={15} tone={tried ? "danger" : "soft"} style={styles.center} accessibilityLiveRegion="polite">
           Still needs {missing.join(", ")}.
         </Text>
       )}
@@ -283,19 +252,16 @@ export default function NewMixtape() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, gap: 1 },
-  gap: { gap: 10 },
-  card: { padding: 16, gap: 14 },
+  gap: { gap: 8 },
+  card: { gap: 14 },
   themes: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  theme: { width: "48%", flexGrow: 1, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 10 },
   area: { minHeight: 100, paddingTop: 12, textAlignVertical: "top" },
-  picked: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, padding: 6 },
-  no: { width: 22, textAlign: "center" },
-  icon: { minWidth: 28, minHeight: 32, alignItems: "center", justifyContent: "center" },
-  off: { opacity: 0.3 },
-  results: { gap: 4 },
-  result: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
+  picked: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 54 },
+  no: { width: 20, textAlign: "center", fontVariant: ["tabular-nums"] },
+  results: { gap: 2 },
+  result: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 6 },
   dim: { opacity: 0.5 },
-  person: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
-  box: { width: 20, height: 20, borderRadius: 4, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  person: { flexDirection: "row", alignItems: "center", gap: 12, padding: 8, marginHorizontal: -8, borderRadius: 10 },
+  box: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   center: { textAlign: "center" },
 });

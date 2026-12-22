@@ -1,8 +1,8 @@
 /**
- * The website's look: near-black (or white), neutral, and lit by the artwork on the page. Colour comes from
+ * TuneMate's look, on the website and in the app: near-black (or white), neutral, and lit by the artwork on the page. Colour comes from
  * covers and from each person's light, not from the interface.
- * The Android app still reads `day` / `night` from ./index; it can move to these when it gets the same redesign.
  */
+import type { MixtapeTheme } from "../community/shared";
 import type { Palette, Rgb, ThemeName } from "./index";
 
 export const stageDay: Palette = {
@@ -74,3 +74,8 @@ export function glowFor(seed: string): Glow {
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return GLOWS[h % GLOWS.length]!;
 }
+
+const TAPE: Record<MixtapeTheme, Glow> = { reminds_me_of_you: ROSE, two_am: SEA, define_me: AMBER, underrated: MOSS, long_drive: EMBER, life_movie: CLAY };
+
+/** Every mixtape theme has its own light. */
+export const tapeGlow = (theme: string): Glow => TAPE[theme as MixtapeTheme] ?? ROSE;

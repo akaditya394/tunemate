@@ -34,6 +34,8 @@ export interface CommunityHub {
   takeCount: number;
   binCount: number;
   corpseTurns: number;
+  /** Songs at least two discoverable members have in visible playlists, never saying who. Only the API sends it. */
+  goingRound?: { title: string; artist: string; art: string }[];
   /** Present only for admins. */
   openReports: number | null;
 }

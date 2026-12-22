@@ -28,7 +28,7 @@ export function ConnectAction({ otherId, state }: { otherId: string; state: Conn
     <View style={{ gap: 6 }}>
       <Button label={state.kind === "incoming" ? "Accept" : "Connect"} loading={connect.isPending || respond.isPending} onPress={run} />
       {error && (
-        <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+        <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}

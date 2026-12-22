@@ -1,11 +1,12 @@
-/** Community: what each corner holds right now (GET /api/v1/community), worded by core's hubTiles like the website. */
+/** Discover: songs shared today, songs going round, and each corner of the community (GET /api/v1/community). */
 import { router, type Href } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
-import { env } from "@/lib/env";
 import { Pressable, StyleSheet, View } from "react-native";
 import { hubTiles, type HubTileId } from "@tunemate/core/api/community";
 import { useHub } from "@/api/queries";
-import { ProfileButton } from "@/ui/ProfileButton";
+import { env } from "@/lib/env";
+import { Button, Icon } from "@/ui/Button";
+import { Shelf, SongCover, type Song } from "@/ui/Cover";
 import { Screen } from "@/ui/Screen";
 import { ErrorState, Loading } from "@/ui/States";
 import { Text } from "@/ui/Text";
@@ -22,83 +23,82 @@ const ON_WEB: Record<HubTileId, string> = {
   bins: "/community/bins",
   corpse: "/community/corpse",
 };
+/** Things people are doing together first, the reading matter last (as on the website). */
+const ORDER: HubTileId[] = ["today", "mixtapes", "corpse", "takes", "challenge", "bins", "weekly"];
 const openOnWeb = (path: string) => WebBrowser.openBrowserAsync(`${env.apiUrl}${path}`);
 
-export default function Community() {
+function Songs({ title, caption, songs }: { title: string; caption: string; songs: Song[] }) {
+  return (
+    <Shelf title={title} caption={caption}>
+      {songs.map((s) => (
+        <SongCover key={s.title + s.artist} song={s} named style={styles.song} />
+      ))}
+    </Shelf>
+  );
+}
+
+export default function Discover() {
   const t = useTheme();
   const q = useHub();
-  // The tiles keep the website's block colours in both themes.
-  const ink: Record<HubTileId, { bg: string; fg: string }> = {
-    weekly: { bg: t.c.cream, fg: t.c.vinyl },
-    mixtapes: { bg: t.c.block.pink, fg: t.c.vinyl },
-    today: { bg: t.c.block.yellow, fg: t.c.vinyl },
-    challenge: { bg: t.c.block.blue, fg: t.c.cream },
-    takes: { bg: t.c.block.red, fg: t.c.vinyl },
-    bins: { bg: t.c.block.green, fg: t.c.vinyl },
-    corpse: { bg: t.night ? t.c.paperBright : t.c.vinyl, fg: t.c.cream },
+  const hub = q.data;
+  const today = (hub?.songOfDay.songs ?? []).map((s) => ({ title: s.title, artist: s.artist, art: s.art_url }));
+  const round = hub?.goingRound ?? [];
+  const covers = [...today, ...round].map((s) => s.art).filter(Boolean);
+  const web: Record<HubTileId, string> = {
+    ...ON_WEB,
+    ...(hub?.challenge ? { challenge: `/community/challenges/${hub.challenge.id}` } : {}),
+    ...(hub?.latestTake ? { takes: `/community/takes/${hub.latestTake.id}` } : {}),
   };
   return (
-    <Screen
-      tabs
-      kicker="Community"
-      title={["The", "listening room"]}
-      standfirst="Matching finds your people. This is where you actually swap songs with them."
-      right={<ProfileButton />}
-      refreshing={q.isRefetching}
-      onRefresh={q.refetch}
-    >
+    <Screen tab room="discover" title="Discover" standfirst="Matching finds your people. This is where you actually swap songs with them." light={covers.slice(0, 2)} refreshing={q.isRefetching} onRefresh={q.refetch}>
       {q.isPending ? (
         <Loading />
       ) : q.isError ? (
         <ErrorState error={q.error} onRetry={q.refetch} />
       ) : (
         <>
-          {hubTiles(q.data).map((tile) => {
-            const c = ink[tile.id];
-            const href = OPENS[tile.id];
-            const web = q.data.challenge && tile.id === "challenge" ? `/community/challenges/${q.data.challenge.id}` : q.data.latestTake && tile.id === "takes" ? `/community/takes/${q.data.latestTake.id}` : ON_WEB[tile.id];
-            return (
-              <Pressable
-                key={tile.id}
-                onPress={() => (href ? router.push(href) : openOnWeb(web))}
-                accessibilityRole={href ? "button" : "link"}
-                accessibilityHint={href ? undefined : "Opens on the TuneMate website"}
-                accessibilityLabel={[tile.kicker, tile.title, tile.note, tile.badge].filter(Boolean).map((x) => x!.replace(/[.!?]$/, "")).join(". ")}
-                style={({ pressed }) => [styles.tile, { backgroundColor: c.bg, borderRadius: t.radii.card }, pressed && styles.pressed]}
-              >
-                <Text variant="label" weight={700} style={{ color: c.fg }}>
-                  {tile.kicker}
-                </Text>
-                {tile.quote ? (
-                  <Text variant="standfirst" size={22} style={{ color: c.fg }} numberOfLines={3}>
-                    {tile.title}
-                  </Text>
-                ) : (
-                  <Text variant="headline" size={30} style={{ color: c.fg }} numberOfLines={3}>
-                    {tile.title}
-                  </Text>
-                )}
-                <Text variant="standfirst" size={16} style={{ color: c.fg }}>
-                  {tile.note}
-                </Text>
-                {tile.badge && (
-                  <View style={[styles.badge, { backgroundColor: tile.id === "corpse" ? t.c.yellow : t.c.cream }]}>
-                    <Text variant="mono" weight={700} size={13} style={{ color: t.c.vinyl }}>
-                      {tile.badge}
-                    </Text>
-                  </View>
-                )}
-                <Text variant="label" weight={700} style={{ color: c.fg }}>
-                  {href ? "Open →" : "On the website ↗"}
-                </Text>
-              </Pressable>
-            );
-          })}
-          {q.data.openReports !== null && (
-            <Text variant="label" tone="ink" accessibilityRole="link" onPress={() => openOnWeb("/community/admin")} style={styles.mod}>
-              Moderation · {q.data.openReports} open report{q.data.openReports === 1 ? "" : "s"} ↗
-            </Text>
-          )}
+          {today.length > 0 && <Songs title="Shared today" caption="Song of the day" songs={today} />}
+          {round.length >= 6 && <Songs title="Songs going round" caption="In more than one person's playlists" songs={round} />}
+          <View>
+            {hubTiles(q.data)
+              .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id))
+              .map((tile, i) => {
+                const href = OPENS[tile.id];
+                return (
+                  <Pressable
+                    key={tile.id}
+                    onPress={() => (href ? router.push(href) : openOnWeb(web[tile.id]))}
+                    accessibilityRole={href ? "button" : "link"}
+                    accessibilityHint={href ? undefined : "Opens on the TuneMate website"}
+                    accessibilityLabel={[tile.kicker, tile.title, tile.note, tile.badge].filter(Boolean).map((x) => x!.replace(/[.!?]$/, "")).join(". ")}
+                    style={({ pressed }) => [styles.tile, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.c.faint }, pressed && { opacity: 0.6 }]}
+                  >
+                    <View style={styles.words}>
+                      <View style={styles.kicker}>
+                        <Text variant="small" tone="muted">
+                          {tile.kicker}
+                        </Text>
+                        {tile.badge && (
+                          <View style={[styles.badge, { backgroundColor: t.c.accent }]}>
+                            <Text variant="small" size={13} weight={700} tone="onAccent">
+                              {tile.badge}
+                            </Text>
+                          </View>
+                        )}
+                      </View>
+                      <Text variant="display" size={23} numberOfLines={3}>
+                        {tile.title}
+                      </Text>
+                      <Text variant="small" size={15} tone="soft">
+                        {tile.note}
+                      </Text>
+                    </View>
+                    <Icon name="next" color={t.c.muted} />
+                  </Pressable>
+                );
+              })}
+          </View>
+          {q.data.openReports !== null && <Button kind="ghost" label={`Moderation: ${q.data.openReports} open report${q.data.openReports === 1 ? "" : "s"}`} onPress={() => openOnWeb("/community/admin")} />}
         </>
       )}
     </Screen>
@@ -106,8 +106,9 @@ export default function Community() {
 }
 
 const styles = StyleSheet.create({
-  tile: { padding: 20, gap: 8 },
-  badge: { position: "absolute", right: 14, top: 14, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
-  mod: { textAlign: "center", paddingVertical: 10 },
-  pressed: { transform: [{ scale: 0.98 }] },
+  song: { width: 158 },
+  tile: { flexDirection: "row", alignItems: "center", gap: 16, paddingVertical: 20 },
+  words: { flex: 1, gap: 4 },
+  kicker: { flexDirection: "row", alignItems: "center", gap: 8 },
+  badge: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 1 },
 });

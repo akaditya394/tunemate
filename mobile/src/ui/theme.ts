@@ -1,69 +1,64 @@
 /**
- * The native theme, built from the same tokens as the website (packages/core/src/tokens).
- * Change a token there and both apps follow.
+ * The native theme, from the same tokens as the website (packages/core/src/tokens/stage).
+ * Neutral pages; colour comes from artwork (see Light.tsx). Change a token there and both apps follow.
  */
 import { useColorScheme } from "react-native";
-import { fixed, glass, motion, palettes, radii, rgba, space, type Palette, type ThemeName } from "@tunemate/core/tokens";
+import { rgba, type Rgb, type ThemeName } from "@tunemate/core/tokens";
+import { accent, glowAlpha, onAccent, stageDay, stageNight } from "@tunemate/core/tokens/stage";
 import { useSettings } from "@/state/settings";
 
 /** Font files loaded at startup (see app/_layout.tsx). */
-export const fontFiles = {
-  400: "FamiljenGrotesk_400Regular",
-  500: "FamiljenGrotesk_500Medium",
-  600: "FamiljenGrotesk_600SemiBold",
-  700: "FamiljenGrotesk_700Bold",
+const fontFiles = {
+  400: "SchibstedGrotesk_400Regular",
+  500: "SchibstedGrotesk_500Medium",
+  600: "SchibstedGrotesk_600SemiBold",
+  700: "SchibstedGrotesk_700Bold",
+  800: "SchibstedGrotesk_800ExtraBold",
 } as const;
 
 /** Android ignores fontWeight on custom fonts, so each weight is its own family. */
 export function font(weight = 400): string {
-  return fontFiles[weight >= 650 ? 700 : weight >= 550 ? 600 : weight >= 450 ? 500 : 400];
+  return fontFiles[weight >= 750 ? 800 : weight >= 650 ? 700 : weight >= 550 ? 600 : weight >= 450 ? 500 : 400];
 }
 
-function colors(p: Palette) {
+function build(name: ThemeName) {
+  const p = name === "night" ? stageNight : stageDay;
   return {
-    paper: rgba(p.paper),
-    paperLight: rgba(p.paperLight),
-    paperDark: rgba(p.paperDark),
-    paperBright: rgba(p.paperBright),
-    ink: rgba(p.ink),
-    inkSoft: rgba(p.inkSoft),
-    inkMuted: rgba(p.inkMuted),
-    inkFaint: rgba(p.inkFaint),
-    /** Quiet button fill that shows on any surface. */
-    wash: rgba(p.ink, 0.1),
-    rule: rgba(p.rule),
-    line: rgba(p.line, p.lineAlpha),
-    red: rgba(p.risoRed),
-    redDark: rgba(p.risoRedDark),
-    blue: rgba(p.risoBlue),
-    yellow: rgba(p.risoYellow),
-    green: rgba(p.risoGreen),
-    pink: rgba(p.risoPink),
-    /** Coloured blocks look the same in both themes; text on them is `vinyl`, or `cream` on blue. */
-    block: { red: rgba(palettes.night.risoRed), blue: rgba(palettes.day.risoBlue), yellow: rgba(p.risoYellow), green: rgba(palettes.night.risoGreen), pink: rgba(palettes.day.risoPink) },
-    cream: fixed.cream,
-    vinyl: fixed.vinyl,
+    name,
+    night: name === "night",
+    c: {
+      paper: rgba(p.paper),
+      /** Panels and sheets. */
+      raised: rgba(p.paperLight),
+      ink: rgba(p.ink),
+      soft: rgba(p.inkSoft),
+      muted: rgba(p.inkMuted),
+      faint: rgba(p.inkFaint),
+      /** Quiet fill for buttons, chips and bubbles; shows on any surface. */
+      wash: rgba(p.ink, 0.1),
+      line: rgba(p.line, p.lineAlpha),
+      accent: rgba(accent[name]),
+      onAccent: rgba(onAccent[name]),
+      accentWash: rgba(accent[name], 0.16),
+      danger: rgba(p.risoRedDark),
+      dangerWash: rgba(p.risoRedDark, 0.12),
+      green: rgba(p.risoGreen),
+    },
+    /** The page colour at any strength, for fades. */
+    paper: (a: number) => rgba(p.paper, a),
+    /** A person's, tape's or page's own light, as strong as text on top of it allows. */
+    glow: (g: Rgb, share = 1) => rgba(g, glowAlpha[name] * share),
   };
 }
 
-export interface Theme {
-  name: ThemeName;
-  night: boolean;
-  c: ReturnType<typeof colors>;
-  space: typeof space;
-  radii: typeof radii;
-  glass: typeof glass;
-  motion: typeof motion;
-}
+export type Theme = ReturnType<typeof build>;
+const themes: Record<ThemeName, Theme> = { night: build("night"), day: build("day") };
 
-const themes: Record<ThemeName, Theme> = {
-  night: { name: "night", night: true, c: colors(palettes.night), space, radii, glass, motion },
-  day: { name: "day", night: false, c: colors(palettes.day), space, radii, glass, motion },
-};
+/** Corner radii: covers are nearly square, panels a little rounder, controls are pills. */
+export const radius = { art: 6, panel: 14, field: 14, pill: 999 } as const;
 
 export function useTheme(): Theme {
   const mode = useSettings((s) => s.theme);
   const system = useColorScheme();
-  const name: ThemeName = mode === "system" ? (system === "light" ? "day" : "night") : mode;
-  return themes[name];
+  return themes[mode === "system" ? (system === "light" ? "day" : "night") : mode];
 }

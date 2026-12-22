@@ -1,258 +1,175 @@
-/** A member's profile: how in tune you are, what you share, their DNA, today's song, shelf and crate (GET /api/v1/members/:id). */
-import * as Linking from "expo-linking";
+/** A member's profile: how in tune you are, what you share, how they listen, their mixtapes and playlists (GET /api/v1/members/:id). */
 import { router, useLocalSearchParams } from "expo-router";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { glowFor } from "@tunemate/core/tokens/stage";
 import { scoreLabel, TUNEMATE_SCORE_NOTE } from "@tunemate/core/taste/summary";
 import { ApiError } from "@/api/client";
-import { useMember } from "@/api/queries";
+import { useMember, usePeople } from "@/api/queries";
 import { Avatar } from "@/ui/Avatar";
-import { Art, Back } from "@/ui/Bits";
 import { Button } from "@/ui/Button";
 import { ConnectAction } from "@/ui/ConnectAction";
-import { DialStrip } from "@/ui/DialStrip";
-import { Glass } from "@/ui/Glass";
-import { SectionLabel } from "@/ui/Row";
+import { Cover, Shelf, SongRow, SongShelf } from "@/ui/Cover";
+import { DialStrip, ShareBar } from "@/ui/DialStrip";
+import { firstName, sentence, songsOf } from "@/ui/Lineup";
+import { Head } from "@/ui/Row";
 import { Safety } from "@/ui/Safety";
 import { Screen } from "@/ui/Screen";
 import { Empty, ErrorState, Loading } from "@/ui/States";
+import { TapeCard } from "@/ui/TapeCard";
 import { Text } from "@/ui/Text";
-import { useTheme } from "@/ui/theme";
-
-function Chips({ items, caps }: { items: string[]; caps?: boolean }) {
-  const t = useTheme();
-  return (
-    <View style={styles.chips}>
-      {items.map((x) => (
-        <View key={x} style={[styles.chip, { backgroundColor: t.c.wash }]}>
-          <Text variant="small" weight={500} style={caps && styles.caps}>
-            {x}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
 
 export default function MemberScreen() {
-  const t = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const q = useMember(id);
-  const m = q.data;
+  const mine = usePeople().data?.art[0]?.url ?? null;
 
-  if (q.isPending) return <Screen right={<Back />} kicker="Member"><Loading /></Screen>;
-  if (q.isError) {
-    const gone = q.error instanceof ApiError && q.error.status === 404;
+  if (q.isPending)
     return (
-      <Screen right={<Back />} kicker="Member">
-        {gone ? <Empty title="Not around" body="This profile isn't available. They may have hidden it." /> : <ErrorState error={q.error} onRetry={q.refetch} />}
+      <Screen glow={glowFor(id)}>
+        <Loading />
       </Screen>
     );
+  if (q.isError) {
+    const gone = q.error instanceof ApiError && q.error.status === 404;
+    return <Screen>{gone ? <Empty title="Not around" body="This profile isn't available. They may have hidden it." /> : <ErrorState error={q.error} onRetry={q.refetch} />}</Screen>;
   }
 
-  const p = m!.profile;
-  const d = m!.match?.details;
+  const m = q.data;
+  const p = m.profile;
+  const d = m.match?.details;
+  const dna = m.dna;
+  const theirs = [...(dna?.shelfArt.map((a) => a.url) ?? []), ...m.playlists.map((x) => x.cover_url)].filter((u): u is string => !!u && u !== mine);
+  const name = firstName(p.display_name);
   return (
     <Screen
-      kicker={[p.city, p.age ? String(p.age) : null].filter(Boolean).join(" · ") || "Member"}
-      right={
-        <View style={styles.headRight}>
-          <Safety otherId={p.id} otherName={p.display_name} connectionId={m!.connection.kind === "connected" ? m!.connection.connectionId : undefined} />
-          <Back />
-        </View>
-      }
+      glow={glowFor(p.id)}
+      light={d ? [mine, theirs[0]] : [theirs[0], theirs[1]]}
+      reach={560}
+      right={<Safety otherId={p.id} otherName={p.display_name} connectionId={m.connection.kind === "connected" ? m.connection.connectionId : undefined} />}
       refreshing={q.isRefetching}
       onRefresh={q.refetch}
     >
       <View style={styles.hero}>
-        <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={84} />
-        <View style={styles.flex}>
-          <Text variant="headline" size={32} numberOfLines={3}>
-            {p.display_name}
-          </Text>
-          {m!.dna && (
-            <View style={[styles.persona, { backgroundColor: t.c.yellow }]}>
-              <Text variant="label" tone="dark">
-                {m!.dna.personality.name}
-              </Text>
-            </View>
-          )}
+        <Avatar name={p.display_name} url={p.avatar_url} seed={p.id} size={104} />
+        <Text variant="display" size={40} numberOfLines={3} accessibilityRole="header">
+          {p.display_name}
+        </Text>
+        <Text size={17} tone="soft">
+          {[dna?.personality.name, p.city, p.age].filter(Boolean).join(", ") || "On TuneMate"}
+        </Text>
+        {p.bio ? <Text size={17}>{p.bio}</Text> : null}
+        <View style={styles.actions}>
+          <View style={styles.flex}>
+            <ConnectAction otherId={p.id} state={m.connection} />
+          </View>
+          {m.canSendTape && <Button kind="ghost" label="Make a mixtape" onPress={() => router.push({ pathname: "/mixtapes/new", params: { to: p.id } })} style={styles.flex} />}
         </View>
       </View>
-      {p.bio ? <Text variant="standfirst">{p.bio}</Text> : null}
-      <ConnectAction otherId={p.id} state={m!.connection} />
 
       {d && (
-        <Glass tier="float" style={styles.card}>
-          <View style={styles.scoreRow}>
-            <Text variant="headline" size={51} tone="red">
-              {d.score}
-              <Text variant="headline" size={22} tone="red">
-                %
-              </Text>
+        <View style={styles.gap}>
+          <View style={styles.score}>
+            <Text variant="display" size={64} accessibilityLabel={`${d.score}% in tune`}>
+              {d.score}%
             </Text>
-            <View style={styles.flex}>
-              <Text variant="kicker">{scoreLabel(d.score)}</Text>
-              <Text variant="small" tone="soft">
-                {d.explanation}
-              </Text>
-            </View>
+            <Text variant="title" size={18} style={styles.scoreWord}>
+              {scoreLabel(d.score)}
+            </Text>
           </View>
-          <Text variant="small" tone="soft">
+          <Text size={17}>
+            {d.highlight ? `${sentence(d.highlight)} ` : ""}
+            {sentence(d.explanation)}
+          </Text>
+          {d.reasons?.map((r) => (
+            <Text key={r} tone="soft">
+              {r}
+            </Text>
+          ))}
+          <Text variant="small" tone="muted">
             {TUNEMATE_SCORE_NOTE}
           </Text>
-          {d.highlight ? <Text variant="standfirst">{d.highlight}</Text> : null}
-          {!!d.reasons?.length && (
-            <View style={styles.list}>
-              {d.reasons.map((r) => (
-                <Text key={r} variant="small">
-                  {r}
-                </Text>
-              ))}
-            </View>
-          )}
-          {d.sharedTracks.length > 0 && (
-            <>
-              <Text variant="label">The same songs in both your crates</Text>
-              {d.sharedTracks.slice(0, 6).map((s) => (
-                <View key={s.name + s.artist} style={styles.song}>
-                  <Art url={s.art} size={40} />
-                  <Text variant="small" style={styles.flex} numberOfLines={2}>
-                    <Text variant="small" weight={600}>
-                      {s.name}
-                    </Text>{" "}
-                    by {s.artist}
-                  </Text>
-                </View>
-              ))}
-            </>
-          )}
-        </Glass>
+        </View>
       )}
 
-      {m!.dna && (
+      {d && d.sharedTracks.length > 0 && <SongShelf title="You both have" songs={songsOf({ details: d })} />}
+
+      {m.todaySong && (
+        <View style={styles.gap}>
+          <Head title="Their song of the day" />
+          <SongRow song={{ title: m.todaySong.title, artist: m.todaySong.artist, art: m.todaySong.art_url, url: m.todaySong.url }} />
+          {m.todaySong.note ? <Text size={17}>“{m.todaySong.note}”</Text> : null}
+        </View>
+      )}
+
+      {dna && (
         <>
-          <SectionLabel>Favourite artists</SectionLabel>
-          <Chips items={m!.dna.topArtists.map((a) => a.name)} />
-          <SectionLabel>Genres</SectionLabel>
-          {m!.dna.topFamilies.length ? <Chips caps items={m!.dna.topFamilies.map((f) => `${f.name} · ${Math.round(f.share * 100)}%`)} /> : <Text variant="small" tone="muted">No genre tags yet.</Text>}
-          <Glass style={[styles.card, styles.dials]}>
-            <DialStrip label="Diversity" value={m!.dna.scores.diversity} />
-            <DialStrip label="Exploration" value={m!.dna.scores.exploration} />
-            <DialStrip label="Nostalgia" value={m!.dna.scores.nostalgia} />
-          </Glass>
-          {m!.dna.favouriteTracks.length > 0 && (
-            <>
-              <SectionLabel>{m!.dna.favouritesAreRepeats ? "On repeat" : "From their crate"}</SectionLabel>
-              <Glass style={styles.card}>
-                {m!.dna.favouriteTracks.map((s) => (
-                  <View key={s.key} style={styles.song}>
-                    <Art url={s.art} size={40} />
-                    <Text variant="small" style={styles.flex} numberOfLines={2}>
-                      <Text variant="small" weight={600}>
-                        {s.name}
-                      </Text>{" "}
-                      by {s.artist}
-                    </Text>
-                  </View>
-                ))}
-                {m!.dna.favouritesAreRepeats && (
-                  <Text variant="small" tone="muted">
-                    Songs they put in more than one playlist.
-                  </Text>
-                )}
-              </Glass>
-            </>
+          {dna.favouriteTracks.length > 0 && (
+            <SongShelf
+              title={dna.favouritesAreRepeats ? "On repeat" : `From ${name}'s playlists`}
+              caption={dna.favouritesAreRepeats ? "Songs they put in more than one playlist" : undefined}
+              songs={dna.favouriteTracks.map((s) => ({ title: s.name, artist: s.artist, art: s.art }))}
+            />
           )}
+          {dna.topArtists.length > 0 && (
+            <View style={styles.gap}>
+              <Head title="Favourite artists" />
+              <Text variant="title" size={20} weight={700}>
+                {dna.topArtists.map((a) => a.name).join(", ")}
+              </Text>
+            </View>
+          )}
+          <View style={styles.bars}>
+            <Head title="How they listen" />
+            {dna.topFamilies.length ? dna.topFamilies.map((f) => <ShareBar key={f.name} name={f.name} share={f.share} caps />) : <Text tone="muted">No genres worked out yet.</Text>}
+            <DialStrip label="Diversity" value={dna.scores.diversity} />
+            <DialStrip label="Exploration" value={dna.scores.exploration} />
+            <DialStrip label="Nostalgia" value={dna.scores.nostalgia} />
+          </View>
         </>
       )}
 
-      {m!.todaySong && (
-        <Pressable disabled={!m!.todaySong.url} onPress={() => m!.todaySong?.url && Linking.openURL(m!.todaySong.url)} accessibilityRole={m!.todaySong.url ? "link" : undefined}>
-          <View style={[styles.card, styles.sotd, { backgroundColor: t.c.yellow, borderRadius: t.radii.card }]}>
-            <Text variant="label" weight={700} style={{ color: t.c.vinyl }}>
-              Their song of the day
-            </Text>
-            <View style={styles.song}>
-              <Art url={m!.todaySong.art_url} size={52} />
-              <View style={styles.flex}>
-                <Text weight={600} style={{ color: t.c.vinyl }} numberOfLines={2}>
-                  {m!.todaySong.title}
+      <View style={styles.gap}>
+        <Head title="Mixtapes they kept" />
+        {m.tapes.length ? (
+          m.tapes.map((x) => <TapeCard key={x.id} id={x.id} title={x.title} theme={x.theme} from={x.creatorName} covers={x.covers} count={x.trackCount} />)
+        ) : (
+          <Text tone="muted">Nothing kept yet.</Text>
+        )}
+      </View>
+
+      {m.playlists.length ? (
+        <Shelf title="Their playlists">
+          {m.playlists.map((x) => (
+            <View key={x.id} style={styles.list}>
+              <Cover url={x.cover_url} seed={x.id} label={x.title} big />
+              <View>
+                <Text variant="title" size={15} numberOfLines={2}>
+                  {x.title}
                 </Text>
-                <Text variant="small" style={{ color: t.c.vinyl }}>
-                  {m!.todaySong.artist}
+                <Text variant="small" tone="muted">
+                  {x.track_count} songs
                 </Text>
               </View>
             </View>
-            {m!.todaySong.note ? (
-              <Text variant="standfirst" size={16} style={{ color: t.c.vinyl }}>
-                {m!.todaySong.note}
-              </Text>
-            ) : null}
-          </View>
-        </Pressable>
-      )}
-
-      <SectionLabel>Mixtape shelf</SectionLabel>
-      {m!.canSendTape && <Button kind="ghost" label="Make them a tape" onPress={() => router.push({ pathname: "/mixtapes/new", params: { to: p.id } })} />}
-      {m!.tapes.length ? (
-        m!.tapes.map((tape) => (
-          <Pressable key={tape.id} accessibilityRole="button" accessibilityLabel={`${tape.title}, from ${tape.creatorName}, ${tape.trackCount} tracks`} onPress={() => router.push({ pathname: "/mixtapes/[id]", params: { id: tape.id } })}>
-          <Glass tier="raised" style={styles.rowCard}>
-            <Art url={tape.covers[0]?.art_url ?? null} />
-            <View style={styles.flex}>
-              <Text weight={600} numberOfLines={1}>
-                {tape.title}
-              </Text>
-              <Text variant="small" tone="muted">
-                from {tape.creatorName} · {tape.trackCount} tracks
-              </Text>
-            </View>
-          </Glass>
-          </Pressable>
-        ))
+          ))}
+        </Shelf>
       ) : (
-        <Text variant="hand" tone="muted">
-          No tapes on the shelf yet.
-        </Text>
-      )}
-
-      <SectionLabel>Their crate</SectionLabel>
-      {m!.playlists.length ? (
-        m!.playlists.map((pl) => (
-          <Glass key={pl.id} tier="raised" style={styles.rowCard}>
-            <Art url={pl.cover_url} />
-            <View style={styles.flex}>
-              <Text weight={600} numberOfLines={1}>
-                {pl.title}
-              </Text>
-              <Text variant="small" tone="muted">
-                {pl.track_count} tracks
-              </Text>
-            </View>
-          </Glass>
-        ))
-      ) : (
-        <Text variant="hand" tone="muted">
-          Keeping their records private.
-        </Text>
+        <View style={styles.gap}>
+          <Head title="Their playlists" />
+          <Text tone="muted">Keeping their playlists private.</Text>
+        </View>
       )}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1, gap: 2 },
-  headRight: { flexDirection: "row", alignItems: "center", gap: 16 },
-  hero: { flexDirection: "row", alignItems: "center", gap: 16 },
-  card: { padding: 18, gap: 12 },
-  scoreRow: { flexDirection: "row", alignItems: "center", gap: 14 },
-  dials: { gap: 18 },
-  list: { gap: 4 },
-  song: { flexDirection: "row", alignItems: "center", gap: 12 },
-  caps: { textTransform: "capitalize" },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 7 },
-  persona: { alignSelf: "flex-start", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4, marginTop: 4 },
-  sotd: { gap: 10 },
-  rowCard: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14 },
+  flex: { flex: 1 },
+  gap: { gap: 12 },
+  bars: { gap: 20 },
+  hero: { gap: 12 },
+  actions: { flexDirection: "row", gap: 10, marginTop: 6 },
+  score: { flexDirection: "row", alignItems: "flex-end", gap: 14 },
+  scoreWord: { flex: 1, paddingBottom: 10 },
+  list: { width: 160, gap: 9 },
 });

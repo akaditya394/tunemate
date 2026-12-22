@@ -28,9 +28,9 @@ export default function AuthCallback() {
 
   if (!error) return <Loading label="Signing you in…" />;
   return (
-    <Screen kicker="Sign in" title={["", "Hmm."]}>
+    <Screen title="Couldn't sign you in" back={false}>
       <View style={{ gap: 16 }}>
-        <Text variant="standfirst">{error}</Text>
+        <Text size={17} tone="soft">{error}</Text>
         <Button label="Back to sign in" onPress={() => router.replace("/login")} />
       </View>
     </Screen>

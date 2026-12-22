@@ -9,11 +9,11 @@ import { describePasswordError } from "@tunemate/core/auth/errors";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/ui/Button";
 import { Field } from "@/ui/Field";
-import { Glass } from "@/ui/Glass";
+import { Light } from "@/ui/Light";
 import { Text } from "@/ui/Text";
 import { openPolicy } from "@/ui/PolicyLinks";
-import { Vinyl } from "@/ui/Vinyl";
 import { useTheme } from "@/ui/theme";
+import { ROSE } from "@tunemate/core/tokens/stage";
 
 function GoogleMark() {
   return (
@@ -75,46 +75,35 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView style={[styles.fill, { backgroundColor: t.c.paper }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 40, paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
-        <Text variant="headline" size={24} style={styles.brand}>
-          Tune<Text variant="headline" size={24} tone="red">mate</Text>
+      <ScrollView contentContainerStyle={[styles.scroll, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
+        <Light glow={ROSE} height={560 + insets.top} />
+        <Text variant="display" size={24} accessibilityLabel="TuneMate">
+          TuneMate
         </Text>
+        <View style={styles.words}>
+          <Text variant="display" size={42} accessibilityRole="header">
+            {signup ? "Find people who listen like you" : "Welcome back"}
+          </Text>
+          <Text size={17} tone="soft">
+            {signup ? "Takes under a minute. Bring a playlist." : "Log in to see who's in tune with you."}
+          </Text>
+        </View>
         <View>
-          <View style={[styles.badge, { backgroundColor: t.c.yellow, borderColor: t.c.vinyl }]}>
-            <Text variant="label" size={13} style={{ color: t.c.vinyl }}>
-              {signup ? "Members wanted" : "Members only"}
-            </Text>
-          </View>
-          <Glass tier="float" style={styles.card}>
-            <View style={[styles.cardHead, { backgroundColor: t.c.red }]}>
-              <View style={styles.flex}>
-                <Text variant="label" size={13} tone="cream">
-                  TuneMate listening club
-                </Text>
-                <Text variant="headline" size={32} tone="cream" style={styles.mt4}>
-                  {signup ? "Get your card" : "Welcome back"}
-                </Text>
-              </View>
-              <Vinyl size={40} spin />
-            </View>
-            <View style={styles.body}>
-              <Text variant="standfirst">{signup ? "Takes under a minute. Bring a playlist." : "Your people missed you. Probably."}</Text>
-
               {env.googleAuth && (
                 <>
-                  <Button kind="ghost" label="Continue with Google" loading={googleLoading} loadingLabel="Opening Google…" icon={<GoogleMark />} onPress={google} style={styles.mt20} />
+                  <Button kind="ghost" label="Continue with Google" loading={googleLoading} loadingLabel="Opening Google…" icon={<GoogleMark />} onPress={google} />
                   <View style={styles.or}>
-                    <View style={[styles.rule, { borderColor: t.c.inkFaint }]} />
-                    <Text variant="label" tone="muted">
+                    <View style={[styles.rule, { borderColor: t.c.line }]} />
+                    <Text variant="small" tone="muted">
                       or
                     </Text>
-                    <View style={[styles.rule, { borderColor: t.c.inkFaint }]} />
+                    <View style={[styles.rule, { borderColor: t.c.line }]} />
                   </View>
                 </>
               )}
 
-              <View style={[styles.form, !env.googleAuth && styles.mt20]}>
-                {signup && <Field label="Name on the card" value={name} onChangeText={setName} maxLength={50} placeholder="What should people call you?" autoComplete="name" />}
+              <View style={styles.form}>
+                {signup && <Field label="Your name" value={name} onChangeText={setName} maxLength={50} placeholder="What should people call you?" autoComplete="name" />}
                 <Field
                   label="Email"
                   value={email}
@@ -137,7 +126,7 @@ export default function Login() {
                 {!signup && (
                   <Text
                     variant="small"
-                    tone="red"
+                    size={15}
                     weight={600}
                     accessibilityRole="link"
                     accessibilityHint="Opens the TuneMate website to email you a reset link"
@@ -157,7 +146,7 @@ export default function Login() {
                   </Text>
                 )}
                 {error && (
-                  <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+                  <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
                     {error}
                   </Text>
                 )}
@@ -166,17 +155,17 @@ export default function Login() {
                     {notice}
                   </Text>
                 )}
-                <Button label={signup ? "Create account →" : "Log in →"} loading={loading} loadingLabel="Dropping the needle…" onPress={submit} />
+                <Button label={signup ? "Create account" : "Log in"} loading={loading} loadingLabel={signup ? "Creating…" : "Logging in…"} onPress={submit} />
               </View>
 
               <View style={styles.switch}>
-                <Text variant="small" tone="soft">
-                  {signup ? "Already a member?" : "New here?"}
+                <Text variant="small" size={15} tone="soft">
+                  {signup ? "Already have an account?" : "New here?"}
                 </Text>
                 <Text
                   variant="small"
-                  tone="red"
-                  weight={600}
+                  size={15}
+                  weight={700}
                   accessibilityRole="button"
                   onPress={() => {
                     setMode(signup ? "signin" : "signup");
@@ -185,11 +174,9 @@ export default function Login() {
                   }}
                   style={styles.link}
                 >
-                  {signup ? "Log in" : "Get a card"}
+                  {signup ? "Log in" : "Create an account"}
                 </Text>
               </View>
-            </View>
-          </Glass>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
@@ -200,15 +187,8 @@ const styles = StyleSheet.create({
   underline: { textDecorationLine: "underline" },
   forgot: { alignSelf: "flex-end", paddingVertical: 8 },
   fill: { flex: 1 },
-  flex: { flex: 1 },
   scroll: { paddingHorizontal: 20, gap: 28 },
-  brand: { alignSelf: "center" },
-  badge: { position: "absolute", right: -4, top: -14, zIndex: 2, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
-  card: { padding: 0 },
-  cardHead: { flexDirection: "row", alignItems: "flex-end", paddingHorizontal: 20, paddingTop: 22, paddingBottom: 16 },
-  body: { padding: 20 },
-  mt4: { marginTop: 4 },
-  mt20: { marginTop: 20 },
+  words: { gap: 10, marginTop: 40 },
   or: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 18 },
   rule: { flex: 1, borderTopWidth: 1, },
   form: { gap: 16 },

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { REPORT_REASONS, type ReportReason } from "@tunemate/core/api/people";
 import { useBlock, useReport } from "@/api/mutations";
-import { Button } from "./Button";
+import { Button, IconButton } from "./Button";
 import { Field } from "./Field";
 import { Sheet } from "./Sheet";
 import { errorMessage } from "./States";
@@ -31,31 +31,28 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
 
   return (
     <>
-      <Pressable accessibilityRole="button" accessibilityLabel="Safety options" hitSlop={12} onPress={() => setStep("menu")} style={[styles.dots, { borderColor: t.night ? "rgba(255,255,255,0.2)" : t.c.ink }]}>
-        <Text variant="mono" weight={600} size={16}>
-          ⋯
-        </Text>
-      </Pressable>
+      <IconButton name="more" label="Safety options" onPress={() => setStep("menu")} />
       <Sheet open={step !== null} onClose={close}>
         {step === "menu" ? (
           <>
-            <Text variant="kicker">Safety</Text>
-            <Button kind="ghost" label={`Block ${otherName}`} onPress={() => setStep("block")} />
+            <Text variant="display" size={24}>Safety</Text>
+            <Button kind="danger" label={`Block ${otherName}`} onPress={() => setStep("block")} />
             <Button kind="ghost" label="Report" onPress={() => setStep("report")} />
             <Button kind="ghost" label="Close" onPress={close} />
           </>
         ) : step === "block" ? (
           <>
-            <Text variant="headline" size={24}>
+            <Text variant="display" size={26}>
               Block {otherName}?
             </Text>
             <Text variant="small" tone="soft">
               {"You won't see each other in matches, they can't message you, and any chat is closed. They aren't notified."}
             </Text>
-            {error && <Text variant="small" tone="red">{error}</Text>}
+            {error && <Text variant="small" tone="danger">{error}</Text>}
             <View style={styles.pair}>
               <Button kind="ghost" label="Cancel" onPress={close} style={styles.flex} />
               <Button
+                kind="danger"
                 label="Block"
                 loading={block.isPending}
                 loadingLabel="Blocking…"
@@ -75,12 +72,12 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
         ) : step === "report" ? (
           done ? (
             <>
-              <Text variant="standfirst">{done}</Text>
+              <Text size={17}>{done}</Text>
               <Button kind="ghost" label="Close" onPress={close} />
             </>
           ) : (
             <>
-              <Text variant="headline" size={24}>
+              <Text variant="display" size={26}>
                 Report {otherName}
               </Text>
               <Text variant="small" tone="soft">
@@ -91,14 +88,14 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
                   const on = reason === r.id;
                   return (
                     <Pressable key={r.id} accessibilityRole="radio" accessibilityLabel={r.label} accessibilityState={{ checked: on }} onPress={() => setReason(r.id)} style={styles.reason}>
-                      <View style={[styles.radio, { borderColor: on ? t.c.red : t.c.inkMuted }]}>{on && <View style={[styles.dot, { backgroundColor: t.c.red }]} />}</View>
-                      <Text variant="small">{r.label}</Text>
+                      <View style={[styles.radio, { borderColor: on ? t.c.accent : t.c.muted }]}>{on && <View style={[styles.dot, { backgroundColor: t.c.accent }]} />}</View>
+                      <Text>{r.label}</Text>
                     </Pressable>
                   );
                 })}
               </View>
               <Field label="Details" value={details} onChangeText={setDetails} multiline maxLength={1000} placeholder="Anything else we should know? (optional)" style={styles.details} />
-              {error && <Text variant="small" tone="red">{error}</Text>}
+              {error && <Text variant="small" tone="danger">{error}</Text>}
               <View style={styles.pair}>
                 <Button kind="ghost" label="Cancel" onPress={close} style={styles.flex} />
                 <Button
@@ -127,7 +124,6 @@ export function Safety({ otherId, otherName, connectionId }: { otherId: string; 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  dots: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   pair: { flexDirection: "row", gap: 10 },
   reasons: { gap: 2 },
   reason: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },

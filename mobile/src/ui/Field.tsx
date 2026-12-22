@@ -1,7 +1,7 @@
+import { useState } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
-import { surface } from "./Glass";
 import { Text } from "./Text";
-import { font, useTheme } from "./theme";
+import { font, radius, useTheme } from "./theme";
 
 interface Props extends TextInputProps {
   label: string;
@@ -10,17 +10,20 @@ interface Props extends TextInputProps {
 
 export function Field({ label, hint, style, ...input }: Props) {
   const t = useTheme();
+  const [focus, setFocus] = useState(false);
   return (
     <View style={styles.wrap}>
-      <Text variant="label" style={styles.label}>
+      <Text variant="small" size={15} weight={600} style={styles.label}>
         {label}
       </Text>
       <TextInput
-        placeholderTextColor={t.c.inkFaint}
-        selectionColor={t.c.yellow}
+        placeholderTextColor={t.c.muted}
+        selectionColor={t.c.accent}
         accessibilityLabel={label}
         {...input}
-        style={[styles.input, surface("panel", t), { borderWidth: 1, borderColor: t.c.inkFaint, borderRadius: t.radii.field, color: t.c.ink, fontFamily: font() }, style]}
+        onFocus={(e) => (setFocus(true), input.onFocus?.(e))}
+        onBlur={(e) => (setFocus(false), input.onBlur?.(e))}
+        style={[styles.input, { backgroundColor: t.c.wash, borderColor: focus ? t.c.ink : "transparent", color: t.c.ink, fontFamily: font() }, style]}
       />
       {hint ? (
         <Text variant="small" tone="muted" style={styles.hint}>
@@ -34,6 +37,6 @@ export function Field({ label, hint, style, ...input }: Props) {
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
   label: { marginLeft: 2 },
-  input: { minHeight: 48, paddingHorizontal: 14, fontSize: 16 },
+  input: { minHeight: 50, paddingHorizontal: 16, fontSize: 16, borderWidth: 1.5, borderRadius: radius.field },
   hint: { marginLeft: 2 },
 });

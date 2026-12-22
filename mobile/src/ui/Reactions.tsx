@@ -11,7 +11,7 @@ import { useTheme } from "./theme";
 interface Props extends Omit<ReactInput, "emoji"> {
   counts: Record<string, number>;
   mine: string | null;
-  /** Hide the unused emoji until pressed (song rows). */
+  /** Show only what's been used, with a button for the rest (song rows). */
   compact?: boolean;
 }
 
@@ -19,6 +19,7 @@ export function Reactions({ counts, mine, compact, ...target }: Props) {
   const t = useTheme();
   const react = useReact();
   const [state, setState] = useState({ counts, mine });
+  const [open, setOpen] = useState(!compact);
   const [error, setError] = useState<string | null>(null);
 
   function choose(emoji: string) {
@@ -28,6 +29,7 @@ export function Reactions({ counts, mine, compact, ...target }: Props) {
     if (next.mine) next.counts[next.mine] = (next.counts[next.mine] ?? 0) + 1;
     setState(next);
     setError(null);
+    if (compact) setOpen(false);
     Haptics.selectionAsync().catch(() => {});
     react.mutate({ ...target, emoji: next.mine }, {
       onError: (e) => {
@@ -43,7 +45,7 @@ export function Reactions({ counts, mine, compact, ...target }: Props) {
         {REACTIONS.map((r) => {
           const n = state.counts[r.emoji] ?? 0;
           const on = state.mine === r.emoji;
-          const quiet = compact && !n && !on;
+          if (!open && !n && !on) return null;
           return (
             <Pressable
               key={r.emoji}
@@ -52,20 +54,27 @@ export function Reactions({ counts, mine, compact, ...target }: Props) {
               accessibilityState={{ selected: on }}
               hitSlop={4}
               onPress={() => choose(r.emoji)}
-              style={[styles.chip, { borderRadius: 999, borderColor: on ? t.c.red : "transparent", backgroundColor: on ? "rgba(229,67,45,0.16)" : "transparent" }, quiet && styles.quiet]}
+              style={[styles.chip, { borderRadius: 999, borderColor: on ? t.c.accent : "transparent", backgroundColor: on ? t.c.accentWash : "transparent" }]}
             >
               <Text size={15}>{r.emoji}</Text>
               {n > 0 && (
-                <Text variant="mono" size={11} weight={700} tone={on ? "red" : "muted"}>
+                <Text variant="small" size={13} weight={700} tone={on ? "accent" : "muted"}>
                   {n}
                 </Text>
               )}
             </Pressable>
           );
         })}
+        {!open && (
+          <Pressable accessibilityRole="button" accessibilityLabel="React" hitSlop={6} onPress={() => setOpen(true)} style={[styles.chip, { borderColor: "transparent" }]}>
+            <Text variant="small" size={13} weight={600} tone="muted">
+              React
+            </Text>
+          </Pressable>
+        )}
       </View>
       {error && (
-        <Text variant="small" tone="red">
+        <Text variant="small" size={15} tone="danger">
           {error}
         </Text>
       )}
@@ -76,5 +85,4 @@ export function Reactions({ counts, mine, compact, ...target }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 2 },
   chip: { flexDirection: "row", alignItems: "center", gap: 3, minHeight: 32, minWidth: 32, paddingHorizontal: 7, justifyContent: "center", borderWidth: 1 },
-  quiet: { opacity: 0.4 },
 });

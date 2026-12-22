@@ -41,12 +41,12 @@ export function DeleteAccount() {
 
   return (
     <>
-      <Button kind="ghost" label="Delete account…" onPress={() => setOpen(true)} />
+      <Button kind="danger" label="Delete account…" onPress={() => setOpen(true)} />
       <Sheet open={open} onClose={close}>
-        <Text variant="headline" size={24} accessibilityRole="header">
+        <Text variant="display" size={26} accessibilityRole="header">
           Delete your account?
         </Text>
-        <Text variant="body" tone="muted">
+        <Text tone="soft">
           This removes your profile, playlists, taste profile, matches, chats, mixtapes and posts for good. People you talked with lose your
           conversations too. It can&apos;t be undone.
         </Text>
@@ -61,12 +61,12 @@ export function DeleteAccount() {
           returnKeyType="done"
         />
         {error && (
-          <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+          <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
             {error}
           </Text>
         )}
         <View style={styles.row}>
-          <Button label="Delete everything" loading={busy} loadingLabel="Deleting…" disabled={!ready} onPress={remove} style={styles.flex} />
+          <Button kind="danger" label="Delete everything" loading={busy} loadingLabel="Deleting…" disabled={!ready} onPress={remove} style={styles.flex} />
           <Button kind="ghost" label="Cancel" disabled={busy} onPress={close} />
         </View>
       </Sheet>

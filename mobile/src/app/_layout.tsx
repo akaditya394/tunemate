@@ -1,4 +1,4 @@
-import { FamiljenGrotesk_400Regular, FamiljenGrotesk_500Medium, FamiljenGrotesk_600SemiBold, FamiljenGrotesk_700Bold } from "@expo-google-fonts/familjen-grotesk";
+import { SchibstedGrotesk_400Regular, SchibstedGrotesk_500Medium, SchibstedGrotesk_600SemiBold, SchibstedGrotesk_700Bold, SchibstedGrotesk_800ExtraBold } from "@expo-google-fonts/schibsted-grotesk";
 import NetInfo from "@react-native-community/netinfo";
 import { focusManager, onlineManager, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
@@ -42,7 +42,7 @@ export default function RootLayout() {
   const [queryClient] = useState(makeClient);
   const { ready, session } = useAuth();
   const t = useTheme();
-  const [fontsLoaded, fontError] = useFonts({ FamiljenGrotesk_400Regular, FamiljenGrotesk_500Medium, FamiljenGrotesk_600SemiBold, FamiljenGrotesk_700Bold });
+  const [fontsLoaded, fontError] = useFonts({ SchibstedGrotesk_400Regular, SchibstedGrotesk_500Medium, SchibstedGrotesk_600SemiBold, SchibstedGrotesk_700Bold, SchibstedGrotesk_800ExtraBold });
 
   // Signing out wipes every cached answer, so the next member never sees the last one's data.
   useEffect(() => startAuth(() => queryClient.clear()), [queryClient]);
@@ -85,14 +85,13 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }, [error]);
   return (
     <View style={[styles.fill, styles.center, { backgroundColor: t.c.paper }]}>
-      <Text variant="kicker">Error</Text>
-      <Text variant="headline" size={32} style={styles.gap}>
-        The record skipped
+      <Text variant="display" size={36}>
+        That broke
       </Text>
-      <Text variant="standfirst" style={styles.gap}>
+      <Text size={17} tone="soft" style={styles.gap}>
         Something broke on this screen. Your data is safe.
       </Text>
-      <Button label="Drop the needle back" onPress={retry} style={styles.gap} />
+      <Button label="Try again" onPress={retry} style={[styles.gap, styles.start]} />
     </View>
   );
 }
@@ -101,4 +100,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   center: { justifyContent: "center", padding: 24 },
   gap: { marginTop: 14 },
+  start: { alignSelf: "flex-start" },
 });

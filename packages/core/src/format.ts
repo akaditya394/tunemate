@@ -29,24 +29,6 @@ export function ago(iso: string): string {
   return /^\d+[mhd]$/.test(t) ? `${t} ago` : `on ${t}`;
 }
 
-/** Riso ink pairs (background, text) for covers/avatars that have no image. */
-const RISO_PAIRS: [string, string][] = [
-  ["#e5432d", "#faf6ee"],
-  ["#2b44c9", "#faf6ee"],
-  ["#f5d547", "#1b1915"],
-  ["#2f8f5b", "#faf6ee"],
-  ["#f08fb0", "#1b1915"],
-  ["#1b1915", "#f5d547"],
-];
-
-/** Deterministic riso color pair picked from a seed. */
-export function risoFor(seed: string): { bg: string; fg: string } {
-  let h = 0;
-  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
-  const [bg, fg] = RISO_PAIRS[h % RISO_PAIRS.length];
-  return { bg, fg };
-}
-
 export function initials(name: string): string {
   return (
     name

@@ -1,17 +1,33 @@
 /** Loading, error and empty states, so every screen handles all three the same way. */
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withTiming } from "react-native-reanimated";
 import { ApiError } from "@/api/client";
 import { Button } from "./Button";
-import { Glass } from "./Glass";
 import { Text } from "./Text";
-import { Vinyl } from "./Vinyl";
+import { useTheme } from "./theme";
 
-export function Loading({ label = "Dropping the needle…" }: { label?: string }) {
+/** One bar of a level meter. */
+function Level({ delay }: { delay: number }) {
+  const t = useTheme();
+  const still = useReducedMotion();
+  const v = useSharedValue(0.45);
+  useEffect(() => {
+    if (!still) v.value = withDelay(delay, withRepeat(withTiming(1, { duration: 420, easing: Easing.inOut(Easing.quad) }), -1, true));
+  }, [still, delay, v]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scaleY: v.value }] }));
+  return <Animated.View style={[styles.level, { backgroundColor: t.c.ink }, style]} />;
+}
+
+export function Loading({ label = "Loading…" }: { label?: string }) {
   return (
     <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={label}>
-      <Vinyl size={48} spin />
-      <Text variant="label" style={styles.gap}>
+      <View style={styles.levels}>
+        {[0, 240, 120].map((d) => (
+          <Level key={d} delay={d} />
+        ))}
+      </View>
+      <Text variant="small" size={15} tone="muted">
         {label}
       </Text>
     </View>
@@ -26,34 +42,41 @@ export function errorMessage(e: unknown): string {
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const offline = error instanceof ApiError && error.code === "network";
   return (
-    <Glass style={styles.card}>
-      <Text variant="kicker">{offline ? "No signal" : "The record skipped"}</Text>
-      <Text variant="standfirst" style={styles.gap}>
-        {errorMessage(error)}
-      </Text>
-      {onRetry && <Button kind="ghost" label="Try again" onPress={onRetry} style={styles.button} />}
-    </Glass>
+    <Empty title={offline ? "You're offline" : "That didn't load"} body={errorMessage(error)}>
+      {onRetry && <Button kind="ghost" label="Try again" onPress={onRetry} style={styles.start} />}
+    </Empty>
   );
 }
 
-export function Empty({ title, body, children }: { title: string; body: string; scribble?: string; children?: ReactNode }) {
+/** Sits straight on the page, in its light. */
+export function Empty({ title, body, children }: { title: string; body: string; children?: ReactNode }) {
   return (
-    <Glass style={styles.card}>
-      <Text variant="headline" size={24}>
+    <View style={styles.empty}>
+      <Text variant="display" size={28}>
         {title}
       </Text>
-      <Text variant="standfirst" style={styles.gap}>
+      <Text size={17} tone="soft">
         {body}
       </Text>
       {children ? <View style={styles.actions}>{children}</View> : null}
-    </Glass>
+    </View>
+  );
+}
+
+/** What just happened, under the thing that did it. */
+export function Note({ ok, children }: { ok?: boolean; children: ReactNode }) {
+  return (
+    <Text variant="small" size={15} tone={ok ? "soft" : "danger"} accessibilityLiveRegion="polite">
+      {children}
+    </Text>
   );
 }
 
 const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64 },
-  gap: { marginTop: 12 },
-  card: { padding: 20 },
-  actions: { marginTop: 16, gap: 10 },
-  button: { marginTop: 16, alignSelf: "flex-start" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", paddingVertical: 64, gap: 14 },
+  levels: { flexDirection: "row", alignItems: "flex-end", gap: 5, height: 30 },
+  level: { width: 5, height: 30, borderRadius: 3, transformOrigin: "bottom" },
+  empty: { gap: 10, paddingVertical: 12, maxWidth: 520 },
+  actions: { marginTop: 8, gap: 10, alignItems: "flex-start" },
+  start: { alignSelf: "flex-start" },
 });

@@ -16,7 +16,7 @@ export function PolicyLinks() {
   return (
     <View style={styles.row}>
       {POLICIES.map((p) => (
-        <Text key={p.path} variant="label" tone="muted" accessibilityRole="link" onPress={() => openPolicy(p.path)} style={styles.link}>
+        <Text key={p.path} variant="small" size={15} tone="muted" accessibilityRole="link" onPress={() => openPolicy(p.path)} style={styles.link}>
           {p.label}
         </Text>
       ))}

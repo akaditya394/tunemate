@@ -1,9 +1,8 @@
 /**
- * The Crate's YouTube Music card: connect the account, then pick many playlists at once
+ * The YouTube Music panel on Playlists: connect the account, then pick many playlists at once
  * (GET /api/v1/music/youtube/playlists, POST .../import in small batches, DELETE to disconnect).
  */
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { AccountPlaylists, AccountStatus, ImportOutcome } from "@tunemate/core/api/v1";
@@ -11,20 +10,20 @@ import { MAX_PLAYLISTS } from "@tunemate/core/api/rules";
 import { describeBatch, importInBatches, type BatchResult } from "@tunemate/core/music/batch-import";
 import { api, ApiError, get } from "@/api/client";
 import { connectYouTube } from "@/lib/youtube";
-import { Button } from "./Button";
+import { Button, Icon } from "./Button";
 import { confirm } from "./confirm";
-import { Glass } from "./Glass";
-import { errorMessage, Loading } from "./States";
+import { Cover } from "./Cover";
+import { Head, Panel } from "./Row";
+import { errorMessage, Loading, Note as Message } from "./States";
 import { Text } from "./Text";
-import { useTheme } from "./theme";
+import { radius, useTheme } from "./theme";
 
-// Everything that follows the crate: taste, matches, the community hub, the profile.
+// Everything that follows your playlists: taste, matches, the community hub, the profile.
 const CRATE_DEPENDENTS = [["playlists"], ["taste"], ["people"], ["community"], ["me"]];
 
 type Note = { tone: "ok" | "err"; text: string } | null;
 
 export function YouTubeAccount({ account }: { account: AccountStatus }) {
-  const t = useTheme();
   const qc = useQueryClient();
   const [busy, setBusy] = useState<"connect" | "disconnect" | null>(null);
   const [note, setNote] = useState<Note>(null);
@@ -45,7 +44,7 @@ export function YouTubeAccount({ account }: { account: AccountStatus }) {
   }
 
   async function disconnect() {
-    if (!(await confirm("Disconnect YouTube Music?", "Playlists you picked from that account will be removed from your crate. Public playlists you added by link stay.", "Disconnect"))) return;
+    if (!(await confirm("Disconnect YouTube Music?", "Playlists you picked from that account will be removed. Public playlists you added by link stay.", "Disconnect"))) return;
     setNote(null);
     setBusy("disconnect");
     try {
@@ -62,17 +61,14 @@ export function YouTubeAccount({ account }: { account: AccountStatus }) {
   const status = expired ? "Connection expired" : account.connected ? (account.accountLabel ? `Connected as ${account.accountLabel}` : "Connected") : "Not connected";
 
   return (
-    <Glass tier="raised" style={styles.card}>
+    <Panel>
       <View style={styles.head}>
-        <View style={[styles.dot, { backgroundColor: expired ? t.c.yellow : account.connected ? t.c.green : "transparent", borderColor: t.c.ink }]} />
         <View style={styles.flex}>
-          <Text variant="headline" size={18}>
-            YouTube Music
-          </Text>
-          <Text variant="label" size={13} tone="soft">
-            {status}
-          </Text>
+          <Head title="YouTube Music" size={20} />
         </View>
+        <Text variant="small" weight={600} tone={expired ? "danger" : "soft"} numberOfLines={1} style={styles.status}>
+          {status}
+        </Text>
       </View>
       <Text variant="small" tone="soft">
         {account.connected && !expired
@@ -99,11 +95,9 @@ export function YouTubeAccount({ account }: { account: AccountStatus }) {
       )}
       {account.connected && <Button kind="ghost" label="Disconnect" loading={busy === "disconnect"} disabled={!!busy} onPress={disconnect} />}
       {note && (
-        <Text variant="small" tone={note.tone === "ok" ? "soft" : "red"} accessibilityLiveRegion="polite">
-          {note.text}
-        </Text>
+        <Message ok={note.tone === "ok"}>{note.text}</Message>
       )}
-    </Glass>
+    </Panel>
   );
 }
 
@@ -119,7 +113,7 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
     const reconnect = q.error instanceof ApiError && q.error.code === "reconnect";
     return (
       <View style={styles.pick}>
-        <Text variant="small" tone="red">
+        <Text variant="small" size={15} tone="danger">
           {errorMessage(q.error)}
         </Text>
         <Button kind="ghost" label={reconnect ? "OK" : "Try again"} onPress={() => (reconnect ? onReconnect(errorMessage(q.error)) : q.refetch())} />
@@ -176,10 +170,10 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
   return (
     <View style={styles.pick}>
       <View style={styles.pickHead}>
-        <Text variant="label" size={13}>
-          {limit ? `Room for ${limit} more` : `Crate full (${MAX_PLAYLISTS})`}
+        <Text variant="title" size={15}>
+          {limit ? `Room for ${limit} more` : `No room left (${MAX_PLAYLISTS} playlists)`}
         </Text>
-        <Text variant="mono" size={11} tone="muted">
+        <Text variant="small" tone="muted">
           {chosen.size} chosen · {fresh.length} new
         </Text>
       </View>
@@ -198,37 +192,29 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
           <Pressable
             key={p.id}
             accessibilityRole="checkbox"
-            accessibilityLabel={`${p.title}${p.trackCount != null ? `, ${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : ""}${p.imported ? ", already in your crate" : ""}`}
+            accessibilityLabel={`${p.title}${p.trackCount != null ? `, ${p.trackCount} song${p.trackCount === 1 ? "" : "s"}` : ""}${p.imported ? ", already added" : ""}`}
             accessibilityState={{ checked: on, disabled: off }}
             disabled={off}
             onPress={() => toggle(p.id)}
-            style={[styles.row, { borderRadius: t.radii.field, backgroundColor: chosen.has(p.id) ? "rgba(242,92,70,0.18)" : "transparent", opacity: p.imported ? 0.55 : 1 }]}
+            style={[styles.row, { backgroundColor: chosen.has(p.id) ? t.c.wash : "transparent", opacity: p.imported ? 0.55 : 1 }]}
           >
-            <View style={[styles.box, { borderColor: t.c.ink, backgroundColor: on ? t.c.ink : "transparent" }]}>
-              {on && (
-                <Text size={12} weight={700} tone="paper">
-                  ✓
-                </Text>
-              )}
+            <View style={[styles.box, { borderColor: on ? t.c.ink : t.c.muted, backgroundColor: on ? t.c.ink : "transparent" }]}>
+              {on && <Icon name="check" size={16} color={t.c.paper} />}
             </View>
-            {p.coverUrl ? (
-              <Image source={{ uri: p.coverUrl }} style={[styles.cover, { borderRadius: t.radii.art }]} contentFit="cover" />
-            ) : (
-              <View style={[styles.cover, { borderRadius: t.radii.art, backgroundColor: t.c.vinyl }]} />
-            )}
+            <Cover url={p.coverUrl} seed={p.id} label={p.title} size={46} />
             <View style={styles.flex}>
-              <Text weight={600} numberOfLines={1}>
+              <Text variant="title" numberOfLines={1}>
                 {p.title}
               </Text>
               <Text variant="small" tone="muted" numberOfLines={1}>
-                {p.imported ? "Already in your crate" : [p.trackCount != null ? `${p.trackCount} track${p.trackCount === 1 ? "" : "s"}` : null, p.note].filter(Boolean).join(" · ")}
+                {p.imported ? "Already added" : [p.trackCount != null ? `${p.trackCount} song${p.trackCount === 1 ? "" : "s"}` : null, p.note].filter(Boolean).join(" · ")}
               </Text>
             </View>
           </Pressable>
         );
       })}
       {error && (
-        <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+        <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
           {error}
         </Text>
       )}
@@ -241,7 +227,7 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
       />
       {busy && (
         <Text variant="small" tone="soft" accessibilityLiveRegion="polite">
-          Pulling in tracks. Keep the app open; big crates take a minute or two.
+          Reading the songs. Keep the app open; a big import takes a minute or two.
         </Text>
       )}
       <Button kind="ghost" label="Cancel" disabled={busy} onPress={onClose} />
@@ -250,13 +236,11 @@ function Picker({ onClose, onDone, onReconnect }: { onClose: () => void; onDone:
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, gap: 12 },
   head: { flexDirection: "row", alignItems: "center", gap: 10 },
-  dot: { width: 10, height: 10, borderRadius: 5, borderWidth: 1 },
   flex: { flex: 1, gap: 2 },
   pick: { gap: 8 },
   pickHead: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline" },
-  row: { flexDirection: "row", alignItems: "center", gap: 10, padding: 8 },
-  box: { width: 22, height: 22, borderRadius: 4, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  cover: { width: 40, height: 40 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, padding: 7, marginHorizontal: -7, borderRadius: radius.art },
+  status: { maxWidth: "50%" },
+  box: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
 });

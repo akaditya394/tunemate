@@ -1,4 +1,4 @@
-/** Edit the profile card in the app (PATCH /api/v1/me), and the Discoverable switch. The photo is changed on the website. */
+/** Edit the profile in the app (PATCH /api/v1/me), and the Discoverable switch. The photo is changed on the website. */
 import { useState } from "react";
 import { StyleSheet, Switch, View } from "react-native";
 import type { Me, ProfileInput } from "@tunemate/core/api/v1";
@@ -39,10 +39,10 @@ export function ProfileEditor({ me, onDone }: { me: Me; onDone: () => void }) {
     <View style={styles.form}>
       <Field label="Display name" value={name} onChangeText={setName} maxLength={50} autoComplete="name" />
       <Field label="Bio" value={bio} onChangeText={setBio} maxLength={280} multiline placeholder="What do you have on repeat?" style={styles.bio} hint={`${bio.length}/280`} />
-      <Field label="City" value={city} onChangeText={setCity} maxLength={60} hint="Shown on your card. Leave empty to hide it." />
+      <Field label="City" value={city} onChangeText={setCity} maxLength={60} hint="Shown on your profile. Leave empty to hide it." />
       <Field label="Age" value={age} onChangeText={(v) => setAge(v.replace(/\D/g, ""))} keyboardType="number-pad" maxLength={3} hint="Optional, 18 or over." />
       {save.isError && (
-        <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+        <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
           {message(save.error)}
         </Text>
       )}
@@ -65,14 +65,14 @@ export function DiscoverableSwitch({ me }: { me: Me }) {
   return (
     <View style={styles.switchRow}>
       <View style={styles.flex}>
-        <Text variant="label" tone="ink">
+        <Text variant="title" size={17}>
           Discoverable
         </Text>
         <Text variant="small" tone="muted">
           {value ? "You appear in other people's matches." : "Hidden from matches. People you're connected with can still see you."}
         </Text>
         {save.isError && (
-          <Text variant="small" tone="red" accessibilityLiveRegion="polite">
+          <Text variant="small" size={15} tone="danger" accessibilityLiveRegion="polite">
             {message(save.error)}
           </Text>
         )}
@@ -82,8 +82,8 @@ export function DiscoverableSwitch({ me }: { me: Me }) {
         value={value}
         disabled={save.isPending}
         onValueChange={(discoverable) => save.mutate({ ...cardOf(me), discoverable })}
-        trackColor={{ true: t.c.red, false: t.c.inkFaint }}
-        thumbColor={t.c.cream}
+        trackColor={{ true: t.c.accent, false: t.c.faint }}
+        thumbColor="#fff"
       />
     </View>
   );

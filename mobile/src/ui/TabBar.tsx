@@ -8,11 +8,11 @@ import { Text } from "./Text";
 import { useTheme } from "./theme";
 
 const ICONS: Record<string, string> = {
-  index: "M3 20c1-3.6 3.2-5 6-5s5 1.4 6 5M9 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M16 5a3.5 3.5 0 0 1 0 6.5M18 15.3c1.6.8 2.600 2.300 3 4.700",
-  community: "M3 6h18v12H3zM8 11.5h.01M16 11.5h.01M8.500 18l1.500-2.500h4l1.500 2.500",
-  crate: "M4 10h16v9H4zM6 7h12M8 4h8",
-  taste: "M5 19v-6M10 19V5M15 19v-9M20 19v-4",
-  chats: "M4 5h16v11H10l-5 4v-4H4z",
+  index: "M9 11.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 19.500c.6-3.300 3.200-5 6.500-5s5.900 1.700 6.500 5M15.500 4.800a3.500 3.500 0 0 1 0 6.400M18 14.900c1.900.8 3.100 2.300 3.500 4.600",
+  community: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.800 8.200l-2.200 5.400-5.400 2.200 2.200-5.400z",
+  crate: "M4 6.500h11M4 11.500h11M4 16.500h6M18 17.500V8l3 1.500M18 17.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0z",
+  taste: "M5 20v-6M10 20V5M15 20v-9M20 20V8",
+  chats: "M4 5.500h16v11h-9L6.500 20v-3.500H4z",
 };
 
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
@@ -39,9 +39,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             style={({ pressed }) => [styles.tab, pressed && { transform: [{ scale: 0.94 }] }]}
           >
             <Svg width={24} height={24} viewBox="0 0 24 24">
-              <Path d={ICONS[route.name] ?? ""} fill="none" stroke={focused ? t.c.red : t.c.inkMuted} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+              <Path d={ICONS[route.name] ?? ""} fill="none" stroke={focused ? t.c.ink : t.c.muted} strokeWidth={focused ? 2.4 : 1.8} strokeLinecap="round" strokeLinejoin="round" />
             </Svg>
-            <Text variant="label" size={12} tone={focused ? "ink" : "muted"} numberOfLines={1}>
+            <Text variant="small" size={12} weight={focused ? 700 : 500} tone={focused ? "ink" : "muted"} numberOfLines={1}>
               {label}
             </Text>
           </Pressable>
